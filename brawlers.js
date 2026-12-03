@@ -155,8 +155,8 @@ const BRAWLERS = {
     name: '이진호',
     rarity: 'mythic',
     role: '저격수',
-    title: '키 173',
-    desc: '키가 무려 173인 남자애. 기린을 닮았고 목이 엄청 길다. 긴 목을 쭉 뻗어 멀리 있는 상대를 들이받는다.',
+    title: '키 176',
+    desc: '키가 무려 176인 남자애. 다리가 길쭉하다. 기린을 닮았고 목이 엄청 길다. 긴 목을 쭉 뻗어 멀리 있는 상대를 들이받는다.',
     radius: 26, speed: 260, maxHp: 4600,
     attack: {
       name: '목 길게 뻗기', aim: 'line',
