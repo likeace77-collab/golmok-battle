@@ -392,7 +392,7 @@ const BRAWLERS = {
   harang: {
     id: 'harang',
     name: '김하랑',
-    rarity: 'epic',
+    rarity: 'rare',
     role: '???',
     wip: true,               // 디자인만 — 스킬 정해지면 wip 빼고 등급·역할 정하기
     title: '…',
