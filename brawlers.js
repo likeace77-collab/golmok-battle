@@ -389,6 +389,17 @@ const BRAWLERS = {
       kill: ['오늘 수업 끝', '숙제 두 배', '과학은 원래 이래'],
     },
   },
+  harang: {
+    id: 'harang',
+    name: '김하랑',
+    rarity: 'epic',
+    role: '???',
+    wip: true,               // 디자인만 — 스킬 정해지면 wip 빼고 등급·역할 정하기
+    title: '…',
+    desc: '키 170. 숱 많은 버섯머리에 늘 졸린 눈, 검은 바람막이에 크로스백. 쿨한 척하지만 어딘가 찐인 쿨찐.',
+    radius: 26, speed: 250, maxHp: 5000,
+    attack: { name: '준비 중', ammo: 0, range: 0 }, gadgets: [], starPowers: [], super: null,
+  },
   music: {
     id: 'music',
     name: '음악쌤',
