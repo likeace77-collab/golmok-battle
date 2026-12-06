@@ -3473,7 +3473,7 @@ function syncPrefs() {
 async function api(method, url, body) {
   const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || '오류 ' + r.status);
+  if (!r.ok) { const er = new Error(j.error || '오류 ' + r.status); er.status = r.status; throw er; }
   return j;
 }
 let state = { players: [], mice: [] };
@@ -3720,7 +3720,7 @@ Promise.all([fetch('/api/brawlers').then((r) => r.json()), fetch('/api/meta').th
   if (!BR[selected] || BR[selected].wip) selected = Object.keys(BR).find((k) => !BR[k].wip);
   refreshLobby();
   if (!token) { connect(); return showAuth(); }
-  api('GET', '/api/me').then((r) => applyAccount(r.user)).catch(() => { token = ''; LS.set('jb_token', ''); showAuth(); }).finally(connect);
+  api('GET', '/api/me').then((r) => applyAccount(r.user)).catch((e) => { if (e.status === 401) { token = ''; LS.set('jb_token', ''); } showAuth(); if (e.status !== 401) $('aErr').textContent = e.message; }).finally(connect);   // 서버 문제(503 등)면 로그인 정보 안 지움
 });
 
 // 서버 연결은 로비에 들어오자마자 (접속자 목록에 보이게)

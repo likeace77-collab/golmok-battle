@@ -15,7 +15,7 @@ const GIST_FILE = process.env.GIST_FILE || 'jungbo-brawl.json';   // 골목대�
 const SESSION_DAYS = 60;
 
 let db = { users: {}, sessions: {} };
-let dirty = false, busy = false, ready = false;
+let dirty = false, busy = false, ready = false, loadErr = '';   // loadErr: 계정 저장소(Gist)를 못 불러온 이유 — 있으면 로그인·가입 막고, 빈 DB로 Gist를 덮어쓰지 않음
 
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
@@ -25,18 +25,25 @@ async function load() {
   try {
     if (GIST_ID && GIST_TOKEN) {
       const r = await fetch(`https://api.github.com/gists/${GIST_ID}`, { headers: gistHeaders });
-      if (!r.ok) throw new Error('Gist 읽기 실패 ' + r.status);
+      if (!r.ok) throw new Error('Gist 읽기 실패 ' + r.status + (r.status === 401 ? ' (GIST_TOKEN 만료/잘못됨 → GitHub에서 토큰 새로 만들어 Render 환경변수 교체)' : r.status === 404 ? ' (GIST_ID 틀림 또는 토큰에 gist 권한 없음)' : r.status === 403 ? ' (요청 한도 초과 또는 권한 없음)' : ''));
       const f = (await r.json()).files[GIST_FILE];
       if (f) db = JSON.parse(f.truncated ? await (await fetch(f.raw_url, { headers: gistHeaders })).text() : f.content);
       console.log(`[계정] Gist에서 불러옴: 유저 ${Object.keys(db.users).length}명`);
+      loadErr = '';
     } else if (fs.existsSync(DB_FILE)) {
       db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
       console.log(`[계정] 파일에서 불러옴: 유저 ${Object.keys(db.users).length}명 (Gist 미설정 — 서버 재시작 시 지워질 수 있음)`);
     } else console.log('[계정] 새 DB 시작 (Gist 미설정)');
-  } catch (e) { console.error('[계정] 불러오기 실패:', e.message); }
+  } catch (e) {
+    // 못 불러왔으면 빈 DB로 시작하지 않음 (그대로 저장하면 Gist의 계정이 다 지워짐) → 30초마다 다시 시도, 그동안 로그인·가입은 '서버 문제'로 안내
+    loadErr = e.message; console.error('[계정] 불러오기 실패:', e.message, '— 30초 뒤 다시 시도');
+    setTimeout(load, 30000);
+    return;
+  }
   db.users ||= {}; db.sessions ||= {};
   ready = true;
 }
+const notReady = (res) => res.status(503).json({ error: loadErr ? '계정 서버 연결에 문제가 있어요 (비밀번호 문제 아님). 잠시 후 다시 해주세요.' : '서버 준비 중이에요. 잠시 후 다시 해주세요.' });
 const save = () => { dirty = true; };
 async function flush() {
   if (!dirty || busy || !ready) return;
@@ -113,7 +120,10 @@ function limited(ip) {
 const NAME_RE = /^[가-힣a-zA-Z0-9_]{2,10}$/;
 function routes(app) {
   const bearer = (req) => (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  // 상태 확인: 브라우저로 /api/health 열면 계정 저장소가 제대로 붙었는지 보임
+  app.get('/api/health', (req, res) => res.json({ ok: ready && !loadErr, ready, store: GIST_ID && GIST_TOKEN ? 'gist' : 'file(재시작하면 지워짐)', users: Object.keys(db.users || {}).length, error: loadErr || undefined }));
   app.post('/api/signup', (req, res) => {
+    if (!ready) return notReady(res);
     if (limited(req.ip)) return res.status(429).json({ error: '잠시 후 다시 시도해주세요.' });
     const name = String(req.body.name || '').trim(), pw = String(req.body.password || '');
     if (!NAME_RE.test(name)) return res.status(400).json({ error: '닉네임은 2~10자 (한글·영문·숫자·_)' });
@@ -125,15 +135,18 @@ function routes(app) {
     res.json({ token: newSession(key), user: publicUser(db.users[key]) });
   });
   app.post('/api/login', (req, res) => {
+    if (!ready) return notReady(res);
     if (limited(req.ip)) return res.status(429).json({ error: '잠시 후 다시 시도해주세요.' });
     const key = String(req.body.name || '').trim().toLowerCase(), pw = String(req.body.password || '');
     const u = db.users[key];
-    const ok = u && crypto.timingSafeEqual(Buffer.from(hashPw(pw, u.salt), 'hex'), Buffer.from(u.hash, 'hex'));
-    if (!ok) return res.status(401).json({ error: '닉네임 또는 비밀번호가 틀렸어요.' });
+    if (!u) return res.status(401).json({ error: '그런 닉네임이 없어요.' });
+    const ok = crypto.timingSafeEqual(Buffer.from(hashPw(pw, u.salt), 'hex'), Buffer.from(u.hash, 'hex'));
+    if (!ok) return res.status(401).json({ error: '비밀번호가 틀렸어요.' });
     u.lastSeen = Date.now(); save();
     res.json({ token: newSession(key), user: publicUser(u) });
   });
   app.get('/api/me', (req, res) => {
+    if (!ready) return notReady(res);
     const a = userFromToken(bearer(req));
     if (!a) return res.status(401).json({ error: '로그인 필요' });
     a.u.lastSeen = Date.now(); save();
