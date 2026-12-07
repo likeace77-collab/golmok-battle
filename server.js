@@ -1002,13 +1002,9 @@ SKILLS.harang = {
   },
   super(room, p, a, now) {               // 소심한 발차기: 보이는 건 360, 실제로는 코앞 100만 2000
     const S = p.B.super, r = S.range * (hasSP(p, 'tall') ? SP(p, 'tall').mul : 1);
-    let best = null, bd = 1e9;
-    for (const q of enemies(room, p)) {
-      if (!inCone(p, a, r, S.half, q.x, q.y, q.B.radius) || !sees(room, p, q)) continue;
-      const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = q; }
-    }
-    room.fx.push({ type: 'timid', id: p.id, x: p.x, y: p.y, a: +a.toFixed(3), r: S.show, hit: best ? 1 : 0 });
-    if (best) damage(room, p, best, S.dmg, now);
+    const hits = enemies(room, p).filter((q) => inCone(p, a, r, S.half, q.x, q.y, q.B.radius) && sees(room, p, q));   // 부채꼴 안 전부
+    room.fx.push({ type: 'timid', id: p.id, x: p.x, y: p.y, a: +a.toFixed(3), r: S.show, h: S.half, hit: hits.length ? 1 : 0 });
+    for (const q of hits) damage(room, p, q, S.dmg, now);
     say(p, 'sup', 1.4);
   },
 };

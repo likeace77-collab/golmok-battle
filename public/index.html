@@ -4226,7 +4226,9 @@ function handleFx(list) {
       const v = views[f.id]; if (v) { v.superT = 0; v.facing = Math.atan2(Math.cos(f.a), Math.sin(f.a)); }
       later(0.22, () => {
         const ca = Math.cos(f.a), sa = Math.sin(f.a), R = f.r * S;
-        for (let i = 1; i <= 6; i++) later(i * 0.05, () => { const d = R * i / 6; burst(x + ca * d, 0.3, z + sa * d, 4, ['#ffffff', '#c9ecc4', '#7ed957'], { speed: 2, size: 0.14, up: 1.5, life: 0.45 }); });
+        for (let i = 1; i <= 8; i++) later(i * 0.05, () => { const d = R * i / 8; for (const k of [-1, 0, 1]) { const aa = f.a + k * f.h * 0.8 * (i / 8); burst(x + Math.cos(aa) * d, 0.3, z + Math.sin(aa) * d, 3, ['#ffffff', '#c9ecc4', '#7ed957'], { speed: 2, size: 0.15, up: 1.5, life: 0.5 }); } });   // 부채꼴로 길게 퍼지는 모션 (판정은 코앞만)
+        const wave = aimShape({ type: 'sector', r: R, half: f.h, color: '#c9ecc4', edge: '#ffffff' }); wave.position.set(x, 0.09, z); wave.rotation.y = -f.a; wave.scale.setScalar(0.05); scene.add(wave);
+        const t0 = performance.now(); (function grow() { const k = (performance.now() - t0) / 750; if (k >= 1) { scene.remove(wave); wave.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); return; } wave.scale.setScalar(0.05 + 0.95 * k); wave.traverse((o) => { if (o.material) { o.material.transparent = true; o.material.opacity = 0.6 * (1 - k); } }); requestAnimationFrame(grow); })();
         ringFx(x + ca * 1.2, z + sa * 1.2, 1.4, '#ffffff', 0.35);
         popup(f.hit ? '툭…' : '(소심)', { x: x + ca * 1.5, z: z + sa * 1.5 }, 3.2, '#c9ecc4', f.hit ? 26 : 18, 0.9);
       });
@@ -6128,7 +6130,7 @@ function frame(nowMs) {
       if (aimInd.visible) {
         if (!aimMesh) {
           const line = B.super.aim === 'line';
-          aimMesh = B.super.aim === 'timid' ? aimShape({ type: 'sector', r: B.super.show * S, half: B.super.half, color: '#7ed957', edge: '#c9ecc4' }) : B.super.aim === 'self' ? aimShape({ type: 'circle', r: B.super.range * S, color: '#ff4ab0', edge: '#ff8ad0' }) : aimShape(line ? { type: 'rect', r: B.super.range * S, w: B.super.width * S, color: '#b44cff', edge: '#d77bff' }
+          aimMesh = B.super.aim === 'timid' ? aimShape({ type: 'sector', r: B.super.range * S, half: B.super.half, color: '#7ed957', edge: '#c9ecc4' }) : B.super.aim === 'self' ? aimShape({ type: 'circle', r: B.super.range * S, color: '#ff4ab0', edge: '#ff8ad0' }) : aimShape(line ? { type: 'rect', r: B.super.range * S, w: B.super.width * S, color: '#b44cff', edge: '#d77bff' }
             : { type: 'sector', r: B.super.range * S, half: B.super.half, color: '#ff6a00', edge: '#ff9a2a', rays: B.super.count ? [...Array(B.super.count)].map((_, i) => -B.super.half + 2 * B.super.half * i / (B.super.count - 1)) : undefined });
           aimInd.add(aimMesh);
         }
