@@ -331,6 +331,7 @@
   #feed { pointer-events: none; }
   /* 핀·스프레이: 오른쪽 위 💬 버튼 → 고르는 창 */
   #emoBtn { position: fixed; top: 8px; right: 12px; z-index: 9; display: none; width: 52px; height: 44px; border: 3px solid #000; border-radius: 12px 12px 12px 4px; background: #fff; font-size: 22px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #000; padding: 0; }
+  #bambooView { position: fixed; inset: 0; z-index: 7; display: none; pointer-events: none; background-size: cover; background-position: center; opacity: .78; }
   #eyesShut { position: fixed; inset: 0; z-index: 8; display: none; flex-direction: column; align-items: center; justify-content: center; background: #05030a; color: #fff; pointer-events: none; font-size: 64px; }
   #eyesShut b { font-size: 26px; margin-top: 8px; }
   #bgmBtn { position: fixed; top: 12px; right: 72px; z-index: 9; display: none; width: 36px; height: 36px; border: 3px solid #000; border-radius: 50%; background: #fff; font-size: 16px; cursor: pointer; box-shadow: 0 2px 0 #000; padding: 0; line-height: 1; }
@@ -456,6 +457,7 @@
   <button class="ceSwap" id="ceSwap">이동 ⇄ 공격</button>
 </div>
 <div id="specBar"><button id="specPrev">◀</button><span id="specName"></span><button id="specNext">▶</button></div>
+<div id="bambooView"></div>
 <div id="eyesShut"><div>😑</div><b>눈 감았다!</b></div>
 <button id="bgmBtn" title="브금 켜기/끄기">🔊</button>
 <button id="emoBtn" title="핀·스프레이">💬</button>
@@ -2962,6 +2964,111 @@ function updateMarks(now) {
   const m = mv0.model.root.position; markCompass.visible = true; markCompass.position.set(m.x, 0, m.z);
   markCompass.rotation.y = Math.atan2(-(best.x - m.x), -(best.z - m.z));
 }
+// ── 김하랑 현대미술: 민트색 도화지에 크레파스 (초록 ∩ 아치, 해바라기, 파란 물뿌리개, 테이프 붙인 초록 색종이 대나무) ──
+function crayon(g, pts, col, w, seed = 1) {          // 크레파스 선: 점을 따라 거칠게 여러 번 문지름
+  const R = emoRnd(seed); g.save(); g.strokeStyle = col; g.lineCap = 'round';
+  for (let pass = 0; pass < 3; pass++) {
+    g.globalAlpha = 0.55 + R() * 0.3; g.lineWidth = w * (0.6 + R() * 0.5); g.beginPath();
+    pts.forEach(([x, y], i) => { const jx = x + (R() - 0.5) * w * 0.5, jy = y + (R() - 0.5) * w * 0.5; i ? g.lineTo(jx, jy) : g.moveTo(jx, jy); }); g.stroke();
+  }
+  g.globalAlpha = 0.35; g.fillStyle = col;                                   // 크레파스 알갱이
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; for (let k = 0; k < 6; k++) { const t = R(); g.fillRect(x0 + (x1 - x0) * t + (R() - 0.5) * w * 1.4, y0 + (y1 - y0) * t + (R() - 0.5) * w * 1.4, 1.5, 1.5); } }
+  g.restore();
+}
+const arch = (cx, by, w, h, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * Math.PI; return [cx - Math.cos(t) * w / 2, by - Math.sin(t) * h]; });
+function sunflower(g, x, y, r, seed) {
+  const R = emoRnd(seed); g.save(); g.fillStyle = '#e8dc5a'; g.globalAlpha = 0.9;
+  for (let k = 0; k < 40; k++) { const a = R() * 7, d = R() * r; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * 0.28, 0, 7); g.fill(); }
+  g.fillStyle = '#6a3a1e'; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(x + (R() - 0.5) * r * 0.9, y + (R() - 0.5) * r * 0.7, r * (0.07 + R() * 0.06), 0, 7); g.fill(); }
+  g.restore();
+  crayon(g, [[x, y + r], [x + 2, y + r * 2.2], [x - 1, y + r * 3.6]], '#7ed957', 5, seed + 1);                       // 줄기
+  crayon(g, [[x, y + r * 2.4], [x + r * 1.1, y + r * 1.7]], '#7ed957', 5, seed + 2); crayon(g, [[x + r * 0.5, y + r * 2.0], [x + r * 0.55, y + r * 1.5]], '#7ed957', 4, seed + 3);
+}
+function paperStrip(g, x, y, w, h, rot, seed) {        // 테이프로 붙인 초록 색종이 (대나무)
+  const R = emoRnd(seed); g.save(); g.translate(x, y); g.rotate(rot);
+  g.fillStyle = '#4f9a64'; g.fillRect(-w / 2, -h / 2, w, h); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-w / 2, -h / 2, w * 0.3, h);
+  g.strokeStyle = 'rgba(30,60,40,.5)'; g.lineWidth = 1; g.strokeRect(-w / 2, -h / 2, w, h);
+  g.fillStyle = 'rgba(240,245,255,.45)'; g.fillRect(-w * 0.9, -h / 2 + R() * h * 0.6, w * 1.8, 10);      // 셀로판테이프
+  g.restore();
+}
+function paperBg(g, w, h, seed) {
+  const R = emoRnd(seed); g.fillStyle = '#c9ecc4'; g.fillRect(0, 0, w, h);
+  for (let k = 0; k < 220; k++) { g.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '90,140,90'},${0.05 + R() * 0.06})`; g.fillRect(R() * w, R() * h, 2 + R() * 4, 1 + R() * 2); }
+  g.strokeStyle = 'rgba(60,100,60,.35)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3);
+}
+const ART_TEX = [
+  canvasTex(1024, 128, (g, w, h) => {                  // ① 길고 얇은 그림
+    paperBg(g, w, h, 3);
+    const R = emoRnd(11);
+    for (let x = 70; x < w - 60; x += 70 + R() * 30) {
+      if (R() < 0.28) sunflower(g, x, 22, 16, x | 0);
+      else crayon(g, arch(x, 112, 46 + R() * 20, 70 + R() * 20), '#7ed957', 6, x | 0);
+    }
+    crayon(g, [[18, 34], [48, 18], [70, 30], [88, 16]], '#2f6fe0', 5, 7);                 // 파란 물뿌리개 같은 낙서
+    crayon(g, [[38, 52], [44, 64], [40, 76]], '#2f6fe0', 3, 8); crayon(g, [[50, 54], [56, 66]], '#2f6fe0', 3, 9);
+    crayon(g, [[w - 120, 40], [w - 105, 18], [w - 92, 40], [w - 80, 18], [w - 66, 40], [w - 52, 20]], '#7ed957', 6, 21);   // 알 수 없는 글씨
+  }),
+  canvasTex(512, 512, (g, w, h) => {                   // ② 넓은 대나무숲 그림
+    paperBg(g, w, h, 5);
+    const R = emoRnd(17);
+    for (let i = 0; i < 9; i++) crayon(g, arch(60 + (i % 3) * 170 + R() * 40, 140 + Math.floor(i / 3) * 140 + R() * 30, 70 + R() * 30, 90 + R() * 30), '#7ed957', 7, 40 + i);
+    sunflower(g, 60, 50, 34, 71); sunflower(g, 410, 200, 30, 72); sunflower(g, 380, 400, 34, 73);
+    crayon(g, [[170, 30], [230, 10], [260, 40], [290, 12], [330, 34]], '#2f6fe0', 6, 74);
+    for (let i = 0; i < 7; i++) paperStrip(g, 40 + R() * 160, 330 + R() * 150, 18 + R() * 10, 50 + R() * 110, (R() - 0.5) * 1.2, 80 + i);   // 색종이 대나무 콜라주
+  }),
+];
+const bambooMat = std('#4f9a64', { roughness: 0.85 }), bambooHi = std('#6fbf7e', { roughness: 0.8 }), tapeMat = new THREE.MeshBasicMaterial({ color: '#eef4ff', transparent: true, opacity: 0.5 });
+const artViews = {};
+function updateArts(now) {
+  const alive = new Set();
+  for (const d of state.ar || []) {
+    const [id, kind, ax, ay, a, len, w, from, t, draw, life, gao] = d; alive.add(id);
+    let av = artViews[id];
+    if (!av) {
+      const g = new THREE.Group(); g.position.set(ax * S, 0.07, ay * S); g.rotation.y = -a; scene.add(g);
+      const tex = ART_TEX[kind].clone(); tex.needsUpdate = true;
+      const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0.5, 0, 0);
+      const paper = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, transparent: true, polygonOffset: true, polygonOffsetFactor: -3 }));
+      paper.rotation.x = -Math.PI / 2; paper.position.x = from * S; paper.receiveShadow = true; g.add(paper);
+      const poles = [];
+      if (kind === 1) {                                  // 대나무숲: 색종이 대나무 기둥이 솟음
+        const Rr = emoRnd(id);
+        for (let i = 0; i < 9; i++) {
+          const pole = new THREE.Group(), h = 3.2 + Rr() * 2.4, wd = 0.28 + Rr() * 0.12;
+          const b = new THREE.Mesh(new THREE.BoxGeometry(wd, h, wd * 0.5), i % 3 ? bambooMat : bambooHi); b.position.y = h / 2; pole.add(b);
+          for (let k = 1; k < 3; k++) { const tp = new THREE.Mesh(new THREE.BoxGeometry(wd * 1.8, 0.16, wd * 0.52), tapeMat); tp.position.y = h * k / 3; tp.rotation.z = (Rr() - 0.5) * 0.4; pole.add(tp); }   // 테이프
+          pole.position.set((from + 30 + Rr() * (len - from - 50)) * S, 0, (Rr() * 2 - 1) * (w - 20) * S); pole.rotation.set((Rr() - 0.5) * 0.2, Rr() * 3, (Rr() - 0.5) * 0.25);
+          pole.userData.at = (pole.position.x / S - from) / (len - from); g.add(pole); poles.push(pole);
+        }
+      }
+      let frame = null;
+      if (gao) {                                         // 가오2: 금테 + 반짝이
+        const L = (len - from) * S, W = w * 2 * S, fm = std('#f2c440', { metalness: 0.8, roughness: 0.25, emissive: '#6a4a00', emissiveIntensity: 0.4 });
+        frame = new THREE.Group(); frame.position.x = from * S;
+        for (const [px, pz, sx, sz] of [[L / 2, W / 2, L + 0.3, 0.18], [L / 2, -W / 2, L + 0.3, 0.18], [0, 0, 0.18, W], [L, 0, 0.18, W]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.12, sz), fm); b.position.set(px, 0.06, pz); frame.add(b); }
+        g.add(frame);
+      }
+      av = artViews[id] = { g, paper, tex, poles, frame, kind, len, w, from, gao, spark: 0 };
+    }
+    const prog = Math.min(1, t / draw), fade = Math.min(1, (life - t) / 0.4), L = (len - from) * S;
+    av.paper.scale.set(Math.max(0.01, L * prog), w * 2 * S, 1); av.tex.repeat.x = Math.max(0.01, prog);   // 그리는 만큼만 보임
+    av.paper.material.opacity = fade;
+    for (const pole of av.poles) { const k = Math.max(0, Math.min(1, (prog - pole.userData.at) * 4)); pole.scale.set(1, Math.max(0.01, k * fade), 1); }
+    if (av.frame) av.frame.scale.set(1, 1, 1), av.frame.visible = prog > 0.95;
+    if (av.gao && now - av.spark > 0.25) { av.spark = now; const r = Math.random(), sx = ax * S + Math.cos(a) * (from + (len - from) * prog * r) * S, sz = ay * S + Math.sin(a) * (from + (len - from) * prog * r) * S; burst(sx, 0.4, sz, 3, ['#fff6b0', '#ffd23a'], { speed: 1.5, size: 0.12, up: 3, life: 0.6 }); }
+  }
+  for (const id in artViews) if (!alive.has(+id)) { scene.remove(artViews[id].g); artViews[id].tex.dispose(); delete artViews[id]; }
+  // 대나무숲 안: 눈앞을 대나무가 가림
+  const me = state.players.find((p) => p.id === myId);
+  $('bambooView').style.display = me && me.bbo && !me.dead ? 'block' : 'none';
+}
+// 대나무 시야 가림 그림 (화면 앞 큰 색종이 대나무 기둥들)
+(() => {
+  const c = document.createElement('canvas'); c.width = 800; c.height = 600; const g = c.getContext('2d'), R = emoRnd(99);
+  for (let i = 0; i < 9; i++) { const x = 20 + i * 92 + (R() - 0.5) * 40, wd = 44 + R() * 36; paperStrip(g, x, 300, wd, 660, (R() - 0.5) * 0.12, 200 + i); g.fillStyle = 'rgba(30,70,40,.35)'; for (let k = 1; k < 4; k++) g.fillRect(x - wd / 2, k * 150 + (R() - 0.5) * 40, wd, 5); }
+  for (let i = 0; i < 14; i++) crayon(g, arch(R() * 800, 80 + R() * 520, 60, 70), '#7ed957', 7, 300 + i);
+  $('bambooView').style.backgroundImage = `url(${c.toDataURL()})`;
+})();
 // ── 김재열 이펙트 ──
 function triMesh(size, color, op = 1) {
   const sh = new THREE.Shape(); sh.moveTo(size, 0); sh.lineTo(-size * 0.6, size * 0.75); sh.lineTo(-size * 0.6, -size * 0.75); sh.lineTo(size, 0);
@@ -4123,6 +4230,12 @@ function handleFx(list) {
     }
     else if (f.type === 'muayGo') { const v = views[f.id]; if (v) { v.atkT = 0; v.facing = Math.atan2(Math.cos(f.a), Math.sin(f.a)); } }
     else if (f.type === 'muay') fxMuay(f, x, z);
+    else if (f.type === 'artGo') { const v = views[f.id]; if (v) { v.drawT = 0; v.atkT = 9; v.facing = Math.atan2(Math.cos(f.a), Math.sin(f.a)); } }
+    else if (f.type === 'artHit') { burst(x, 1, z, 8, f.k ? ['#4f9a64', '#7ed957', '#e8dc5a'] : ['#7ed957', '#2f6fe0', '#e8dc5a'], { speed: 5, size: 0.16, up: 4, life: 0.5 }); popup(['?', '??', '…'][Math.floor(Math.random() * 3)], { x, z }, 4.2, '#7ed957', 22, 0.7); }
+    else if (f.type === 'tease') { const v = views[f.id]; if (v) v.g1T = 0; popup('ㅋㅋㅋ 최동연~ 🤪', { x, z }, 5, '#ffd23a', 24, 1.3); burst(x, 2, z, 10, ['#ffd23a', '#ffffff'], { speed: 5, size: 0.16, up: 4, life: 0.5 }); }
+    else if (f.type === 'teaseHeal') popup('농담이었음 💚', { x, z }, 5, '#4ade80', 20, 1.3);
+    else if (f.type === 'ign') { const v = views[f.id]; if (v) v.g2T = 0; popup('응~🧑👈', { x, z }, 5.2, '#ffffff', 28, 1.1); ringFx(x, z, 2.4, '#ffffff', 0.4); }
+    else if (f.type === 'ignHit') popup('응~', { x, z }, 4.6, '#ffffff', 22, 0.6);
     else if (f.type === 'note') fxNote(f, x, z);
     else if (f.type === 'singStart') { if (singAudio[f.id]) singAudio[f.id].pause(); const a = playSfx('musicSong', f); if (a) singAudio[f.id] = a; }
     else if (f.type === 'eyes') fxEyes(f, x, z);
@@ -5401,7 +5514,7 @@ function animateTeacher(v, p, dt, now) {
   if (!p.dead && v.dead) fxSpawn(root.position.x, root.position.z);
   v.dead = p.dead;
 
-  v.atkT += dt; v.g1T += dt; v.g2T += dt; v.superT += dt; v.hitT += dt; v.deadT += dt;
+  v.atkT += dt; v.drawT = (v.drawT ?? 9) + dt; v.g1T += dt; v.g2T += dt; v.superT += dt; v.hitT += dt; v.deadT += dt;
   const walk = Math.min(1, v.speed / 8);
   v.phase += dt * (6 + v.speed * 0.9);
   const s = Math.sin(v.phase);
@@ -5414,7 +5527,7 @@ function animateTeacher(v, p, dt, now) {
   M.torso.rotation.z = Math.sin(v.phase) * 0.07 * walk;
   M.head.rotation.y = 0;
 
-  const H = v.kind === 'hyeonsil', K = v.kind === 'junhoo', JY = v.kind === 'jaeyeol', JH = v.kind === 'jinho', HW = v.kind === 'hyeonwoo', YD = v.kind === 'yedam', RB = v.kind === 'robot' || v.kind === 'bigrobot' || v.kind === 'safe' || v.kind === 'pbox' || v.kind === 'doll', DJ = v.kind === 'dojun', SH = v.kind === 'suho', SU = v.kind === 'suhun', MU = v.kind === 'music', J = !H && !K && !JY && !JH && !HW && !RB && !YD && !DJ && !SH && !SU && !MU;
+  const H = v.kind === 'hyeonsil', K = v.kind === 'junhoo', JY = v.kind === 'jaeyeol', JH = v.kind === 'jinho', HW = v.kind === 'hyeonwoo', YD = v.kind === 'yedam', RB = v.kind === 'robot' || v.kind === 'bigrobot' || v.kind === 'safe' || v.kind === 'pbox' || v.kind === 'doll', DJ = v.kind === 'dojun', SH = v.kind === 'suho', SU = v.kind === 'suhun', MU = v.kind === 'music', HR = v.kind === 'harang', J = !H && !K && !JY && !JH && !HW && !RB && !YD && !DJ && !SH && !SU && !MU && !HR && v.kind !== 'science';
   if (RB && M.bulb) M.bulb.visible = Math.sin(now * 5) > 0 || v.hitT < 0.4;   // 맞으면 경고등
   // 편도준: 폼별 옷 / 모아이 / 수플렉스(뒤로 젖히기) / 물감 던지기 / 동기부여(주먹 번쩍)
   if (DJ) {
@@ -5608,6 +5721,12 @@ function animateTeacher(v, p, dt, now) {
       M.head.rotation.y = Math.sin(now * 50) * 0.1 * (1 - r); }
   }
   // 음악쌤: 무에타이 발차기(공격) / 지휘(1176 노래 중) / 쉿(궁) / 눈 크게(가젯1)
+  // 김하랑: 쪼그려 앉아 바닥에 그림 그리기 (1초) / 가젯1 손가락질 / 가젯2 '응~🧑👈' 자기 가리키기
+  if (HR) {
+    if (v.drawT < 1.0) { const q = v.drawT < 0.15 ? v.drawT / 0.15 : v.drawT > 0.85 ? (1 - v.drawT) / 0.15 : 1; lean = 0.55 * q; bodyY -= 0.35 * q; armX[1] = (-1.2 + Math.sin(now * 22) * 0.35) * q; armZ[1] = (-0.2 + Math.cos(now * 22) * 0.25) * q; for (const l of M.legs) l.rotation.x = -0.6 * q; }
+    if (v.g1T < 0.9) { const q = v.g1T < 0.12 ? v.g1T / 0.12 : 1 - Math.max(0, v.g1T - 0.6) / 0.3; armX[1] = -1.6 * q; armZ[0] = 0.3 * q; }
+    if (v.g2T < 1.0) { const q = v.g2T < 0.12 ? v.g2T / 0.12 : 1 - Math.max(0, v.g2T - 0.75) / 0.25; armX[1] = -1.1 * q; armZ[1] = 1.2 * q; M.head.rotation.z = 0.15 * q; }
+  }
   if (MU) {
     M.legs[1].rotation.z = 0; M.head.rotation.x = 0;
     if (v.atkT < 0.45) {
@@ -5922,7 +6041,7 @@ function frame(nowMs) {
     for (const id in mviews) if (!malive.has(id)) { const g = mviews[id].obj.g; burst(g.position.x, 0.5, g.position.z, 10, ['#f2f2f6', '#7dff8a'], { speed: 4, size: 0.12, up: 5, life: 0.5 }); scene.remove(g); delete mviews[id]; }
 
     updateStrings(now);
-    updateDomes(now); updateMarks(now);
+    updateDomes(now); updateMarks(now); updateArts(now);
     for (const id in singAudio) { const p = state.players.find((q) => q.id === id); if (!p || p.dead || !p.sng) { singAudio[id].pause(); delete singAudio[id]; } }   // 음악쌤 죽으면 노래 끊김
     // 카메라 (브롤스타즈처럼 비스듬히 위에서) — 조종 중이면 꼭두각시를 따라감
     const meS = state.players.find((p) => p.id === myId);
@@ -6013,9 +6132,10 @@ function frame(nowMs) {
         const a = aimAngle('sup'); if (a != null) aimInd.rotation.y = -a;
       }
       // 기본공격 조준: 범위 고정(정보쌤) → 주변 원 / 방향 공격(현실쌤) → 부채꼴
-      const dirAtk = B.attack.aim === 'dir' || B.attack.aim === 'tri' || B.attack.aim === 'line' || B.attack.aim === 'lob' || B.attack.aim === 'zig' || B.attack.aim === 'cone' || B.attack.aim === 'muay';
+      const dirAtk = B.attack.aim === 'dir' || B.attack.aim === 'tri' || B.attack.aim === 'line' || B.attack.aim === 'lob' || B.attack.aim === 'zig' || B.attack.aim === 'cone' || B.attack.aim === 'muay' || B.attack.aim === 'art';
       atkInd.visible = !src.dead && !!v && (aims.atk.id !== null ? !aims.atk.cancel : (dirAtk && !isTouch));
       if (atkInd.visible) {
+        if (atkMesh && src.b === 'harang' && atkMesh.userData.an !== (src.an || 0)) { atkInd.remove(atkMesh); atkMesh = null; }   // 김하랑: 다음 그림 바뀌면 조준 다시
         if (!atkMesh) {
           const r = B.attack.range * S;
           atkMesh = new THREE.Group();
@@ -6031,6 +6151,11 @@ function frame(nowMs) {
             }
             const end = aimShape({ type: 'circle', r: 1.0, color: '#ffffff', edge: '#ffffff' }); end.position.set(r, 0.02, 0); atkMesh.add(end);
             atkMesh.userData.land = end; atkMesh.userData.r = r; atkMesh.userData.zig = shape;      // 드래그 길이 = 6·7이 만나는 거리
+          }
+          else if (B.attack.aim === 'art') {         // 김하랑: 다음에 나갈 그림 (① 길고 얇게 / ② 넓은 대나무숲)
+            const A = B.attack, nx = src.an ? A.forest : A.strip, tall = src.sp === 'tall' ? 1.04 : 1; atkMesh.userData.an = src.an || 0;
+            shape = aimShape({ type: 'rect', r: (nx.len - (nx.from || 0)) * tall * S, w: nx.w * S, color: src.an ? '#4f9a64' : '#7ed957', edge: '#c9ecc4' }); shape.position.x = (nx.from || 0) * S;
+            const g0 = new THREE.Group(); g0.add(shape); shape = g0;
           }
           else if (B.attack.aim === 'muay') {        // 음악쌤: 부채꼴(성악) + 앞 네모(발차기+성악)
             shape = new THREE.Group();

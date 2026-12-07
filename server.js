@@ -181,7 +181,7 @@ function resetBody(room, p, slot) {
   const s = spawnPoint(room, p, slot);
   Object.assign(p, {
     x: s.x, y: s.y, hp: mhp(p), dead: false, ammo: p.B.attack.ammo, stunT: 0, frozenT: 0, acT: 0,
-    rf: 0, gems: 0, shield: 0, fullT: 0, respawnT: 0, input: { mx: 0, my: 0 }, aw: false, dash: null, noAtkT: 0, flailT: 0, jailT: 0, teths: [], sprintT: 0, spdUpT: 0, slowT: 0, confT: 0, frictT: 0, burnT: 0, flameT: 0, spinT: 0, invT: 0, moaiT: 0, roll: 0, rollA: null, boostT: 0, mukT: 0, rhit: {}, flyT: 0, danceT: 0, gd: null, dmgUp: 0, tk: 0, lUp: 0, eyeT: 0, visT: 0, singT: 0, dPrev: null, mcombo: {},   // 쫄 게이지는 부활해도 유지
+    rf: 0, gems: 0, shield: 0, fullT: 0, respawnT: 0, input: { mx: 0, my: 0 }, aw: false, dash: null, noAtkT: 0, flailT: 0, jailT: 0, teths: [], sprintT: 0, spdUpT: 0, slowT: 0, confT: 0, frictT: 0, burnT: 0, flameT: 0, spinT: 0, invT: 0, moaiT: 0, roll: 0, rollA: null, boostT: 0, mukT: 0, rhit: {}, flyT: 0, danceT: 0, gd: null, dmgUp: 0, tk: 0, lUp: 0, eyeT: 0, visT: 0, singT: 0, dPrev: null, mcombo: {}, ignT: 0, bamT: 0,   // 쫄 게이지는 부활해도 유지
   });
   releaseCtrl(room, p, false);
 }
@@ -213,6 +213,7 @@ const chargeSuper = (p, dmg) => { if (p.B.super) p.sup = Math.min(1, p.sup + dmg
 function damage(room, attacker, target, dmg, now, kind) {
   if (!target || target.dead || target.out) return;
   if (attacker && attacker !== target && !isEnemy(room, attacker, target)) return;
+  if (attacker && attacker !== target && target.ignT > 0) { room.fx.push({ type: 'ignHit', id: target.id, x: target.x, y: target.y }); return; }   // 김하랑 '응~': 무시
   if (attacker && attacker !== target && domeBlocks(room, attacker, target)) { room.fx.push({ type: 'domeBlock', x: target.x, y: target.y }); return; }   // 음악쌤 결계: 상대 팀 공격 막힘
   if (attacker && attacker !== target && !target.struct && hasSP(target, 'catch')) {        // 음악쌤 스파1: 나를 때린 상대 표시
     const src = attacker.struct && attacker.owner ? room.players.get(attacker.owner) : attacker;
@@ -952,6 +953,56 @@ SKILLS.hyeonwoo = {
 };
 const later = (room, t, fn) => room.pending.push({ t, fn });
 
+// ── 김하랑: 현대미술 (바닥 그림) / 최동연 놀리기 / 응~ ──
+const femaleNear = (room, p, r) => { for (const q of room.players.values()) if (q !== p && !q.dead && !q.out && !q.struct && q.B && q.B.female && Math.hypot(q.x - p.x, q.y - p.y) < r) return true; return false; };
+function artStep(room, now) {
+  if (!room.arts || !room.arts.length) return;
+  for (const art of room.arts) {
+    art.t += DT;
+    const op = art.op; if (!room.players.has(op.id)) { art.t = art.life; continue; }
+    const prog = Math.min(1, art.t / art.draw), ca = Math.cos(art.a), sa = Math.sin(art.a);
+    const reach = art.from + (art.len - art.from) * prog;          // 그려진 데까지만
+    const mul = art.gao && femaleNear(room, op, SP(op, 'gao').range) ? SP(op, 'gao').mul : 1;
+    for (const q of enemies(room, op)) {
+      const dx = q.x - art.x, dy = q.y - art.y, along = dx * ca + dy * sa, perp = Math.abs(-dx * sa + dy * ca), r = q.B.radius;
+      if (along < art.from - r || along > reach + r || perp > art.w + r) continue;
+      const S = art.kind ? op.B.attack.forest : op.B.attack.strip;
+      if (!art.hit[q.id]) { art.hit[q.id] = 1; damage(room, op, q, Math.round(S.dmg * mul), now, 'art'); room.fx.push({ type: 'artHit', x: q.x, y: q.y, k: art.kind }); }
+      art.dot[q.id] = (art.dot[q.id] || 0) + DT;
+      if (art.dot[q.id] >= 0.5) { art.dot[q.id] -= 0.5; damage(room, op, q, Math.round(S.dps * 0.5 * mul), now, 'artDot'); }
+      if (art.kind === 1 && !q.dead) q.bamT = 0.25;               // 대나무숲 안: 눈앞을 대나무가 가림
+    }
+  }
+  room.arts = room.arts.filter((a) => a.t < a.life);
+}
+SKILLS.harang = {
+  attack(room, p, a, now) {
+    const A = p.B.attack, kind = (p.artN || 0) % 2, S = kind ? A.forest : A.strip, reach = hasSP(p, 'tall') ? SP(p, 'tall').mul : 1;
+    p.artN = (p.artN || 0) + 1; p.ammo -= 1; p.atkCd = A.cd; p.facing = a;
+    room.arts = room.arts || [];
+    room.arts.push({ id: ++room.botSeq, op: p, owner: p.id, kind, x: p.x, y: p.y, a, len: S.len * reach, w: S.w, from: S.from || 0, t: 0, draw: A.draw, life: A.draw + A.stay, hit: {}, dot: {}, gao: hasSP(p, 'gao') });
+    room.fx.push({ type: 'artGo', id: p.id, a: +a.toFixed(3), k: kind });
+    if (Math.random() < 0.3) say(p, 'atk', 1.4);
+  },
+  gadget(room, p, idx, now) {
+    const g = p.B.gadgets[idx];
+    if (idx === 0) {                    // 최동연 놀리는 기술: 1700 → 4초 뒤 1000 회복시켜 줌
+      let q = null, bd = g.range;
+      for (const e of enemies(room, p)) { if (e.struct) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd + e.B.radius && sees(room, p, e)) { bd = d; q = e; } }
+      if (!q) { p.gCd = 0.5; room.fx.push({ type: 'noFoe', id: p.id, x: p.x, y: p.y }); return; }
+      room.fx.push({ type: 'tease', id: p.id, tid: q.id, x: q.x, y: q.y });
+      damage(room, p, q, g.dmg, now, 'tease');
+      say(p, 'g1', 1.6);
+      later(room, g.healAfter, () => { if (!q.dead && room.players.has(q.id)) { heal(room, p, q, g.heal); room.fx.push({ type: 'teaseHeal', id: q.id, x: q.x, y: q.y }); } });
+    } else {                            // 응~🧑👈: 1초 무시
+      p.ignT = g.dur; p.stunT = 0; p.frozenT = 0; p.slowT = 0;
+      room.fx.push({ type: 'ign', id: p.id, x: p.x, y: p.y });
+      say(p, 'g2', 1.2);
+    }
+  },
+  super() {},
+};
+
 // ── 음악쌤: 무에타이 성악 / 눈 뜬거야 안 뜬거야 / 1176 / 쉿 결계 ──
 // 결계 안팎: 상대 팀(결계 주인 팀이 아닌 사람)만 막힘
 const domeFoe = (room, d, q) => q.id !== d.owner && q.owner !== d.owner && !((room.mode.team || room.mode.squad) && q.team != null && d.team != null && teamOf(room, q) === d.team);
@@ -1647,7 +1698,7 @@ function startRound(room) {
   const mode = room.mode;
   room.bgm = newBgm();   // 판 시작 = 브금 처음부터
   room.map = cloneMap(room.fixedMap || todayMap(mode.id));
-  room.domes = [];   // 오늘의 맵 (0시 넘으면 다음 판부터 바뀜)
+  room.domes = []; room.arts = [];   // 오늘의 맵 (0시 넘으면 다음 판부터 바뀜)
   room.mice = []; room.shards = []; room.gems = []; room.cubes = []; room.pending = []; room.bullets = []; room.bigmacs = []; room.gds = {};
   room.gemT = 0; room.holdT = 0; room.holdTeam = -1; room.result = null; room.playT = 0; room.roundT = 0;
   room.score = [0, 0]; room.stars = [0, 0]; room.ko = [0, 0];
@@ -1748,7 +1799,7 @@ function endRound(room, result) {
 }
 function changeMap(room) {   // 난투/더블가젯: 0시 넘으면 오늘의 맵으로 바꿈
   room.map = cloneMap(todayMap(room.mode.id));
-  room.domes = [];
+  room.domes = []; room.arts = [];
   room.mice = []; room.shards = []; room.pending = []; room.bullets = []; room.bigmacs = [];
   for (const p of room.players.values()) resetBody(room, p);
   room.mapT = room.mode.rotate;
@@ -2027,6 +2078,8 @@ function step(room) {
     if (p.moaiT > 0) p.moaiT = Math.max(0, p.moaiT - DT);
     if (p.blindT > 0) p.blindT = Math.max(0, p.blindT - DT);
     if (p.eyeT > 0) p.eyeT = Math.max(0, p.eyeT - DT);        // 음악쌤 가젯1: 눈 감음
+    if (p.bamT > 0) p.bamT = Math.max(0, p.bamT - DT);        // 김하랑 대나무숲 안 (시야 가림)
+    if (p.ignT > 0) { p.ignT = Math.max(0, p.ignT - DT); p.stunT = 0; p.frozenT = 0; p.slowT = 0; }   // 김하랑 가젯2: 공격 무시 (기절·얼음·느려짐도)
     if (p.visT > 0) p.visT = Math.max(0, p.visT - DT);        //              시야 넓어짐
     if (p.singT > 0) p.singT = Math.max(0, p.singT - DT);     // 음악쌤 가젯2: 노래 중
     if (p.danceT > 0) p.danceT = Math.max(0, p.danceT - DT);         // L을 가져가 춤 (춤추면서도 움직이고 공격 가능)
@@ -2213,6 +2266,7 @@ function step(room) {
   room.mice = room.mice.filter((m) => m.life > 0 && m.hp > 0 && room.players.has(m.owner));
   if (room.bigmacs.length) room.bigmacs = room.bigmacs.filter((m) => { const o = room.players.get(m.owner); return o && hasSP(o, 'bigmacroad'); });
   domeStep(room);
+  artStep(room, now);
   stepBullets(room, now);
   stepGD(room, now);
   if (room.ball && room.phase === 'play') stepBall(room);
@@ -2248,9 +2302,11 @@ function step(room) {
       cf: p.confT > 0 || undefined, bn: p.burnT > 0 || undefined, fr: p.frictT > 0 || undefined, flm: p.flameT > 0 ? 1 : undefined, spn: p.spinT > 0 ? 1 : undefined, pee: p.peeTo || undefined,
       fm: p.form, mo: p.moaiT > 0 ? +p.moaiT.toFixed(1) : undefined, inv: p.invT > 0 || undefined, up: p.spdUpT > 0 || undefined, sl: p.slowT > 0 || undefined,
       bl: p.blindT > 0 ? +p.blindT.toFixed(1) : undefined, ro: p.B.roll ? +(p.roll || 0).toFixed(2) : undefined, fly: p.flyT > 0 || undefined, gd: p.gd ? 1 : undefined, dance: p.danceT > 0 || undefined, dup: p.dmgUp > 0 ? +p.dmgUp.toFixed(2) : undefined, bst: p.boostT > 0 || undefined, muk: p.mukT > 0 || undefined, au: p.aura != null && hasSP(p, 'aura') ? +p.aura.toFixed(2) : undefined,
+      bbo: p.bamT > 0 ? 1 : undefined, ign: p.ignT > 0 ? 1 : undefined, an: p.B.id === 'harang' ? (p.artN || 0) % 2 : undefined,
       ec: p.eyeT > 0 ? +p.eyeT.toFixed(1) : undefined, vu: p.visT > 0 ? +p.visT.toFixed(1) : undefined, sng: p.singT > 0 ? 1 : undefined, mk: p.marks && p.marks.length ? p.marks : undefined,
     })),
     bgm: room.bgm ? [room.bgm.t0, room.bgm.seed] : undefined,   // 브금: 시작 시각(서버 ms) + 곡 순서 시드
+    ar: room.arts && room.arts.length ? room.arts.map((a) => [a.id, a.kind, r1(a.x), r1(a.y), +a.a.toFixed(3), Math.round(a.len), a.w, a.from, +a.t.toFixed(2), a.draw, a.life, a.gao ? 1 : 0, a.owner]) : undefined,   // 김하랑 현대미술
     dm: room.domes && room.domes.length ? room.domes.map((d) => [d.id, r1(d.x), r1(d.y), d.r, +d.t.toFixed(1), d.owner, d.team]) : undefined,
     bm: room.bigmacs.length ? room.bigmacs.map((m) => [m.id, r1(m.x), r1(m.y)]) : undefined,
     mice: room.mice.map((m) => ({ id: m.id, x: r1(m.x), y: r1(m.y), a: +m.ang.toFixed(2), c: m.color, hp: +(m.hp / m.maxHp).toFixed(2) })),

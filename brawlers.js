@@ -41,6 +41,7 @@ const BRAWLERS = {
   },
   hyeonsil: {
     id: 'hyeonsil',
+    female: true,             // 여캐 (김하랑 스파 '가오2')
     name: '현실쌤',
     rarity: 'legendary',
     role: '데미지딜러',
@@ -351,6 +352,7 @@ const BRAWLERS = {
   },
   science: {
     id: 'science',
+    female: true,             // 여캐 (김하랑 스파 '가오2')
     name: '과학쌤',
     rarity: 'legendary',
     role: '컨트롤러',
@@ -394,14 +396,36 @@ const BRAWLERS = {
     name: '김하랑',
     rarity: 'rare',
     role: '???',
-    wip: true,               // 디자인만 — 스킬 정해지면 wip 빼고 등급·역할 정하기
-    title: '…',
-    desc: '키 170. 숱 많은 버섯머리에 늘 졸린 눈, 교복에 크로스백. 쿨한 척하지만 어딘가 찐인 쿨찐.',
+    title: '이해할 수 없는 현대미술',
+    desc: '키 170. 숱 많은 버섯머리에 늘 졸린 눈, 교복에 크로스백. 쿨한 척하지만 어딘가 찐인 쿨찐. 바닥에 아무도 이해 못 하는 심오한 현대미술을 그린다.',
     radius: 26, speed: 250, maxHp: 5000,
-    attack: { name: '준비 중', ammo: 0, range: 0 }, gadgets: [], starPowers: [], super: null,
+    attack: {
+      name: '현대미술', aim: 'art',
+      desc: '바닥에 1초 동안 현대미술을 그려 깔고, 그림은 5초 유지. 번갈아 나감 — ① 길고 얇은 그림: 닿으면 1200 + 그림 위에 있으면 초당 50 / ② 넓고 큰 대나무숲: 닿으면 1000 + 초당 100, 숲에서 벗어날 때까지 대나무 기둥이 눈앞을 가림.',
+      range: 560, draw: 1, stay: 5, ammo: 3, reload: 1.8, cd: 0.6,
+      strip: { len: 560, w: 34, dmg: 1200, dps: 50 },
+      forest: { from: 60, len: 400, w: 160, dmg: 1000, dps: 100 },
+    },
+    gadgets: [
+      { name: '최동연 놀리는 기술', icon: '🤪', desc: '가까운 상대(500 안)에게 1700 피해. 4초 뒤 그 상대의 체력을 1000 회복시켜 준다. (주변에 상대가 없으면 안 써짐)', range: 500, dmg: 1700, heal: 1000, healAfter: 4 },
+      { name: '응~🧑👈', icon: '🧑', desc: '1초 동안 상대 공격을 무시한다 (피해·기절·느려짐 안 받음).', dur: 1 },
+    ],
+    gadgetCd: 14,
+    super: { name: '준비 중', aim: 'self', desc: '궁극기는 아직 정해지지 않았어요.', need: 1e12, range: 0 },
+    starPowers: [
+      { id: 'tall', name: '큰키(근데 진호보다 작은)', icon: '📏', desc: '현대미술 리치가 아주 약간, 진짜 쬐끔 늘어난다. (+4%)', mul: 1.04 },
+      { id: 'gao', name: '가오2', icon: '😎', desc: '현대미술이 멋있어진다 (금테 + 반짝이). 주변(700 안)에 여캐가 있으면 피해 10% 증가.', mul: 1.1, range: 700 },
+    ],
+    lines: {
+      atk: ['이게 예술임', '이해 못 하겠지', '현대미술이야'],
+      g1: ['최동연 ㅋㅋ', '농담임ㅋ'],
+      g2: ['응~', '응 아니야~'],
+      kill: ['예술은 원래 그래', '감상 끝', '…'],
+    },
   },
   music: {
     id: 'music',
+    female: true,             // 여캐 (김하랑 스파 '가오2')
     name: '음악쌤',
     rarity: 'legendary',
     role: '컨트롤러',
