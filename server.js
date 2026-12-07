@@ -967,9 +967,9 @@ function artStep(room, now) {
       const dx = q.x - art.x, dy = q.y - art.y, along = dx * ca + dy * sa, perp = Math.abs(-dx * sa + dy * ca), r = q.B.radius;
       if (along < art.from - r || along > reach + r || perp > art.w + r) continue;
       const S = art.kind ? op.B.attack.forest : op.B.attack.strip;
-      if (!art.hit[q.id]) { art.hit[q.id] = 1; damage(room, op, q, Math.round(S.dmg * mul), now, 'art'); room.fx.push({ type: 'artHit', x: q.x, y: q.y, k: art.kind }); }
+      if (!art.hit[q.id]) { art.hit[q.id] = 1; damage(room, op, q, Math.round(S.dmg * mul), now, 'art'); chargeSuper(op, S.dmg * mul); room.fx.push({ type: 'artHit', x: q.x, y: q.y, k: art.kind }); }
       art.dot[q.id] = (art.dot[q.id] || 0) + DT;
-      if (art.dot[q.id] >= 0.5) { art.dot[q.id] -= 0.5; damage(room, op, q, Math.round(S.dps * 0.5 * mul), now, 'artDot'); }
+      if (art.dot[q.id] >= 0.5) { art.dot[q.id] -= 0.5; damage(room, op, q, Math.round(S.dps * 0.5 * mul), now, 'artDot'); chargeSuper(op, S.dps * 0.5 * mul); }
       if (art.kind === 1 && !q.dead) q.bamT = 0.25;               // 대나무숲 안: 눈앞을 대나무가 가림
     }
   }
