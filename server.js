@@ -1000,7 +1000,17 @@ SKILLS.harang = {
       say(p, 'g2', 1.2);
     }
   },
-  super() {},
+  super(room, p, a, now) {               // 소심한 발차기: 보이는 건 360, 실제로는 코앞 100만 2000
+    const S = p.B.super, r = S.range * (hasSP(p, 'tall') ? SP(p, 'tall').mul : 1);
+    let best = null, bd = 1e9;
+    for (const q of enemies(room, p)) {
+      if (!inCone(p, a, r, S.half, q.x, q.y, q.B.radius) || !sees(room, p, q)) continue;
+      const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = q; }
+    }
+    room.fx.push({ type: 'timid', id: p.id, x: p.x, y: p.y, a: +a.toFixed(3), r: S.show, hit: best ? 1 : 0 });
+    if (best) damage(room, p, best, S.dmg, now);
+    say(p, 'sup', 1.4);
+  },
 };
 
 // ── 음악쌤: 무에타이 성악 / 눈 뜬거야 안 뜬거야 / 1176 / 쉿 결계 ──
