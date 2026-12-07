@@ -2997,17 +2997,9 @@ function paperBg(g, w, h, seed) {
   g.strokeStyle = 'rgba(60,100,60,.35)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3);
 }
 const ART_TEX = [
-  canvasTex(1024, 128, (g, w, h) => {                  // ① 길고 얇은 그림
-    paperBg(g, w, h, 3);
-    const R = emoRnd(11);
-    for (let x = 70; x < w - 60; x += 70 + R() * 30) {
-      if (R() < 0.28) sunflower(g, x, 22, 16, x | 0);
-      else crayon(g, arch(x, 112, 46 + R() * 20, 70 + R() * 20), '#7ed957', 6, x | 0);
-    }
-    crayon(g, [[18, 34], [48, 18], [70, 30], [88, 16]], '#2f6fe0', 5, 7);                 // 파란 물뿌리개 같은 낙서
-    crayon(g, [[38, 52], [44, 64], [40, 76]], '#2f6fe0', 3, 8); crayon(g, [[50, 54], [56, 66]], '#2f6fe0', 3, 9);
-    crayon(g, [[w - 120, 40], [w - 105, 18], [w - 92, 40], [w - 80, 18], [w - 66, 40], [w - 52, 20]], '#7ed957', 6, 21);   // 알 수 없는 글씨
-  }),
+  (() => {                                             // ① 길고 얇은 그림: 김하랑 보고서 (사용자가 준 그림 그대로, 세로로 긴 걸 눕힘)
+    const t = new THREE.TextureLoader().load('art/harang_strip.jpg'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  })(),
   canvasTex(512, 512, (g, w, h) => {                   // ② 넓은 대나무숲 그림
     paperBg(g, w, h, 5);
     const R = emoRnd(17);
@@ -3026,7 +3018,7 @@ function updateArts(now) {
     let av = artViews[id];
     if (!av) {
       const g = new THREE.Group(); g.position.set(ax * S, 0.07, ay * S); g.rotation.y = -a; scene.add(g);
-      const tex = ART_TEX[kind].clone(); tex.needsUpdate = true;
+      const tex = ART_TEX[kind].clone(); if (ART_TEX[kind].image) tex.needsUpdate = true;
       const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0.5, 0, 0);
       const paper = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, transparent: true, polygonOffset: true, polygonOffsetFactor: -3 }));
       paper.rotation.x = -Math.PI / 2; paper.position.x = from * S; paper.receiveShadow = true; g.add(paper);

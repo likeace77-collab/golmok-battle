@@ -395,7 +395,7 @@ const BRAWLERS = {
     id: 'harang',
     name: '김하랑',
     rarity: 'rare',
-    role: '???',
+    role: '컨트롤러',
     title: '이해할 수 없는 현대미술',
     desc: '키 170. 숱 많은 버섯머리에 늘 졸린 눈, 교복에 크로스백. 쿨한 척하지만 어딘가 찐인 쿨찐. 바닥에 아무도 이해 못 하는 심오한 현대미술을 그린다.',
     radius: 26, speed: 250, maxHp: 5000,
