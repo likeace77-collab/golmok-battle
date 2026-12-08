@@ -999,6 +999,7 @@ function artStep(room, now) {
     art.t += DT;
     const op = art.op; if (!room.players.has(op.id)) { art.t = art.life; continue; }
     const prog = Math.min(1, art.t / art.draw), ca = Math.cos(art.a), sa = Math.sin(art.a);
+    if (art.t > art.draw + op.B.attack.hurt) continue;             // 다 그리고 몇 초 지나면 그림만 남음 (피해 없음)
     const reach = art.from + (art.len - art.from) * prog;          // 그려진 데까지만
     const mul = art.gao && femaleNear(room, op, SP(op, 'gao').range) ? SP(op, 'gao').mul : 1;
     for (const q of enemies(room, op)) {
@@ -1052,6 +1053,7 @@ SKILLS.harang = {
     say(p, 'sup', 1.6);
     if (!target) { p.sup = 1; room.fx.push({ type: 'pptMiss', id: p.id, x: p.x, y: p.y }); return; }   // 발표 들을 사람 없으면 궁 안 씀
     const kinds = Object.keys(S.rooms), kind = kinds[Math.floor(Math.random() * kinds.length)], L = S.rooms[kind], T = S.wall, M = room.map;
+    if (L.error) { room.fx.push({ type: 'pptErr', id: p.id, tid: target.id, x: target.x, y: target.y }); return; }   // 부엌: PPT에 없는 방 → 궁 날림
     const ox = Math.round(Math.max(0, Math.min(M.w - L.W, target.x - L.start[0]))), oy = Math.round(Math.max(0, Math.min(M.h - L.H, target.y - L.start[1])));
     const rects = [[0, 0, L.W, T], [0, L.H - T, L.W, T], [0, 0, T, L.H]];
     if (L.door) rects.push([L.W - T, 0, T, L.door[0]], [L.W - T, L.door[1], T, L.H - L.door[1]]); else rects.push([L.W - T, 0, T, L.H]);

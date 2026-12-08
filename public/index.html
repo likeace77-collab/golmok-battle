@@ -338,6 +338,8 @@
   #pptSlide .pp-t { font-size: 17px; font-weight: 900; text-align: center; margin: 8px 0 6px; }
   #pptSlide .pp-b { font-size: 11px; line-height: 1.5; color: #333; }
   #pptSlide .pp-f { font-size: 10px; color: #777; margin-top: 10px; }
+  #pptSlide .pp-err { animation: ppShake .35s 2; } #pptSlide .pp-err .pp-t { color: #e03131; } #pptSlide .pp-x { text-align: center; font-size: 26px; margin-top: 6px; }
+  @keyframes ppShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   #pptSlide .pp-logo { position: absolute; right: 10px; bottom: 6px; font-size: 10px; color: #1c4f9c; font-weight: 700; }
   #testPaper { position: fixed; left: 50%; top: 50%; z-index: 9; width: 260px; transform: translate(-50%, -40%) rotate(-4deg) scale(.6); opacity: 0; pointer-events: none; background: #fffef6; color: #222; border-radius: 4px; padding: 14px 16px; box-shadow: 0 12px 30px rgba(0,0,0,.5); font-family: 'Malgun Gothic', sans-serif; background-image: repeating-linear-gradient(#fffef6 0 21px, #dfe7f2 21px 22px); transition: transform .25s, opacity .25s; }
   #testPaper.on { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(1); }
@@ -3115,6 +3117,12 @@ function showSlide(kind) {
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   clearTimeout(pptTimer); pptTimer = setTimeout(() => el.classList.remove('on'), 2600);
 }
+function showSlideErr() {                                 // 부엌: 발표 자료에 없는 방
+  const el = $('pptSlide');
+  el.innerHTML = `<div class="pp-in pp-err"><div class="pp-h">BASIC &amp; SIMPLE PRESENTATION</div><div class="pp-x">⚠️</div><div class="pp-t">※존재하지 않는 방입니다※</div><div class="pp-b"><div>'부엌 소개' 슬라이드를 찾을 수 없습니다.</div><div>(방: 4개, 부엌: 1개, 화장실: 1개 라며…)</div></div><div class="pp-f">오류 코드: 10509 · 집 넓이: 36.7m2</div></div>`;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(pptTimer); pptTimer = setTimeout(() => el.classList.remove('on'), 2600);
+}
 let tpTimer = 0;
 function showTestPaper(heal) {
   const el = $('testPaper');
@@ -3152,7 +3160,7 @@ function updateArts(now) {
       }
       av = artViews[id] = { g, paper, tex, poles, frame, kind, len, w, from, gao, spark: 0 };
     }
-    const prog = Math.min(1, t / draw), fade = Math.min(1, (life - t) / 0.4), L = (len - from) * S;
+    const prog = Math.min(1, t / draw), fade = Math.min(1, (life - t) / 0.4) * (t > draw + (BR.harang ? BR.harang.attack.hurt : 2) ? 0.5 : 1), L = (len - from) * S;   // 피해 끝난 그림은 흐릿하게
     av.paper.scale.set(Math.max(0.01, L * prog), w * 2 * S, 1); av.tex.repeat.x = Math.max(0.01, prog);   // 그리는 만큼만 보임
     av.paper.material.opacity = fade;
     for (const pole of av.poles) { const k = Math.max(0, Math.min(1, (prog - pole.userData.at) * 4)); pole.scale.set(1, Math.max(0.01, k * fade), 1); }
@@ -4333,6 +4341,7 @@ function handleFx(list) {
     else if (f.type === 'muayGo') { const v = views[f.id]; if (v) { v.atkT = 0; v.facing = Math.atan2(Math.cos(f.a), Math.sin(f.a)); } }
     else if (f.type === 'muay') fxMuay(f, x, z);
     else if (f.type === 'ppt') { const v = views[f.id]; if (v) v.superT = 0; showSlide(f.k); ringFx(x, z, 3, '#4b5363', 0.5); burst(x, 1.5, z, 14, ['#ffffff', '#4b5363', '#111111'], { speed: 6, size: 0.18, up: 5, life: 0.6 }); popup({ son: '아들방 당첨', living: '거실 당첨', bed: '침실 당첨', bath: '화장실 당첨' }[f.k] || '', { x, z }, 5.4, '#ffffff', 26, 1.5); }
+    else if (f.type === 'pptErr') { const v = views[f.id]; if (v) v.superT = 0; showSlideErr(); popup('※존재하지 않는 방입니다※', { x, z }, 5.2, '#ff6b6b', 22, 1.8); }
     else if (f.type === 'pptMiss') popup('(발표 들을 사람이 없음)', { x, z }, 4.6, '#c9ccd2', 18, 1);
     else if (f.type === 'pptOut') popup('탈출!', { x, z }, 4.4, '#4ade80', 24, 0.9);
     else if (f.type === 'lego') { popup('아악 레고!!', { x, z }, 4.4, '#ff6b6b', 24, 0.9); burst(x, 0.4, z, 10, ['#e03131', '#1971c2', '#f2c40c'], { speed: 5, size: 0.14, up: 4, life: 0.5 }); }
