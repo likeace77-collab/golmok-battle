@@ -1055,9 +1055,9 @@ SKILLS.harang = {
     const kinds = Object.keys(S.rooms), kind = kinds[Math.floor(Math.random() * kinds.length)], L = S.rooms[kind], T = S.wall, M = room.map;
     if (L.error) { room.fx.push({ type: 'pptErr', id: p.id, tid: target.id, x: target.x, y: target.y }); return; }   // 부엌: PPT에 없는 방 → 궁 날림
     const ox = Math.round(Math.max(0, Math.min(M.w - L.W, target.x - L.start[0]))), oy = Math.round(Math.max(0, Math.min(M.h - L.H, target.y - L.start[1])));
-    const rects = [[0, 0, L.W, T], [0, L.H - T, L.W, T], [0, 0, T, L.H]];
-    if (L.door) rects.push([L.W - T, 0, T, L.door[0]], [L.W - T, L.door[1], T, L.H - L.door[1]]); else rects.push([L.W - T, 0, T, L.H]);
-    for (const w of L.walls || []) rects.push(w);
+    const rects = [[0, 0, L.W, T], [0, 0, T, L.H], [L.W - T, 0, T, L.H]];
+    if (L.door) rects.push([0, L.H - T, L.door.a, T], [L.door.b, L.H - T, L.W - L.door.b, T]); else rects.push([0, L.H - T, L.W, T]);   // 거실만 아래 벽에 출구
+    if (L.solid) for (const [, x, y, w, h] of L.furn) rects.push([x, y, w, h]);                                                          // 가구에 막힘
     const c = { id: ++room.botSeq, kind, owner: p.id, op: p, tid: target.id, ox, oy, t: 0, rects: rects.map(([x, y, w, h]) => ({ x: ox + x, y: oy + y, w, h })), used: 0, acc: 0 };
     room.cages = room.cages || []; room.cages.push(c);
     target.cageId = c.id; target.x = ox + L.start[0]; target.y = oy + L.start[1]; target.dash = null; target.flyT = 0;
