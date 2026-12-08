@@ -974,17 +974,17 @@ function cageStep(room, now) {
     const q = room.players.get(c.tid), L = S(c);
     if (!q || q.dead || q.out || q.cageId !== c.id) { c.done = true; continue; }
     resolveCage(room, q, c);
-    const lx = q.x - c.ox, ly = q.y - c.oy, owner = room.players.has(c.owner) ? c.op : null;
+    const px = c.x0 + (q.x - c.ox) / c.k, py = c.y0 + (q.y - c.oy) / c.k, owner = room.players.has(c.owner) ? c.op : null;   // 평면도 좌표
     if (c.kind === 'living') {
       L.traps.forEach(([tx, ty], i) => {                       // 레고 밟음
-        if (c.used & (1 << i) || Math.hypot(lx - tx, ly - ty) > L.trapR + q.B.radius * 0.5) return;
+        if (c.used & (1 << i) || Math.hypot(q.x - (c.ox + (tx - c.x0) * c.k), q.y - (c.oy + (ty - c.y0) * c.k)) > L.trapR + q.B.radius * 0.5) return;
         c.used |= 1 << i; damage(room, owner, q, L.trapDmg, now, 'lego'); q.slowT = Math.max(q.slowT || 0, 0.5); q.slowMul = 0.5;
         room.fx.push({ type: 'lego', x: q.x, y: q.y });
       });
-      if (lx > L.W || lx < 0 || ly < 0 || ly > L.H) { c.done = true; room.fx.push({ type: 'pptOut', id: q.id, x: q.x, y: q.y }); }   // 문으로 나오면 바로 끝
+      if (q.x < c.ox || q.x > c.ox + c.W || q.y < c.oy || q.y > c.oy + c.H) { c.done = true; room.fx.push({ type: 'pptOut', id: q.id, x: q.x, y: q.y }); }   // 현관으로 나오면 바로 끝
       else if (c.t >= L.maxDur) c.done = true;
     } else {
-      if (c.kind === 'bath' && !L.safe.some(([x, y, w, h]) => lx > x && lx < x + w && ly > y && ly < y + h)) {   // 바닥 없는 흰 곳
+      if (c.kind === 'bath' && !L.safe.some(([x, y, w, h]) => px > x && px < x + w && py > y && py < y + h)) {   // 바닥 없는 흰 곳
         c.acc += DT; if (c.acc >= 0.25) { c.acc -= 0.25; damage(room, owner, q, L.dps / 4, now, 'void'); room.fx.push({ type: 'voidHit', x: q.x, y: q.y }); }
       }
       if (c.t >= L.dur) c.done = true;
@@ -1052,15 +1052,27 @@ SKILLS.harang = {
     }
     say(p, 'sup', 1.6);
     if (!target) { p.sup = 1; room.fx.push({ type: 'pptMiss', id: p.id, x: p.x, y: p.y }); return; }   // 발표 들을 사람 없으면 궁 안 씀
-    const kinds = Object.keys(S.rooms), kind = kinds[Math.floor(Math.random() * kinds.length)], L = S.rooms[kind], T = S.wall, M = room.map;
+    const kinds = Object.keys(S.rooms), kind = kinds[Math.floor(Math.random() * kinds.length)], L = S.rooms[kind], M = room.map;
     if (L.error) { room.fx.push({ type: 'pptErr', id: p.id, tid: target.id, x: target.x, y: target.y }); return; }   // 부엌: PPT에 없는 방 → 궁 날림
-    const ox = Math.round(Math.max(0, Math.min(M.w - L.W, target.x - L.start[0]))), oy = Math.round(Math.max(0, Math.min(M.h - L.H, target.y - L.start[1])));
-    const rects = [[0, 0, L.W, T], [0, 0, T, L.H], [L.W - T, 0, T, L.H]];
-    if (L.door) rects.push([0, L.H - T, L.door.a, T], [L.door.b, L.H - T, L.W - L.door.b, T]); else rects.push([0, L.H - T, L.W, T]);   // 거실만 아래 벽에 출구
-    if (L.solid) for (const [, x, y, w, h] of L.furn) rects.push([x, y, w, h]);                                                          // 가구에 막힘
-    const c = { id: ++room.botSeq, kind, owner: p.id, op: p, tid: target.id, ox, oy, t: 0, rects: rects.map(([x, y, w, h]) => ({ x: ox + x, y: oy + y, w, h })), used: 0, acc: 0 };
+    // 평면도에서 그 방 부분만 떼어서 대상 자리에 깔기 (평면도 픽셀 × k)
+    const Hs = S.house, k = Hs.k, [x0, y0, x1, y1] = L.crop, W = (x1 - x0) * k, Hh = (y1 - y0) * k, T = S.wallT;
+    const ox = Math.round(Math.max(0, Math.min(M.w - W, target.x - (L.start[0] - x0) * k))), oy = Math.round(Math.max(0, Math.min(M.h - Hh, target.y - (L.start[1] - y0) * k)));
+    const pr = [[x0, y0, x1 - x0, T], [x0, y0, T, y1 - y0], [x1 - T, y0, T, y1 - y0]];                                     // 테두리 (출구 없음)
+    if (L.door) pr.push([x0, y1 - T, L.door[0] - x0, T], [L.door[1], y1 - T, x1 - L.door[1], T]); else pr.push([x0, y1 - T, x1 - x0, T]);   // 거실만 현관
+    for (const w of Hs.walls) pr.push(w);
+    if (L.door) {                                                                                                           // 거실: 가구·화장실·아들방에 막힘
+      for (const f of Hs.furn) {
+        if (f[0] === 'doorLeaf' || f[0] === 'lamp' || f[0] === 'fixture' || f[0] === 'desk' || f[0] === 'chairD' || f[0] === 'toilet' || f[0] === 'brownBox') continue;
+        if (f.length === 4) pr.push([f[1] - f[3] * 0.65, f[2] - f[3] * 0.65, f[3] * 1.3, f[3] * 1.3]);                    // 동그란 의자 (조금 작게)
+        else if (Math.abs(f[5] || 0) > 0.2) { const c = Math.abs(Math.cos(f[5])), sn = Math.abs(Math.sin(f[5])), w = f[3] * c + f[4] * sn, h = f[3] * sn + f[4] * c; pr.push([f[1] + f[3] / 2 - w / 2, f[2] + f[4] / 2 - h / 2, w, h]); }
+        else pr.push([f[1], f[2], f[3], f[4]]);
+      }
+      for (const r of L.solid) pr.push(r);
+    }
+    const rects = pr.map(([x, y, w, h]) => ({ x: ox + (x - x0) * k, y: oy + (y - y0) * k, w: w * k, h: h * k }));
+    const c = { id: ++room.botSeq, kind, owner: p.id, op: p, tid: target.id, ox, oy, W, H: Hh, k, x0, y0, t: 0, rects, used: 0, acc: 0 };
     room.cages = room.cages || []; room.cages.push(c);
-    target.cageId = c.id; target.x = ox + L.start[0]; target.y = oy + L.start[1]; target.dash = null; target.flyT = 0;
+    target.cageId = c.id; target.x = ox + (L.start[0] - x0) * k; target.y = oy + (L.start[1] - y0) * k; target.dash = null; target.flyT = 0;
     if (L.root) target.rootT = Math.max(target.rootT || 0, L.dur);
     room.fx.push({ type: 'ppt', id: p.id, tid: target.id, k: kind, x: target.x, y: target.y });
   },
