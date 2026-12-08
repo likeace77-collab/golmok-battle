@@ -181,7 +181,7 @@ function resetBody(room, p, slot) {
   const s = spawnPoint(room, p, slot);
   Object.assign(p, {
     x: s.x, y: s.y, hp: mhp(p), dead: false, ammo: p.B.attack.ammo, stunT: 0, frozenT: 0, acT: 0,
-    rf: 0, gems: 0, shield: 0, fullT: 0, respawnT: 0, input: { mx: 0, my: 0 }, aw: false, dash: null, noAtkT: 0, flailT: 0, jailT: 0, teths: [], sprintT: 0, spdUpT: 0, slowT: 0, confT: 0, frictT: 0, burnT: 0, flameT: 0, spinT: 0, invT: 0, moaiT: 0, roll: 0, rollA: null, boostT: 0, mukT: 0, rhit: {}, flyT: 0, danceT: 0, gd: null, dmgUp: 0, tk: 0, lUp: 0, eyeT: 0, visT: 0, singT: 0, dPrev: null, mcombo: {}, ignT: 0, bamT: 0,   // 쫄 게이지는 부활해도 유지
+    rf: 0, gems: 0, shield: 0, fullT: 0, respawnT: 0, input: { mx: 0, my: 0 }, aw: false, dash: null, noAtkT: 0, flailT: 0, jailT: 0, teths: [], sprintT: 0, spdUpT: 0, slowT: 0, confT: 0, frictT: 0, burnT: 0, flameT: 0, spinT: 0, invT: 0, moaiT: 0, roll: 0, rollA: null, boostT: 0, mukT: 0, rhit: {}, flyT: 0, danceT: 0, gd: null, dmgUp: 0, tk: 0, lUp: 0, eyeT: 0, visT: 0, singT: 0, dPrev: null, mcombo: {}, ignT: 0, bamT: 0, cageId: 0,   // 쫄 게이지는 부활해도 유지
   });
   releaseCtrl(room, p, false);
 }
@@ -955,6 +955,44 @@ const later = (room, t, fn) => room.pending.push({ t, fn });
 
 // ── 김하랑: 현대미술 (바닥 그림) / 최동연 놀리기 / 응~ ──
 const femaleNear = (room, p, r) => { for (const q of room.players.values()) if (q !== p && !q.dead && !q.out && !q.struct && q.B && q.B.female && Math.hypot(q.x - p.x, q.y - p.y) < r) return true; return false; };
+// ── 김하랑 궁: 방에 가두기 ──
+function resolveCage(room, q, c) {
+  const r = q.B.radius;
+  for (const w of c.rects) {
+    const cx = Math.max(w.x, Math.min(q.x, w.x + w.w)), cy = Math.max(w.y, Math.min(q.y, w.y + w.h)), dx = q.x - cx, dy = q.y - cy, d2 = dx * dx + dy * dy;
+    if (d2 >= r * r) continue;
+    if (d2 === 0) { q.y = w.y - r; continue; }
+    const d = Math.sqrt(d2); q.x = cx + dx / d * r; q.y = cy + dy / d * r;
+  }
+  q.x = Math.max(r, Math.min(room.map.w - r, q.x)); q.y = Math.max(r, Math.min(room.map.h - r, q.y));
+}
+function cageStep(room, now) {
+  if (!room.cages || !room.cages.length) return;
+  const S = (c) => c.op.B.super.rooms[c.kind];
+  for (const c of room.cages) {
+    c.t += DT;
+    const q = room.players.get(c.tid), L = S(c);
+    if (!q || q.dead || q.out || q.cageId !== c.id) { c.done = true; continue; }
+    resolveCage(room, q, c);
+    const lx = q.x - c.ox, ly = q.y - c.oy, owner = room.players.has(c.owner) ? c.op : null;
+    if (c.kind === 'living') {
+      L.traps.forEach(([tx, ty], i) => {                       // 레고 밟음
+        if (c.used & (1 << i) || Math.hypot(lx - tx, ly - ty) > L.trapR + q.B.radius * 0.5) return;
+        c.used |= 1 << i; damage(room, owner, q, L.trapDmg, now, 'lego'); q.slowT = Math.max(q.slowT || 0, 0.5); q.slowMul = 0.5;
+        room.fx.push({ type: 'lego', x: q.x, y: q.y });
+      });
+      if (lx > L.W || lx < 0 || ly < 0 || ly > L.H) { c.done = true; room.fx.push({ type: 'pptOut', id: q.id, x: q.x, y: q.y }); }   // 문으로 나오면 바로 끝
+      else if (c.t >= L.maxDur) c.done = true;
+    } else {
+      if (c.kind === 'bath' && !L.safe.some(([x, y, w, h]) => lx > x && lx < x + w && ly > y && ly < y + h)) {   // 바닥 없는 흰 곳
+        c.acc += DT; if (c.acc >= 0.25) { c.acc -= 0.25; damage(room, owner, q, L.dps / 4, now, 'void'); room.fx.push({ type: 'voidHit', x: q.x, y: q.y }); }
+      }
+      if (c.t >= L.dur) c.done = true;
+    }
+  }
+  for (const c of room.cages) if (c.done) { const q = room.players.get(c.tid); if (q && q.cageId === c.id) { q.cageId = 0; if (!q.dead) resolveWalls(room.map, q, q.B.radius); } }
+  room.cages = room.cages.filter((c) => !c.done);
+}
 function artStep(room, now) {
   if (!room.arts || !room.arts.length) return;
   for (const art of room.arts) {
@@ -1003,9 +1041,26 @@ SKILLS.harang = {
   super(room, p, a, now) {               // 소심한 발차기: 보이는 건 360, 실제로는 코앞 100만 2000
     const S = p.B.super, r = S.range * (hasSP(p, 'tall') ? SP(p, 'tall').mul : 1);
     const hits = enemies(room, p).filter((q) => inCone(p, a, r, S.half, q.x, q.y, q.B.radius) && sees(room, p, q));   // 부채꼴 안 전부
-    room.fx.push({ type: 'timid', id: p.id, x: p.x, y: p.y, a: +a.toFixed(3), r: S.show, h: S.half, hit: hits.length ? 1 : 0 });
-    for (const q of hits) damage(room, p, q, S.dmg, now);
-    say(p, 'sup', 1.4);
+    // 화이트 블랙 명료하고 심플한 레이아웃 프레젠테이션: 조준 방향 첫 상대를 '내 집'의 랜덤한 방에 가둠
+    const ca = Math.cos(a), sa = Math.sin(a); let target = null, best = Infinity;
+    for (const q of enemies(room, p)) {
+      if (q.struct || q.cageId) continue;
+      const dx = q.x - p.x, dy = q.y - p.y, along = dx * ca + dy * sa, perp = Math.abs(-dx * sa + dy * ca);
+      if (along < -q.B.radius || along > r + q.B.radius || perp > S.width + q.B.radius || !sees(room, p, q)) continue;
+      if (along < best) { best = along; target = q; }
+    }
+    say(p, 'sup', 1.6);
+    if (!target) { p.sup = 1; room.fx.push({ type: 'pptMiss', id: p.id, x: p.x, y: p.y }); return; }   // 발표 들을 사람 없으면 궁 안 씀
+    const kinds = Object.keys(S.rooms), kind = kinds[Math.floor(Math.random() * kinds.length)], L = S.rooms[kind], T = S.wall, M = room.map;
+    const ox = Math.round(Math.max(0, Math.min(M.w - L.W, target.x - L.start[0]))), oy = Math.round(Math.max(0, Math.min(M.h - L.H, target.y - L.start[1])));
+    const rects = [[0, 0, L.W, T], [0, L.H - T, L.W, T], [0, 0, T, L.H]];
+    if (L.door) rects.push([L.W - T, 0, T, L.door[0]], [L.W - T, L.door[1], T, L.H - L.door[1]]); else rects.push([L.W - T, 0, T, L.H]);
+    for (const w of L.walls || []) rects.push(w);
+    const c = { id: ++room.botSeq, kind, owner: p.id, op: p, tid: target.id, ox, oy, t: 0, rects: rects.map(([x, y, w, h]) => ({ x: ox + x, y: oy + y, w, h })), used: 0, acc: 0 };
+    room.cages = room.cages || []; room.cages.push(c);
+    target.cageId = c.id; target.x = ox + L.start[0]; target.y = oy + L.start[1]; target.dash = null; target.flyT = 0;
+    if (L.root) target.rootT = Math.max(target.rootT || 0, L.dur);
+    room.fx.push({ type: 'ppt', id: p.id, tid: target.id, k: kind, x: target.x, y: target.y });
   },
 };
 
@@ -1704,7 +1759,7 @@ function startRound(room) {
   const mode = room.mode;
   room.bgm = newBgm();   // 판 시작 = 브금 처음부터
   room.map = cloneMap(room.fixedMap || todayMap(mode.id));
-  room.domes = []; room.arts = [];   // 오늘의 맵 (0시 넘으면 다음 판부터 바뀜)
+  room.domes = []; room.arts = []; room.cages = []; for (const q of room.players.values()) q.cageId = 0;   // 오늘의 맵 (0시 넘으면 다음 판부터 바뀜)
   room.mice = []; room.shards = []; room.gems = []; room.cubes = []; room.pending = []; room.bullets = []; room.bigmacs = []; room.gds = {};
   room.gemT = 0; room.holdT = 0; room.holdTeam = -1; room.result = null; room.playT = 0; room.roundT = 0;
   room.score = [0, 0]; room.stars = [0, 0]; room.ko = [0, 0];
@@ -1805,7 +1860,7 @@ function endRound(room, result) {
 }
 function changeMap(room) {   // 난투/더블가젯: 0시 넘으면 오늘의 맵으로 바꿈
   room.map = cloneMap(todayMap(room.mode.id));
-  room.domes = []; room.arts = [];
+  room.domes = []; room.arts = []; room.cages = []; for (const q of room.players.values()) q.cageId = 0;
   room.mice = []; room.shards = []; room.pending = []; room.bullets = []; room.bigmacs = [];
   for (const p of room.players.values()) resetBody(room, p);
   room.mapT = room.mode.rotate;
@@ -2222,6 +2277,7 @@ function step(room) {
         p.x += mx * speedOf(p) * DT;
         p.y += my * speedOf(p) * DT;
         if (p.flyT > 0) resolveWalls(flyMap(room.map), p, B.radius);     // 날 때는 블록 3칸 이상 쌓인 곳만 막힘
+        else if (p.cageId && room.cages && room.cages.find((c) => c.id === p.cageId)) resolveCage(room, p, room.cages.find((c) => c.id === p.cageId));   // 김하랑 방에 갇힘: 맵 벽 대신 방 벽
         else resolveWalls(room.map, p, B.radius);
       }
     }
@@ -2272,7 +2328,7 @@ function step(room) {
   room.mice = room.mice.filter((m) => m.life > 0 && m.hp > 0 && room.players.has(m.owner));
   if (room.bigmacs.length) room.bigmacs = room.bigmacs.filter((m) => { const o = room.players.get(m.owner); return o && hasSP(o, 'bigmacroad'); });
   domeStep(room);
-  artStep(room, now);
+  artStep(room, now); cageStep(room, now);
   stepBullets(room, now);
   stepGD(room, now);
   if (room.ball && room.phase === 'play') stepBall(room);
@@ -2312,6 +2368,7 @@ function step(room) {
       ec: p.eyeT > 0 ? +p.eyeT.toFixed(1) : undefined, vu: p.visT > 0 ? +p.visT.toFixed(1) : undefined, sng: p.singT > 0 ? 1 : undefined, mk: p.marks && p.marks.length ? p.marks : undefined,
     })),
     bgm: room.bgm ? [room.bgm.t0, room.bgm.seed] : undefined,   // 브금: 시작 시각(서버 ms) + 곡 순서 시드
+    cg: room.cages && room.cages.length ? room.cages.map((c) => [c.id, c.kind, c.ox, c.oy, +c.t.toFixed(2), c.tid, c.used, c.owner]) : undefined,   // 김하랑 궁 방
     ar: room.arts && room.arts.length ? room.arts.map((a) => [a.id, a.kind, r1(a.x), r1(a.y), +a.a.toFixed(3), Math.round(a.len), a.w, a.from, +a.t.toFixed(2), a.draw, a.life, a.gao ? 1 : 0, a.owner]) : undefined,   // 김하랑 현대미술
     dm: room.domes && room.domes.length ? room.domes.map((d) => [d.id, r1(d.x), r1(d.y), d.r, +d.t.toFixed(1), d.owner, d.team]) : undefined,
     bm: room.bigmacs.length ? room.bigmacs.map((m) => [m.id, r1(m.x), r1(m.y)]) : undefined,
