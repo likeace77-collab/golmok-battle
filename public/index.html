@@ -2476,19 +2476,19 @@ function makeMusic(teamColor) {
 
 // 김하랑: 키 170 쿨찐 — 숱 많은 검은 버섯머리(눈썹까지 덮는 두꺼운 앞머리, 위는 살짝 부스스), 졸린 듯 반쯤 감은 무쌍 눈,
 //          둥글고 통통한 얼굴, 동그란 코끝, 옅은 콧수염, 도톰한 입술. 교복(남색 마이 + 흰 셔츠 + 빨간 넥타이) + 크로스백
-// 유호성: 작은 눈 · 동글통통한 얼굴 · 숱 많은 검은 바가지머리 (앞머리가 눈썹까지) · 남색 니트 + 흰 패딩조끼 + 검은 크로스백 끈
+// 유호성: 작은 눈 · 동글통통한 얼굴 · 숱 많은 검은 머리 (앞머리가 눈썹까지, 고르게) · 교복 (흰 셔츠 + 빨간 넥타이 + 남색 마이)
 // 웃으면 하회탈처럼 눈이 초승달로 접히는 눈웃음 (M.smile(0~1))
 function makeHoseong(teamColor) {
-  const knitTex = canvasTex(128, 128, (g, w, h) => {      // 꼬불꼬불한 남색 니트 결
-    g.fillStyle = '#1d2048'; g.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 6) { g.strokeStyle = y % 12 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= w; x += 4) g.lineTo(x, y + Math.sin(x * 0.7 + y) * 1.6); g.stroke(); }
+  const hairTex = canvasTex(256, 128, (g, w, h) => {      // 고르게 빗어 내린 머릿결 (세로줄 = 정수리에서 아래로)
+    g.fillStyle = '#151214'; g.fillRect(0, 0, w, h); const R = emoRnd(7);
+    for (let i = 0; i < 260; i++) { const x = R() * w; g.strokeStyle = R() < 0.5 ? 'rgba(70,62,66,.55)' : 'rgba(0,0,0,.6)'; g.lineWidth = 0.6 + R() * 1.2; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + (R() - 0.5) * 6, h * 0.4, x + (R() - 0.5) * 8, h * 0.7, x + (R() - 0.5) * 6, h); g.stroke(); }
   });
-  knitTex.wrapS = knitTex.wrapT = THREE.RepeatWrapping; knitTex.repeat.set(3, 3);
+  hairTex.wrapS = THREE.RepeatWrapping; hairTex.repeat.set(3, 1);
   const m = {
     skin: std('#f1cfb0', { roughness: 0.55 }), skinSh: std('#e4b994', { roughness: 0.6 }), cheek: std('#f2c4aa', { roughness: 0.6 }),
-    knit: new THREE.MeshStandardMaterial({ map: knitTex, roughness: 0.95 }), vest: std('#ecebe6', { roughness: 0.85 }), quilt: std('#cfcdc6', { roughness: 0.9 }),
+    jacket: std('#24305a', { roughness: 0.75 }), tee: std('#f6f7fa', { roughness: 0.7 }), tie: std('#d42a3a', { roughness: 0.5 }), btn: std('#c9a24a', { metalness: 0.7, roughness: 0.35 }),
     pants: std('#22242a', { roughness: 0.8 }), shoe: std('#f2f2f2', { roughness: 0.5 }), sole: std('#cfcfcf'),
-    hair: std('#141113', { roughness: 0.7 }), hairHi: std('#2e2a2c', { roughness: 0.55 }),
+    hair: new THREE.MeshStandardMaterial({ map: hairTex, roughness: 0.6 }), hairHi: std('#2e2a2c', { roughness: 0.55 }),
     eye: std('#120c0a', { roughness: 0.25 }), lip: std('#d9928a', { roughness: 0.45 }), mouthIn: std('#5a1f22', { roughness: 0.6 }), teeth: std('#fbf7ef', { roughness: 0.4 }), line: std('#b98a6c', { roughness: 0.7 }),
     strap: std('#0c0c0e', { roughness: 0.6 }), buckle: std('#2c2c30', { metalness: 0.5, roughness: 0.4 }),
   };
@@ -2508,22 +2508,22 @@ function makeHoseong(teamColor) {
     legs.push(hip);
   }
   const torso = new THREE.Group(); torso.position.y = 0.98; body.add(torso);
-  const sw = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 1.32, 20), m.knit); sw.position.y = 0.66; sw.scale.z = 0.86; torso.add(sw);   // 통통한 니트 몸통
-  const neckRib = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.06, 8, 18), m.knit); neckRib.rotation.x = Math.PI / 2; neckRib.position.y = 1.32; torso.add(neckRib);
-  // 흰 패딩조끼 (앞 열림, 가로 퀼팅 줄)
-  const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 1.24, 22, 1, true, 0.5, Math.PI * 2 - 1.0), m.vest); vest.position.y = 0.66; vest.scale.z = 0.88; torso.add(vest);
-  const vestIn = new THREE.Mesh(new THREE.CylinderGeometry(0.675, 0.715, 1.24, 22, 1, true, 0.5, Math.PI * 2 - 1.0), m.vest.clone()); vestIn.material.side = THREE.BackSide; vestIn.position.y = 0.66; vestIn.scale.z = 0.88; torso.add(vestIn);
-  for (const y of [0.25, 0.55, 0.85, 1.12]) { const q = new THREE.Mesh(new THREE.TorusGeometry(0.705 - y * 0.03, 0.022, 6, 28, Math.PI * 2 - 1.0), m.quilt); q.rotation.set(Math.PI / 2, 0, Math.PI / 2 + 0.5); q.scale.y = 0.88; q.position.y = y; torso.add(q); }   // 퀼팅
-  for (const s of [-1, 1]) { const zp = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.2, 0.04), m.quilt); zp.position.set(s * 0.3, 0.66, 0.56); zp.rotation.y = s * 0.45; torso.add(zp); }   // 지퍼 선
-  // 검은 크로스백 끈 (오른쪽 어깨 → 왼쪽 허리) + 버클
-  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.13, 1.75, 0.04), m.strap); strap.position.set(0.02, 0.7, 0.64); strap.rotation.set(-0.06, 0, -0.72); torso.add(strap);
-  const strapB = new THREE.Mesh(new THREE.BoxGeometry(0.13, 1.6, 0.04), m.strap); strapB.position.set(0.02, 0.72, -0.62); strapB.rotation.set(0.06, 0, 0.72); torso.add(strapB);
-  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.13, 0.05), m.buckle); buckle.position.set(-0.3, 0.42, 0.62); buckle.rotation.z = -0.72; torso.add(buckle);
+  // 교복: 흰 셔츠 + 빨간 넥타이 + 앞 열린 남색 마이 (통통하게)
+  const shirt = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.64, 1.3, 20), m.tee); shirt.position.y = 0.66; shirt.scale.z = 0.88; torso.add(shirt);
+  const knot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.08), m.tie); knot.position.set(0, 1.22, 0.53); torso.add(knot);
+  const tie = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.6, 0.04), m.tie); tie.position.set(0, 0.87, 0.56); tie.rotation.x = -0.06; torso.add(tie);
+  const tieTip = new THREE.Mesh(new THREE.ConeGeometry(0.106, 0.12, 4), m.tie); tieTip.rotation.set(0, Math.PI / 4, Math.PI); tieTip.scale.z = 0.35; tieTip.position.set(0, 0.52, 0.585); torso.add(tieTip);
+  for (const sd of [-1, 1]) { const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.04), m.tee); col.position.set(sd * 0.15, 1.3, 0.47); col.rotation.set(-0.3, sd * 0.5, sd * 0.45); torso.add(col); }   // 셔츠 깃
+  const jk = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.7, 1.32, 22, 1, true, 0.42, Math.PI * 2 - 0.84), m.jacket); jk.position.y = 0.64; jk.scale.z = 0.9; torso.add(jk);
+  const jkIn = new THREE.Mesh(new THREE.CylinderGeometry(0.655, 0.695, 1.32, 22, 1, true, 0.42, Math.PI * 2 - 0.84), m.jacket.clone()); jkIn.material.side = THREE.BackSide; jkIn.position.y = 0.64; jkIn.scale.z = 0.9; torso.add(jkIn);
+  for (const sd of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.6, 0.05), m.jacket); lap.position.set(sd * 0.26, 1.05, 0.55); lap.rotation.set(-0.12, sd * 0.42, sd * 0.32); torso.add(lap); }   // 라펠
+  for (const y of [0.55, 0.28]) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), m.btn); bt.position.set(0.27, y, 0.6); torso.add(bt); }
+  const tag = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.02), m.sole); tag.position.set(-0.35, 0.95, 0.55); tag.rotation.y = -0.55; torso.add(tag);   // 명찰
   const arms = [];
   for (const s of [-1, 1]) {
     const shd = new THREE.Group(); shd.position.set(s * 0.72, 1.18, 0); torso.add(shd);
-    const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.19, 0.96, 10), m.knit); sl.position.y = -0.46; shd.add(sl);   // 니트 소매
-    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.12, 10), m.knit); cuff.position.y = -0.94; shd.add(cuff);
+    const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.19, 0.96, 10), m.jacket); sl.position.y = -0.46; shd.add(sl);   // 마이 소매
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 10), m.tee); cuff.position.y = -0.96; shd.add(cuff);   // 셔츠 소매
     const hand = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), m.skin); hand.position.y = -1.06; shd.add(hand);
     shd.rotation.z = s * 0.14; shd.userData.baseZ = s * 0.14; arms.push(shd);
   }
@@ -2559,24 +2559,27 @@ function makeHoseong(teamColor) {
   const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.07, 0.01), m.teeth); teeth.position.set(0, -0.33, FZ + 0.002); faceS.add(teeth);
   faceS.add(arc(0, -0.05, 0.36, Math.PI * 1.15, Math.PI * 1.85, 0.016, m.line, FZ - 0.03));                       // 입 둘레 팔자 주름 (하회탈)
   const nose = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), m.skinSh); nose.scale.set(1.3, 0.9, 0.9); nose.position.set(0, -0.14, FZ + 0.03); head.add(nose);
-  // 머리카락: 숱 많은 검은 바가지머리 — 정수리 덮고, 무거운 앞머리가 눈 바로 위까지, 옆머리가 귀를 반쯤 덮음, 몇 가닥 삐죽
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.9, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.4), m.hair); cap.scale.set(1.07, 1.0, 1.0); cap.position.set(0, 0.1, -0.04); head.add(cap);
-  const back = new THREE.Mesh(new THREE.SphereGeometry(0.86, 22, 14, Math.PI * 1.05, Math.PI * 0.9, Math.PI * 0.35, Math.PI * 0.35), m.hair); back.scale.set(1.08, 1.1, 1.0); back.position.set(0, 0.08, -0.12); head.add(back);
-  for (let i = -7; i <= 7; i++) {                          // 앞머리 가닥 (가운데가 더 길게 눈 위까지, 끝 들쭉날쭉)
-    const a = i * 0.095, len = 0.5 - Math.abs(i) * 0.012 + (i % 3 === 0 ? 0.05 : 0) - (i % 2 ? 0.03 : 0);
-    const st = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, len, 4, 8), Math.abs(i) % 4 === 1 ? m.hairHi : m.hair);
-    st.position.set(Math.sin(a) * 0.84, 0.1 + len / 2 + 0.04, Math.cos(a) * 0.75); st.rotation.set(-0.22, a, (i % 2 ? 0.08 : -0.06) - a * 0.25); st.scale.z = 0.55; head.add(st);
+  // 머리카락: 숱 많은 평범한 학생 머리 — 정수리부터 고르게 덮고, 앞머리는 눈 바로 위까지, 옆은 귀 반쯤, 뒤는 목덜미까지
+  const HY = 0.1, HR = 0.92, SX = 1.07, SY = 1.02, SZ = 1.02;
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(HR, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.5), m.hair); cap.scale.set(SX, SY, SZ); cap.position.set(0, HY, -0.02); head.add(cap);
+  const sideBack = new THREE.Mesh(new THREE.SphereGeometry(HR, 32, 12, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, Math.PI * 0.5, Math.PI * 0.14), m.hair); sideBack.scale.set(SX, SY, SZ); sideBack.position.set(0, HY, -0.02); head.add(sideBack);   // 옆·뒤 (귀 반쯤)
+  const nape = new THREE.Mesh(new THREE.SphereGeometry(HR, 24, 10, Math.PI * 1.15, Math.PI * 0.7, Math.PI * 0.64, Math.PI * 0.12), m.hair); nape.scale.set(SX, SY, SZ); nape.position.set(0, HY, -0.02); head.add(nape);   // 뒷목까지
+  const bangs = new THREE.Mesh(new THREE.SphereGeometry(HR + 0.02, 32, 10, Math.PI / 2 - 1.05, 2.1, Math.PI * 0.2, Math.PI * 0.27), m.hair); bangs.scale.set(SX, SY, SZ); bangs.position.set(0, HY, -0.02); head.add(bangs);   // 앞머리 (눈썹 덮음)
+  // 머리 가닥: 정수리에서 아래로 흐르게, 머리 전체에 고르게 (피보나치 배치) — 구 표면 접선 방향으로 눕힘
+  const UP = new THREE.Vector3(0, 1, 0);
+  const strand = (th, ph, len, rad, r = HR + 0.03, mat = m.hair) => {
+    const st = Math.sin(th), ct = Math.cos(th), sp = Math.sin(ph), cp = Math.cos(ph);
+    const pos = new THREE.Vector3(-cp * st * SX, ct * SY, sp * st * SZ).multiplyScalar(r); pos.y += HY; pos.z -= 0.02;
+    const tan = new THREE.Vector3(-cp * ct * SX, -st * SY, sp * ct * SZ).normalize();   // 아래로 흐르는 방향
+    const msh = new THREE.Mesh(new THREE.CapsuleGeometry(rad, len, 3, 6), mat); msh.quaternion.setFromUnitVectors(UP, tan);
+    msh.position.copy(pos).addScaledVector(tan, len / 2); head.add(msh); return msh;
+  };
+  for (let i = 0; i <= 26; i++) {                           // 앞머리 끝: 눈 바로 위에서 고르게 살짝 들쭉날쭉
+    const ph = Math.PI / 2 - 1.02 + i * (2.04 / 26);
+    strand(Math.PI * 0.455, ph, 0.05 + (i % 3) * 0.035, 0.032, HR + 0.012, m.hair);
   }
-  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {   // 옆머리: 귀 위를 덮고 아래로
-    const st = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.36, 4, 8), m.hair); st.position.set(s * 0.8, 0.2 - k * 0.02, 0.3 - k * 0.22); st.rotation.set(0.1, 0, s * 0.08); st.scale.x = 0.4; head.add(st);
-  }
-  for (let k = 0; k < 6; k++) {                             // 뒷머리
-    const st = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.4, 4, 8), m.hair); const a = Math.PI + (k - 2.5) * 0.32; st.position.set(Math.sin(a) * 0.82, -0.05, Math.cos(a) * 0.78 - 0.04); st.rotation.y = a; st.scale.z = 0.6; head.add(st);
-  }
-  for (const [x, z, rz, l] of [[-0.1, 0.1, 0.5, 0.5], [0.12, 0.0, -0.3, 0.42], [0.02, -0.2, 0.15, 0.38]]) {   // 바람에 삐죽 선 가닥
-    const pts = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.sin(rz) * l * 0.4, l * 0.55, 0.05), new THREE.Vector3(Math.sin(rz) * l, l * 0.8, -0.05)];
-    const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.022, 5, false), m.hair); t.position.set(x, 0.92, z); head.add(t);
-  }
+  { const pts = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.05, 0.16, 0.02), new THREE.Vector3(0.14, 0.24, -0.03)];   // 바람에 삐죽 선 한 가닥
+    const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, 0.02, 5, false), m.hair); t.position.set(0.02, HY + HR * SY, -0.06); head.add(t); }
   const stars = new THREE.Group(); stars.position.y = 4.4; model.add(stars); stars.visible = false;
   for (let i = 0; i < 4; i++) { const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshBasicMaterial({ color: '#ffe23a' })); st.position.set(Math.cos(i * Math.PI / 2) * 0.8, 0, Math.sin(i * Math.PI / 2) * 0.8); stars.add(st); }
   shadowAll(model);
@@ -2584,7 +2587,7 @@ function makeHoseong(teamColor) {
     const on = k > 0.5; faceN.visible = !on; faceS.visible = on;
     for (const ck of cheeks) { ck.position.y = -0.2 + k * 0.1; ck.scale.y = 0.85 + k * 0.2; }
   };
-  return { root, model, body, torso, head, legs, arms, stars, smile, flashMats: [m.skin, m.knit, m.vest, m.pants] };
+  return { root, model, body, torso, head, legs, arms, stars, smile, flashMats: [m.skin, m.jacket, m.tee, m.pants] };
 }
 function makeHarang(teamColor) {
   const TY = 1.28;   // 상체 길이 배율
