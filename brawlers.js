@@ -394,7 +394,7 @@ const BRAWLERS = {
   hoseong: {
     id: 'hoseong',
     name: '유호성',
-    rarity: 'rare',
+    rarity: 'epic',
     role: '???',
     wip: true,               // 디자인만 — 스킬 정해지면 wip 빼고 등급·역할 정하기
     title: '하회탈 눈웃음',
@@ -405,7 +405,7 @@ const BRAWLERS = {
   harang: {
     id: 'harang',
     name: '김하랑',
-    rarity: 'rare',
+    rarity: 'ultra',
     role: '컨트롤러',
     title: '현대미술의 대가',
     desc: '키 170. 숱 많은 버섯머리에 늘 졸린 눈, 교복에 크로스백. 쿨한 척하지만 어딘가 찐인 쿨찐. 바닥에 아무도 이해 못 하는 심오한 현대미술을 그린다.',

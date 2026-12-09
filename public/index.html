@@ -3787,7 +3787,9 @@ const RAR = {
   epic: { label: '영웅', c1: '#d69bff', c2: '#9a3be0' },
   mythic: { label: '신화', c1: '#ff8a8a', c2: '#e02f3f' },
   legendary: { label: '전설', c1: '#fff07a', c2: '#f0a400' },
+  ultra: { label: '울트라', c1: '#ff6fb0', c2: '#b3123a', g: 'linear-gradient(135deg, #ff3b5c, #ff7ad9 35%, #ffd36b 55%, #ff3b5c 75%, #8a0f2e)' },   // 브롤스타즈 울트라(구 울트라 전설)
 };
+const rg = (r) => r.g || `linear-gradient(${r.c1}, ${r.c2})`;
 // 폼이 있는 브롤러(편도준): 지금 폼의 스킬로
 const FORMC = {};
 function bOf(p) { const b = p && BR[p.b]; if (!b || !b.forms || !p.fm) return b; const k = p.b + p.fm; return FORMC[k] || (FORMC[k] = { ...b, ...b.forms[p.fm] }); }
@@ -3838,7 +3840,7 @@ function refreshLobby() {
   $('pName').textContent = account ? account.name : '게스트'; $('pTro').textContent = account ? trophies : '-';
   const b = myB(); if (!b) return;
   const r = rar(b);
-  $('sRar').textContent = r.label; $('sRar').style.background = `linear-gradient(${r.c1}, ${r.c2})`;
+  $('sRar').textContent = r.label; $('sRar').style.background = rg(r);
   $('sRole').style.display = b.role ? 'inline-block' : 'none'; if (b.role) { const r = ROLES[b.role] || ['⭐', '#5aa0ff', '#2a5fd0']; $('sRole').textContent = r[0] + ' ' + b.role; $('sRole').style.background = `linear-gradient(${r[1]}, ${r[2]})`; }
   $('sName').textContent = b.name; $('sTitle').textContent = '"' + b.title + '"';
   $('sTro').style.display = account ? 'inline-block' : 'none'; { const tr = tierOf(btOf(b.id)); $('sTro').textContent = `${tr.icon} ${tr.name} · 🏆 ${btOf(b.id)}`; $('sTro').style.background = tr.pr ? `linear-gradient(135deg, ${tr.color}, #2a1a7a)` : tr.color; $('sTro').style.color = tr.pr ? '#fff' : '#1a1200'; }
@@ -3880,7 +3882,7 @@ function buildGrid() {
     const b = BR[id], r = rar(b);
     const c = document.createElement('div');
     c.className = 'bcard' + (id === selected ? ' sel' : '');
-    c.style.background = `linear-gradient(${r.c1}, ${r.c2})`;
+    c.style.background = rg(r);
     c.innerHTML = `<img src="${portrait(id)}"><span class="rr">${r.label}</span><span class="ck">✓</span>${b.wip || !account ? '' : `<span class="btr" style="color:${tierOf(btOf(id)).color}">${tierOf(btOf(id)).icon}🏆${btOf(id)}</span>`}<div class="bn stroke">${b.name}</div>` + (b.wip ? '<div class="wipb">스킬 준비 중</div>' : '');
     c.onclick = () => openDetail(id);
     g.appendChild(c);
@@ -3895,9 +3897,9 @@ function openDetail(id) {
   const b = BR[id], r = rar(b);
   if (b.wip) {
     $('bdBox').innerHTML = `
-      <div class="pic" style="background:linear-gradient(${r.c1}, ${r.c2})"><img src="${portrait(id)}"></div>
+      <div class="pic" style="background:${rg(r)}"><img src="${portrait(id)}"></div>
       <div class="info">
-        <span class="rbadge" style="background:linear-gradient(${r.c1}, ${r.c2})">${r.label}</span>${roleBadge(b)}
+        <span class="rbadge" style="background:${rg(r)}">${r.label}</span>${roleBadge(b)}
         <div class="dn stroke">${b.name}</div><div class="dq">"${b.title}"</div>
         <div class="dd">${b.desc}</div>
         <div class="sk"><div class="si" style="background:#999">🔒</div><div><div class="sn">스킬 준비 중</div><div class="sd">기본공격 · 가젯 · 궁극기가 정해지면 플레이할 수 있어요.</div></div></div>
@@ -3910,9 +3912,9 @@ function openDetail(id) {
   const sk = (ic, col, type, name, desc, pick) => `<div class="sk${pick ? ' pickable' + (pick.on ? ' on' : '') : ''}" ${pick ? `data-k="${pick.k}" data-v="${pick.v}"` : ''}><div class="si" style="background:${col}">${ic}</div><div><div class="st">${type}</div><div class="sn">${name}</div><div class="sd">${desc}</div></div><span class="ok">✓</span></div>`;
   const lo = getLO(id);
   $('bdBox').innerHTML = `
-    <div class="pic" style="background:linear-gradient(${r.c1}, ${r.c2})"><img src="${portrait(id)}"></div>
+    <div class="pic" style="background:${rg(r)}"><img src="${portrait(id)}"></div>
     <div class="info">
-      <span class="rbadge" style="background:linear-gradient(${r.c1}, ${r.c2})">${r.label}</span>${roleBadge(b)}
+      <span class="rbadge" style="background:${rg(r)}">${r.label}</span>${roleBadge(b)}
       <div class="dn stroke">${b.name}</div><div class="dq">"${b.title}"</div>
       ${account ? `<div class="dq" style="color:#ffd84a;font-weight:900">${tierBadge(btOf(id))} 🏆 트로피 ${btOf(id)}</div><div style="max-width:260px">${tierBar(btOf(id))}</div>` : ''}
       <div class="dd">${b.desc}</div>
