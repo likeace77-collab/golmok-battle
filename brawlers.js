@@ -391,6 +391,17 @@ const BRAWLERS = {
       kill: ['오늘 수업 끝', '숙제 두 배', '과학은 원래 이래'],
     },
   },
+  hoseong: {
+    id: 'hoseong',
+    name: '유호성',
+    rarity: 'rare',
+    role: '???',
+    wip: true,               // 디자인만 — 스킬 정해지면 wip 빼고 등급·역할 정하기
+    title: '하회탈 눈웃음',
+    desc: '동글통통한 얼굴에 작은 눈, 눈썹까지 덮는 숱 많은 검은 바가지머리. 남색 니트에 흰 패딩조끼, 검은 크로스백. 웃으면 눈이 초승달로 접혀 하회탈이 되는데, 그 눈웃음이 매력 포인트.',
+    radius: 26, speed: 250, maxHp: 5000,
+    attack: { name: '준비 중', ammo: 0, range: 0 }, gadgets: [], starPowers: [], super: null,
+  },
   harang: {
     id: 'harang',
     name: '김하랑',
