@@ -2,6 +2,13 @@
 
 브롤스타즈풍 실시간 온라인 대전 (Node.js + socket.io). 지금은 캐릭터 1명: **정보쌤**.
 
+## 짭버전 (호수중 브롤 짭 — 쌤들·김하랑 없음)
+같은 브랜치(`jungbo-brawl`)로 Render 서비스를 하나 더 만들고 환경변수만 다르게 주면 됨.
+- `VARIANT=jjap` → 정보쌤·현실쌤·과학쌤·음악쌤·김하랑이 선택 목록·봇·프로필 아이콘에서 빠지고, 게임 이름이 「호수중 브롤 짭」으로 바뀜
+- 계정 파일은 자동으로 `hosu-brawl-jjap.json` (본편 `jungbo-brawl.json`과 안 섞임). `GIST_ID`·`GIST_TOKEN`은 본편과 같은 걸 써도 됨
+- 선택: `GAME_TITLE=원하는 이름`, `HIDE_BRAWLERS=jungbo,harang,...` (뺄 브롤러 id 직접 지정)
+- 본편에서 브롤러·패치를 고치면 짭버전에도 같이 반영됨
+
 ## 로컬 실행
 ```
 npm install

@@ -560,10 +560,18 @@ const AJAE = [
   '물고기 중 가장 학벌 좋은 건? 고등어!', '세상에서 가장 뜨거운 과일은? 천도복숭아!',
 ];
 
-// 클라이언트에 보낼 공개 정보 (대사 제외)
+// ── 짭버전 (VARIANT=jjap): 쌤들·김하랑 빼고 학생들만 ──
+// Render 환경변수 VARIANT=jjap 이면 아래 브롤러가 선택 목록·봇에서 빠짐. HIDE_BRAWLERS=id,id 로 직접 지정도 가능
+const VARIANT = process.env.VARIANT || '';
+const JJAP_HIDE = ['jungbo', 'hyeonsil', 'science', 'music', 'harang'];
+const HIDDEN = new Set(process.env.HIDE_BRAWLERS ? process.env.HIDE_BRAWLERS.split(',').map((s) => s.trim()).filter(Boolean) : VARIANT === 'jjap' ? JJAP_HIDE : []);
+const playable = (id) => !!(BRAWLERS[id] && !BRAWLERS[id].wip && !HIDDEN.has(id));
+const DEFAULT_BRAWLER = playable('jungbo') ? 'jungbo' : Object.keys(BRAWLERS).find(playable);
+
+// 클라이언트에 보낼 공개 정보 (대사 제외, 숨긴 브롤러 제외)
 function publicBrawlers() {
   const out = {};
-  for (const [id, b] of Object.entries(BRAWLERS)) { const { lines, ...rest } = b; out[id] = rest; }
+  for (const [id, b] of Object.entries(BRAWLERS)) { if (HIDDEN.has(id)) continue; const { lines, ...rest } = b; out[id] = rest; }
   return out;
 }
 
@@ -576,4 +584,4 @@ const ROBOTS = {
   safe: { id:'safe', name:'금고', radius:52, speed:0, maxHp:60000, attack:{ ammo:0, range:0 }, gadgets:[], starPowers:[], super:null },    // 하이스트
 };
 
-module.exports = { BRAWLERS, GEARS, AJAE, ROBOTS, publicBrawlers };
+module.exports = { BRAWLERS, GEARS, AJAE, ROBOTS, publicBrawlers, playable, DEFAULT_BRAWLER, VARIANT, HIDDEN };

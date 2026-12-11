@@ -5,7 +5,9 @@ const express = require('express');
 const http = require('http');
 const path = require('path');
 const { Server } = require('socket.io');
-const { BRAWLERS, GEARS, AJAE, ROBOTS, publicBrawlers } = require('./brawlers');
+const { BRAWLERS, GEARS, AJAE, ROBOTS, publicBrawlers, playable, DEFAULT_BRAWLER, VARIANT, HIDDEN } = require('./brawlers');
+// 짭버전이면 화면에 보이는 게임 이름도 바꿈 (GAME_TITLE 환경변수로 직접 지정 가능)
+const GAME_TITLE = process.env.GAME_TITLE || (VARIANT === 'jjap' ? '호수중 브롤 짭' : '호수중 브롤');
 const { MAPS, MODES, todayMap } = require('./modes');
 const auth = require('./auth');
 
@@ -15,6 +17,12 @@ const io = new Server(server);
 app.use(express.json({ limit: '10kb' }));
 app.set('trust proxy', 1);
 auth.routes(app);
+if (GAME_TITLE !== '호수중 브롤') {
+  const fs = require('fs');
+  const swap = (f) => fs.readFileSync(path.join(__dirname, 'public', f), 'utf8').split('호수중 브롤').join(GAME_TITLE);
+  app.get(['/', '/index.html'], (req, res) => res.type('html').send(swap('index.html')));
+  app.get('/manifest.json', (req, res) => res.type('json').send(swap('manifest.json')));
+}
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/vendor', express.static(path.join(__dirname, 'node_modules', 'three', 'build')));
 app.get('/api/brawlers', (req, res) => res.json(publicBrawlers()));
@@ -143,7 +151,7 @@ function randomLoadout(B) {
   return { g: Math.random() < 0.5 ? 0 : 1, sp: pick(B.starPowers.filter((s) => !s.wip)).id, gears: gs.slice(0, 2) };
 }
 function newPlayer(room, id, name, isBot, brawlerId, loadout) {
-  const B = BRAWLERS[brawlerId] || ROBOTS[brawlerId] || BRAWLERS.jungbo;
+  const B = BRAWLERS[brawlerId] || ROBOTS[brawlerId] || BRAWLERS[DEFAULT_BRAWLER];
   const p = {
     id, name: (name || B.name).slice(0, 10), isBot, B, team: null, _room: room,
     color: COLORS[room.colorIdx++ % COLORS.length],
@@ -1699,7 +1707,7 @@ function addRobot(room, r) {
 // ── 봇 채우기 ──────────────────────────────────────
 function addBot(room, team) {
   const id = 'bot' + ++room.botSeq;
-  const bid = pick(Object.keys(BRAWLERS).filter((k) => !BRAWLERS[k].wip));
+  const bid = pick(Object.keys(BRAWLERS).filter(playable));
   const p = newPlayer(room, id, '봇' + room.botSeq, true, bid, null);
   if (team != null) { p.team = team; p.color = TEAM_COLORS[team]; }
   room.players.set(id, p);
@@ -2626,7 +2634,7 @@ io.on('connection', (socket) => {
       pt.slots.forEach((v, i) => { const t = M.team ? (i < half ? 0 : 1) : 0; if (v === 'ai') ai[t]++; else if (v !== 'off') { teamOf[v] = t; slotOf[v] = i; } });
       room.partyCfg = { teamOf, ai, slotOf };        // 듀오·트리오: 자리 번호 / 팀 인원 = 같은 팀
     }
-    const bid = BRAWLERS[brawler] && !BRAWLERS[brawler].wip ? brawler : 'jungbo';
+    const bid = playable(brawler) ? brawler : DEFAULT_BRAWLER;
     const acc = auth.userFromToken(token);                     // 로그인 안 했으면 게스트
     const p = newPlayer(room, socket.id, acc ? acc.u.name : '게스트' + Math.floor(1000 + Math.random() * 9000), false, bid, loadout);
     if (acc) p.userKey = acc.key;
@@ -2712,4 +2720,4 @@ io.on('connection', (socket) => {
   });
 });
 
-auth.load().then(() => server.listen(PORT, () => console.log(`호수중 브롤 서버 실행: http://localhost:${PORT}`)));
+auth.load().then(() => server.listen(PORT, () => console.log(`${GAME_TITLE} 서버 실행${HIDDEN.size ? ' (숨김: ' + [...HIDDEN].join(',') + ')' : ''}: http://localhost:${PORT}`)));

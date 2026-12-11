@@ -11,7 +11,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const GIST_ID = process.env.GIST_ID || '';
 const GIST_TOKEN = process.env.GIST_TOKEN || '';
-const GIST_FILE = process.env.GIST_FILE || 'jungbo-brawl.json';   // 골목대전과 같은 Gist를 써도 파일이 달라서 안 섞임 (게임 이름이 호수중 브롤로 바뀌어도 저장 파일 이름은 그대로 — 바꾸면 계정이 사라짐)
+const GIST_FILE = process.env.GIST_FILE || (process.env.VARIANT === 'jjap' ? 'hosu-brawl-jjap.json' : 'jungbo-brawl.json');  // 짭버전은 계정 파일 따로 (같은 파일을 두 서버가 쓰면 서로 덮어씀)   // 골목대전과 같은 Gist를 써도 파일이 달라서 안 섞임 (게임 이름이 호수중 브롤로 바뀌어도 저장 파일 이름은 그대로 — 바꾸면 계정이 사라짐)
 const SESSION_DAYS = 60;
 
 let db = { users: {}, sessions: {} };
