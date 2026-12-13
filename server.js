@@ -6,6 +6,7 @@ const http = require('http');
 const path = require('path');
 const { Server } = require('socket.io');
 const { BRAWLERS, GEARS, AJAE, ROBOTS, publicBrawlers, playable, DEFAULT_BRAWLER, VARIANT, HIDDEN } = require('./brawlers');
+const ECO = require('./economy');
 // 짭버전이면 화면에 보이는 게임 이름도 바꿈 (GAME_TITLE 환경변수로 직접 지정 가능)
 const GAME_TITLE = process.env.GAME_TITLE || (VARIANT === 'jjap' ? '호수중 브롤 짭' : '호수중 브롤');
 const { MAPS, MODES, todayMap } = require('./modes');
@@ -27,7 +28,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/vendor', express.static(path.join(__dirname, 'node_modules', 'three', 'build')));
 app.get('/api/brawlers', (req, res) => res.json(publicBrawlers()));
 const PATCH = require('./patchnotes');
-app.get('/api/meta', (req, res) => res.json({ modes: MODES, maps: MAPS, gears: GEARS, patch: PATCH }));
+app.get('/api/meta', (req, res) => res.json({ modes: MODES, maps: MAPS, gears: GEARS, patch: PATCH, eco: { STARTER: ECO.STARTER, MAX_LV: ECO.MAX_LV, LEVEL_COST: ECO.LEVEL_COST, LV_BONUS: ECO.LV_BONUS, GADGET: ECO.GADGET, STARPOWER: ECO.STARPOWER, GEAR_SLOT_LV: ECO.GEAR_SLOT_LV, GEAR_COST: ECO.GEAR_COST, BRAWLER_GEMS: ECO.BRAWLER_GEMS, BRAWLER_CREDITS: ECO.BRAWLER_CREDITS, FAME_PER_LV: ECO.FAME_PER_LV, RAR_NAME: ECO.RAR_NAME, RAR_COLOR: ECO.RAR_COLOR, STARR_RARITY: ECO.STARR_RARITY, STARR_TABLE: ECO.STARR_TABLE, CHAOS_RARITY: ECO.CHAOS_RARITY, CHAOS_SPLIT: ECO.CHAOS_SPLIT, CHAOS_TABLE: ECO.CHAOS_TABLE, DAY_TYPES: ECO.DAY_TYPES, DAY_NAME: ECO.DAY_NAME, DAILY: ECO.DAILY, DAILY_MAX: ECO.DAILY_MAX } }));
 const PORT = process.env.PORT || 3000;
 
 const TICK = 30;
@@ -146,6 +147,15 @@ function cleanLoadout(B, lo = {}, mode) {
   const gears = [...new Set((Array.isArray(lo.gears) ? lo.gears : []).filter((id) => GEARS.some((x) => x.id === id)))].slice(0, 2);
   return { g: mode.doubleGadget ? okG : [g], sp, gears };
 }
+// 재화: 가진 가젯·스파·기어만, 레벨에 맞게 (가젯 7 · 스파 9 · 기어 8/10레벨)
+function ecoLoadout(B, o, mode) {   // o = ECO.ownedLoadout 결과
+  const okG = (o.gAll || []).filter((i) => B.gadgets[i] && !B.gadgets[i].wip);
+  return { g: mode.doubleGadget ? okG : o.g != null && okG.includes(o.g) ? [o.g] : [], sp: o.sp && B.starPowers.some((x) => x.id === o.sp && !x.wip) ? o.sp : null, gears: o.gears.filter((id) => GEARS.some((x) => x.id === id)) };
+}
+function botLv(room) {             // 봇 레벨 = 방에 있는 사람들 평균 레벨
+  const hs = [...room.players.values()].filter((q) => !q.isBot);
+  return hs.length ? Math.round(hs.reduce((a, q) => a + (q.lvl || 1), 0) / hs.length) : 1;
+}
 function randomLoadout(B) {
   const gs = GEARS.map((x) => x.id).sort(() => Math.random() - 0.5);
   return { g: Math.random() < 0.5 ? 0 : 1, sp: pick(B.starPowers.filter((s) => !s.wip)).id, gears: gs.slice(0, 2) };
@@ -227,6 +237,7 @@ function damage(room, attacker, target, dmg, now, kind) {
     const src = attacker.struct && attacker.owner ? room.players.get(attacker.owner) : attacker;
     if (src && !src.struct && src.id !== target.id) { target.marks = target.marks || []; if (!target.marks.includes(src.id)) target.marks.push(src.id); }
   }
+  if (attacker) { const src = attacker.struct && attacker.owner ? room.players.get(attacker.owner) || attacker : attacker; if (src.lvl > 1) dmg = Math.round(dmg * lvM(src)); }   // 레벨 보너스
   if (attacker && has(attacker, 'dmg') && attacker.hp <= mhp(attacker) * 0.5) dmg = Math.round(dmg * 1.15);
   if (attacker && attacker.cubes) dmg = Math.round(dmg * (1 + CUBE.dmg * attacker.cubes));      // 파워 큐브
   if (attacker && attacker !== target && jjang(attacker)) dmg = Math.round(dmg * SP(attacker, 'jjang').dmgMul);
@@ -360,7 +371,8 @@ function dropGems(room, p) {
 }
 // ── 쇼다운: 파워 큐브 · 큐브 상자 · 팀(듀오/트리오) 탈락 ──
 const CUBE = { hp: 0.1, dmg: 0.1 };             // 큐브 1개당 최대 체력 +10%, 피해 +10%
-const mhp = (p) => p.B.maxHp + (p.cubeHp || 0);
+const lvM = (p) => ECO.lvMul(p && p.lvl);                         // 레벨 1마다 체력·피해·회복 +10%
+const mhp = (p) => Math.round(p.B.maxHp * lvM(p)) + (p.cubeHp || 0);
 function resetCubes(p) { p.cubes = 0; p.cubeHp = 0; }
 function addCube(p) { p.cubes = (p.cubes || 0) + 1; const add = Math.round((BRAWLERS[p.B.id] || p.B).maxHp * CUBE.hp); p.cubeHp = (p.cubeHp || 0) + add; p.hp += add; }
 function dropCubes(room, p, n) {
@@ -760,6 +772,7 @@ function shoot(room, p, a, o) {
 const allies = (room, p) => [...room.players.values()].filter((q) => q.id !== p.id && !q.dead && !q.out && !q.struct && (room.mode.team || room.mode.squad) && q.team != null && teamOf(room, q) === teamOf(room, p));
 function heal(room, p, q, v) {
   if (!q || q.dead || q.out) return 0;
+  if (p && p.lvl > 1) v *= lvM(p);                                  // 레벨만큼 회복도 +10%씩
   const h = Math.min(v, mhp(q) - q.hp); if (h <= 0) return 0;
   q.hp += h; room.fx.push({ type: 'heal', x: q.x, y: q.y - 40, v: Math.round(h) });
   return h;
@@ -1709,6 +1722,11 @@ function addBot(room, team) {
   const id = 'bot' + ++room.botSeq;
   const bid = pick(Object.keys(BRAWLERS).filter(playable));
   const p = newPlayer(room, id, '봇' + room.botSeq, true, bid, null);
+  p.lvl = botLv(room);                                                         // 봇도 레벨만큼만 (가젯 7 · 스파 9 · 기어 8/10)
+  if (p.lvl < ECO.GADGET.lv && !room.mode.doubleGadget) p.lo.g = [];
+  if (p.lvl < ECO.STARPOWER.lv) p.lo.sp = null;
+  p.lo.gears = p.lo.gears.slice(0, ECO.gearSlots(p.lvl));
+  p.hp = mhp(p);
   if (team != null) { p.team = team; p.color = TEAM_COLORS[team]; }
   room.players.set(id, p);
   return p;
@@ -1847,6 +1865,7 @@ function matchTrophies(room, p, outcome, rank) {                      // 한 판
   }
   p.streakInfo = { streak, bonus };
   giveTrophies(p, n, outcome === 'win' || rank === 1 ? 'wins' : null, true);
+  if (won) { const dw = auth.dailyWin(p.userKey); if (dw) io.to(p.id).emit('drops', dw); }   // 일일 승리 보상 (하루 6승까지)
 }
 // 쇼다운(솔로·듀오·트리오) 등수 → 트로피 (모드별 고정 표)
 const SD_TRO = {
@@ -2376,7 +2395,7 @@ function step(room) {
     blocks: room.map.walls.reduce((a, w, i) => (w.temp && !w.broken && a.push([i, r1(w.x), r1(w.y), w.w, w.h, w.stack, w.base]), a), []),
     players: [...room.players.values()].map((p) => slimP({
       id: p.id, name: p.name, b: p.B.id, color: p.color, bot: p.isBot, team: p.team,
-      x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mhp: p.home || p.form || p.cubeHp ? mhp(p) : undefined, cb: p.cubes || undefined, dead: p.dead, out: p.out, rank: p.rank, respawn: Math.ceil(p.respawnT),
+      x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mhp: p.home || p.form || p.cubeHp || p.lvl > 1 ? mhp(p) : undefined, lv: p.struct || p.home ? undefined : p.lvl || 1, cb: p.cubes || undefined, dead: p.dead, out: p.out, rank: p.rank, respawn: Math.ceil(p.respawnT),
       ammo: +(p.ammo + p.reloadT / p.B.attack.reload).toFixed(2), stun: p.stunT > 0, fz: p.frozenT > 0,
       gCd: +p.gCd.toFixed(2), sup: +p.sup.toFixed(3), f: +p.facing.toFixed(2),
       k: p.kills, d: p.deaths, say: p.speech ? p.speech.text : null,
@@ -2634,9 +2653,14 @@ io.on('connection', (socket) => {
       pt.slots.forEach((v, i) => { const t = M.team ? (i < half ? 0 : 1) : 0; if (v === 'ai') ai[t]++; else if (v !== 'off') { teamOf[v] = t; slotOf[v] = i; } });
       room.partyCfg = { teamOf, ai, slotOf };        // 듀오·트리오: 자리 번호 / 팀 인원 = 같은 팀
     }
-    const bid = playable(brawler) ? brawler : DEFAULT_BRAWLER;
     const acc = auth.userFromToken(token);                     // 로그인 안 했으면 게스트
+    // 재화: 가진 브롤러만 (게스트는 서현우만). 훈련장은 안 가진 브롤러도 1레벨로 연습 가능
+    let bid = playable(brawler) ? brawler : ECO.STARTER;
+    let own = acc ? auth.ownOf(acc.key, bid) : bid === ECO.STARTER ? { lv: 1, g: [], sp: [], gear: [] } : null;
+    if (!own && !room.mode.training) { bid = ECO.STARTER; own = acc ? auth.ownOf(acc.key, bid) : { lv: 1, g: [], sp: [], gear: [] }; }
+    const OL = ECO.ownedLoadout(own, loadout);
     const p = newPlayer(room, socket.id, acc ? acc.u.name : '게스트' + Math.floor(1000 + Math.random() * 9000), false, bid, loadout);
+    p.lvl = OL.lv; p.lo = ecoLoadout(p.B, OL, room.mode); p.hp = mhp(p);
     if (acc) p.userKey = acc.key;
     p.cid = oe.cid; p.grp = pt ? pt.id : null;          // 같이 온 친구 묶음 (같은 팀으로)
     if (room.mode.team) {

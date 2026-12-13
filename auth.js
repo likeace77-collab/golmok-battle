@@ -4,6 +4,8 @@
 // - 저장: GIST_ID + GIST_TOKEN 환경변수가 있으면 비밀 Gist(파일: GIST_FILE)에, 없으면 data/db.json
 //   (Render 무료 서버는 재시작하면 디스크가 지워지므로 Gist 설정 권장)
 const crypto = require('crypto');
+const E = require('./economy');
+const { BRAWLERS, GEARS, playable } = require('./brawlers');
 const fs = require('fs');
 const path = require('path');
 
@@ -77,7 +79,7 @@ function userFromToken(token) {
   const u = db.users[s.user];
   return u ? { key: s.user, u } : null;
 }
-const publicUser = (u) => (fixBt(u), { name: u.name, trophies: u.trophies, best: Math.max(u.best || 0, u.trophies || 0), bt: u.bt, stats: u.stats, prefs: u.prefs || {} });
+const publicUser = (u) => (fixBt(u), { name: u.name, trophies: u.trophies, best: Math.max(u.best || 0, u.trophies || 0), bt: u.bt, stats: u.stats, prefs: u.prefs || {}, eco: E.ecoOf(u) });
 
 // ── 트로피 (서버가 직접 지급) ──
 // 브롤러별 트로피(bt). 총 트로피 = 예전 트로피(legacy) + 브롤러별 합
@@ -152,6 +154,50 @@ function routes(app) {
     a.u.lastSeen = Date.now(); save();
     res.json({ user: publicUser(a.u) });
   });
+  // ── 재화 쓰기 (브롤스타즈와 같은 값, economy.js) ──
+  const ecoRoute = (path, fn) => app.post(path, (req, res) => {
+    if (!ready) return notReady(res);
+    const a = userFromToken(bearer(req));
+    if (!a) return res.status(401).json({ error: '로그인해야 해요.' });
+    const e = E.ecoOf(a.u), b = BRAWLERS[String((req.body || {}).b || '')];
+    if (!b || !playable(b.id) || b.wip) return res.status(400).json({ error: '그런 브롤러가 없어요.' });
+    const err = fn(e, b, req.body || {});
+    if (err) return res.status(400).json({ error: err });
+    save(); res.json({ user: publicUser(a.u) });
+  });
+  ecoRoute('/api/eco/unlock', (e, b, q) => {                                 // 크레딧(모아서) 또는 보석(바로)으로 브롤러 해금
+    if (e.own[b.id]) return '이미 가진 브롤러예요.';
+    if (q.pay === 'credits') {
+      const cost = E.BRAWLER_CREDITS[b.rarity] || 5500;
+      if (e.credits < cost) return `크레딧이 모자라요 (🎟️ ${cost} 필요).`;
+      e.credits -= cost;
+    } else {
+      const cost = E.BRAWLER_GEMS[b.rarity] || 999;
+      if (e.gems < cost) return `보석이 모자라요 (💎 ${cost} 필요).`;
+      e.gems -= cost;
+    }
+    e.own[b.id] = { lv: 1, g: [], sp: [], gear: [] };
+    creditsToFame(e);
+  });
+  ecoRoute('/api/eco/upgrade', (e, b) => {                                   // 코인 + PP로 레벨업
+    const o = e.own[b.id]; if (!o) return '먼저 브롤러를 열어야 해요.';
+    if (o.lv >= E.MAX_LV) return '이미 최고 레벨이에요.';
+    const c = E.LEVEL_COST[o.lv + 1];
+    if (e.pp < c.pp) return `파워포인트가 모자라요 (⚡ ${c.pp} 필요).`;
+    if (e.coins < c.coins) return `코인이 모자라요 (🪙 ${c.coins} 필요).`;
+    e.pp -= c.pp; e.coins -= c.coins; o.lv++;
+  });
+  ecoRoute('/api/eco/buy', (e, b, q) => {                                    // 코인으로 가젯 · 스타파워 · 기어
+    const o = e.own[b.id]; if (!o) return '먼저 브롤러를 열어야 해요.';
+    let cost, list, v;
+    if (q.kind === 'g') { v = +q.v; if (!b.gadgets[v] || b.gadgets[v].wip) return '그런 가젯이 없어요.'; if (o.lv < E.GADGET.lv) return `가젯은 ${E.GADGET.lv}레벨부터예요.`; cost = E.GADGET.coins; list = o.g; }
+    else if (q.kind === 'sp') { v = String(q.v); if (!(b.starPowers || []).some((x) => x.id === v && !x.wip)) return '그런 스타파워가 없어요.'; if (o.lv < E.STARPOWER.lv) return `스타파워는 ${E.STARPOWER.lv}레벨부터예요.`; cost = E.STARPOWER.coins; list = o.sp; }
+    else if (q.kind === 'gear') { v = String(q.v); if (!GEARS.some((x) => x.id === v)) return '그런 기어가 없어요.'; if (o.lv < E.GEAR_SLOT_LV[0]) return `기어는 ${E.GEAR_SLOT_LV[0]}레벨부터예요.`; cost = E.GEAR_COST[v] || 1000; list = o.gear; }
+    else return '뭘 사려는지 모르겠어요.';
+    if (list.includes(v)) return '이미 가지고 있어요.';
+    if (e.coins < cost) return `코인이 모자라요 (🪙 ${cost} 필요).`;
+    e.coins -= cost; list.push(v);
+  });
   app.post('/api/logout', (req, res) => { delete db.sessions[sha(bearer(req))]; save(); res.json({ ok: true }); });
   // 선택한 브롤러·모드·로드아웃을 계정에 저장 (다른 기기에서도 그대로)
   app.put('/api/prefs', (req, res) => {
@@ -168,6 +214,50 @@ function routes(app) {
   });
 }
 
+// 열 수 있는 브롤러를 다 열었으면 남는 크레딧은 전부 명성으로 (1:1)
+const allOwned = (e) => Object.keys(BRAWLERS).every((id) => !playable(id) || BRAWLERS[id].wip || e.own[id]);
+function creditsToFame(e) { if (e.credits > 0 && allOwned(e)) { e.fame += e.credits; e.credits = 0; return true; } return false; }
+// 판 끝 보상 (서버가 지급) → { coins, pp, gems, credits } 더하고 지금 재화 돌려줌
+function addEco(key, r) {
+  const u = db.users[key]; if (!u || !r) return null;
+  const e = E.ecoOf(u);
+  e.coins += r.coins || 0; e.pp += r.pp || 0; e.gems += r.gems || 0; e.credits += r.credits || 0;
+  const fame = creditsToFame(e); save();
+  return { coins: e.coins, pp: e.pp, gems: e.gems, credits: e.credits, fame: e.fame, toFame: fame };
+}
+// 드롭 보상 하나를 실제로 지급 (아이템은 무작위로 고르고, 없으면 대체 보상) → 화면에 보일 결과
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+function grant(e, r) {
+  if (r.item === 'brawler') {
+    const pool = Object.keys(BRAWLERS).filter((id) => playable(id) && !BRAWLERS[id].wip && BRAWLERS[id].rarity === r.r && !e.own[id]);
+    if (pool.length) { const id = pickOne(pool); e.own[id] = { lv: 1, g: [], sp: [], gear: [] }; return { brawler: id, r: r.r }; }
+    return grant(e, { ...E.FALLBACK.brawler[r.r], why: E.RAR_NAME[r.r] + ' 브롤러를 다 가져서 대체' });
+  }
+  if (r.item === 'gadget' || r.item === 'sp') {
+    const g = r.item === 'gadget', opts = [];
+    for (const [id, o] of Object.entries(e.own)) {
+      const b = BRAWLERS[id]; if (!b || o.lv < (g ? E.GADGET.lv : E.STARPOWER.lv)) continue;
+      if (g) b.gadgets.forEach((x, i) => { if (!x.wip && !o.g.includes(i)) opts.push([id, i]); });
+      else (b.starPowers || []).forEach((x) => { if (!x.wip && !o.sp.includes(x.id)) opts.push([id, x.id]); });
+    }
+    if (opts.length) { const [id, v] = pickOne(opts); (g ? e.own[id].g : e.own[id].sp).push(v); return g ? { gadget: [id, v] } : { sp: [id, v] }; }
+    return grant(e, { ...E.FALLBACK[r.item], why: (g ? '가젯' : '스타파워') + ' 대체' });
+  }
+  e.coins += r.coins || 0; e.pp += r.pp || 0; e.gems += r.gems || 0; e.credits += r.credits || 0;
+  return { coins: r.coins, pp: r.pp, gems: r.gems, credits: r.credits, why: r.why };
+}
+// 이긴 판 → 일일 승리 보상 (하루 6승까지). 반환: { n, type, drops: [{ kind, rarity, split, got: [...] }] } 또는 null
+function dailyWin(key) {
+  const u = db.users[key]; if (!u) return null;
+  const e = E.ecoOf(u), d = e.daily;
+  if (d.wins >= E.DAILY_MAX) return null;
+  const [kind, cnt] = E.DAILY[d.type][d.wins]; d.wins++;
+  const drops = [];
+  for (let i = 0; i < cnt; i++) { const dr = E.rollDrop(kind); dr.got = dr.rewards.map((r) => grant(e, r)); delete dr.rewards; drops.push(dr); }
+  creditsToFame(e); save();
+  return { n: d.wins, type: d.type, drops, eco: { coins: e.coins, pp: e.pp, gems: e.gems, credits: e.credits, fame: e.fame } };
+}
+const ownOf = (key, bid) => (db.users[key] ? E.ecoOf(db.users[key]).own[bid] || null : null);
 const trophiesOf = (key) => (db.users[key] ? db.users[key].trophies || 0 : 0);
 
 // 가입한 전체 플레이어 (공개 정보만)
@@ -183,7 +273,7 @@ function profileOf(name) {
   const key = String(name || '').trim().toLowerCase(), u = db.users[key];
   if (!u) return null;
   fixBt(u);
-  return { key, name: u.name, trophies: u.trophies || 0, best: Math.max(u.best || 0, u.trophies || 0), bt: u.bt, stats: u.stats || {}, icon: (u.prefs && u.prefs.icon) || null, createdAt: u.createdAt || 0, lastSeen: u.lastSeen || 0 };
+  return { fame: u.eco ? u.eco.fame || 0 : 0, key, name: u.name, trophies: u.trophies || 0, best: Math.max(u.best || 0, u.trophies || 0), bt: u.bt, stats: u.stats || {}, icon: (u.prefs && u.prefs.icon) || null, createdAt: u.createdAt || 0, lastSeen: u.lastSeen || 0 };
 }
 
-module.exports = { setStreak, streakOf, profileOf, load, routes, userFromToken, addTrophies, brawlerTrophies, addStat, trophiesOf, allUsers, flush };
+module.exports = { addEco, dailyWin, ownOf, setStreak, streakOf, profileOf, load, routes, userFromToken, addTrophies, brawlerTrophies, addStat, trophiesOf, allUsers, flush };

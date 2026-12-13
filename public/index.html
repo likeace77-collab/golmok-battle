@@ -55,6 +55,34 @@
     .pbtn { font-size: 30px; padding: 14px; }
     #showName { top: 13%; }
   }
+  #ecoBar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: none; }
+  #ecoBar span { background: rgba(10,8,30,.7); border: 3px solid #000; border-radius: 10px; padding: 3px 9px; font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 4px; box-shadow: 0 3px 0 #000; }
+  #ecoBar b { color: var(--c); }
+  #showName { margin-top: 40px; }
+  #dailyBox { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); flex-direction: column; align-items: center; padding: 5px 12px; cursor: pointer; font-weight: 900; }
+  #dailyBox .dh { font-size: 13px; } #dailyBox .dh b { color: #ffd84a; } #dailyBox .dh i { font-style: normal; color: #5ef08a; }
+  #dailyBox.dt-super { background: linear-gradient(#ff5fd0, #7c2cff); } #dailyBox.dt-lucky { background: linear-gradient(#3ccf7a, #1b7a4a); }
+  #dailyBox .dr { display: flex; gap: 4px; margin: 3px 0; } #dailyBox .dr span { font-size: 15px; background: rgba(0,0,0,.35); border-radius: 6px; padding: 1px 4px; }
+  #dailyBox .dr span.done { opacity: .35; filter: grayscale(1); } #dailyBox small { font-size: 10px; opacity: .8; }
+  @media (orientation: portrait) { #dailyBox { bottom: auto; top: 118px; } #ecoBar span { font-size: 12px; padding: 2px 6px; } }
+  #dropView { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(60,30,120,.85), rgba(5,3,20,.95)); cursor: pointer; }
+  .dcap { text-align: center; font-weight: 900; color: #fff; animation: dPop .35s; }
+  .dcap .dball { width: 150px; height: 150px; margin: 0 auto 10px; border-radius: 50%; border: 5px solid #000; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 45%, #000 120%); display: flex; align-items: center; justify-content: center; font-size: 70px; box-shadow: 0 0 60px var(--c); animation: dWob 1s infinite; }
+  .dcap.chaos .dball { border-radius: 30%; transform: rotate(45deg); } .dcap.chaos .dball { animation: dSpin 2s linear infinite; }
+  .dcap .dname { font-size: 22px; } .dcap .drar { font-size: 34px; } .dcap .dsplit { font-size: 22px; color: #ffd84a; margin-top: 4px; }
+  .dcap small { display: block; opacity: .7; margin-top: 14px; }
+  .dcap .drew { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 12px; font-size: 18px; animation: dPop .3s; }
+  @keyframes dPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes dWob { 50% { transform: scale(1.06) rotate(-4deg); } } @keyframes dSpin { to { transform: rotate(405deg); } }
+  .bcard .lk { position: absolute; inset: 0 0 30px; background: rgba(10,10,25,.55); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; gap: 2px; }
+  .bcard .lk b { font-size: 26px; }
+  .bcard .lvb { position: absolute; left: 6px; top: 26px; font-size: 12px; font-weight: 900; color: #fff; background: #5a2ad0; border: 2px solid #000; padding: 0 5px; border-radius: 6px; }
+  .lvrow { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.35); border-radius: 10px; padding: 6px 10px; margin: 6px 0; font-weight: 900; flex-wrap: wrap; }
+  .lvrow .lvn { font-size: 22px; color: #c89bff; }
+  .ebtn { border: 3px solid #000; border-radius: 9px; padding: 4px 10px; font-weight: 900; font-size: 13px; background: linear-gradient(#7cff9a, #2fbf55); color: #111; box-shadow: 0 3px 0 #000; cursor: pointer; }
+  .ebtn.gem { background: linear-gradient(#8affc0, #23c07a); } .ebtn.cr { background: linear-gradient(#ffc27a, #ff8a1f); } .ebtn:disabled { filter: grayscale(.8); opacity: .6; cursor: default; }
+  .sk .buy { margin-left: auto; align-self: center; } .sk.lockd { opacity: .75; }
+  .gear .gb { display: block; margin-top: 3px; font-size: 11px; color: #ffd84a; } .gear.nope { opacity: .55; }
   #status { position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%); font-weight: 900; font-size: 18px; pointer-events: none; }
 
   /* ── 브롤러 선택 ── */
@@ -430,6 +458,8 @@
     <div class="lb panel stroke" id="openCtrlEdit"><span class="ic">🎮</span>조작 편집</div>
   </div>
   <div id="showName" class="stroke"><span class="rbadge" id="sRar">전설</span><span class="role" id="sRole" style="display:none"></span><span class="role" id="sTro" style="display:none;background:linear-gradient(#ffe36b,#ffb31f);color:#3a2400"></span><div class="nm2" id="sName">정보쌤</div><div class="tt" id="sTitle"></div><div id="sLoad"></div></div>
+  <div id="ecoBar" class="stroke"></div>
+  <div id="dailyBox" class="panel stroke" style="display:none"></div>
   <div id="status" class="stroke"></div>
   <div id="partyBox" class="panel stroke"></div>
   <div id="playWrap">
@@ -483,6 +513,7 @@
   <button class="ceSwap" id="ceSwap">이동 ⇄ 공격</button>
 </div>
 <div id="specBar"><button id="specPrev">◀</button><span id="specName"></span><button id="specNext">▶</button></div>
+<div id="dropView"></div>
 <div id="bambooView"></div>
 <div id="pptSlide"></div>
 <div id="testPaper"><div class="tp-h">2학기 수학 단원평가</div><div class="tp-n">10509 김하랑</div><div class="tp-s"><span class="tp-1">1</span><span class="tp-7">7</span><span class="tp-of"> / 20</span></div><div class="tp-q"><div>1. 다음 중 옳은 것은? <b>✗</b></div><div>2. 넓이를 구하시오. <b>✗</b></div><div>3. 김하랑의 집 넓이는? <b>✗</b></div><div>4. 서술형 <b>✗</b></div></div><div class="tp-pen">✏️</div><div class="tp-say">나 17점이야</div><div class="tp-real">사실은 7점임</div></div>
@@ -3835,9 +3866,73 @@ let state = { players: [], mice: [] };
 let camFar = 1;
 const views = {}, mviews = {};
 
+// ── 재화 (코인 · PP · 보석 · 크레딧 · 명성) — 서버 economy.js와 같은 값 (META.eco) ──
+const EC = () => META.eco || {};
+const STARTER_ID = () => EC().STARTER || 'hyeonwoo';
+const myEco = () => (account && account.eco) || null;
+const ownB = (id) => { const e = myEco(); if (e) return e.own[id] || null; return id === STARTER_ID() ? { lv: 1, g: [], sp: [], gear: [] } : null; };   // 게스트는 서현우 1레벨만
+const nf = (n) => (n || 0).toLocaleString('ko-KR');
+const CUR = { coins: ['🪙', '코인', '#ffd84a'], pp: ['⚡', 'PP', '#c67bff'], gems: ['💎', '보석', '#5ef08a'], credits: ['🎟️', '크레딧', '#ff9a3c'] };
+const lvMulC = (lv) => 1 + (EC().LV_BONUS || 0.1) * ((lv || 1) - 1);
+const gearSlotsC = (lv) => (EC().GEAR_SLOT_LV || [8, 10]).filter((x) => lv >= x).length;
+function untilMidnightKST() { const t = Date.now() + 9 * 3600e3, left = 864e5 - (t % 864e5); const h = Math.floor(left / 3600e3), m = Math.floor((left % 3600e3) / 60000); return `${h}시간 ${m}분`; }
+function refreshEco() {
+  const e = myEco();
+  $('ecoBar').innerHTML = e ? Object.entries(CUR).map(([k, [ic, nm, c]]) => `<span title="${nm}" style="--c:${c}">${ic}<b>${nf(e[k])}</b></span>`).join('') : '<span style="--c:#ccc">🔒 <b style="font-size:12px">로그인하면 재화를 모아요</b></span>';
+  const d = e && e.daily, D = EC().DAILY, DN = EC().DAY_NAME || {};
+  if (!d || !D) { $('dailyBox').style.display = 'none'; return; }
+  $('dailyBox').style.display = 'flex';
+  $('dailyBox').className = 'panel stroke dt-' + d.type;
+  $('dailyBox').innerHTML = `<div class="dh">🎁 오늘의 승리 <b>${d.wins}/${EC().DAILY_MAX}</b>${d.type !== 'normal' ? ` <i>${d.type === 'super' ? '🌟' : '🍀'} ${DN[d.type]}</i>` : ''}</div><div class="dr">${D[d.type].map(([k, n], i) => `<span class="${i < d.wins ? 'done' : ''} ${k}">${k === 'chaos' ? '🌀' : '⭐'}${n > 1 ? '×' + n : ''}</span>`).join('')}</div><small>⏰ ${untilMidnightKST()} 뒤 초기화</small>`;
+}
+setInterval(() => { if (mode !== 'game' && myEco()) refreshEco(); }, 30000);
+$('dailyBox').onclick = () => {
+  const d = myEco() && myEco().daily; if (!d) return;
+  const E2 = EC(), D = E2.DAILY;
+  const pct = (rows) => { const s = rows.reduce((a, x) => a + x[1], 0); return rows.map(([r, w]) => `<span style="color:${E2.RAR_COLOR[r]}">${E2.RAR_NAME[r]} ${Math.round(w / s * 1000) / 10}%</span>`).join(' · '); };
+  modal(`<h3 class="stroke">🎁 일일 승리 보상</h3><div style="text-align:left;font-size:13px;line-height:1.7">
+    하루 첫 <b>${E2.DAILY_MAX}승</b>마다 보상 (매일 0시 초기화). 오늘은 <b>${E2.DAY_NAME[d.type]}</b> 날!<br>
+    ${Object.entries(D).map(([t, row]) => `<b>${E2.DAY_NAME[t]}</b> (${E2.DAY_TYPES.find((x) => x[0] === t)[1]}%): ${row.map(([k, n], i) => `${i + 1}승 ${k === 'chaos' ? '🌀카오스' : '⭐스타'}${n > 1 ? ' ×' + n : ''}`).join(', ')}`).join('<br>')}<br><br>
+    <b>⭐ 스타 드롭</b>: ${pct(E2.STARR_RARITY)}<br><b>🌀 카오스 드롭</b>: ${pct(E2.CHAOS_RARITY)}<br>카오스 드롭은 쪼개질 수 있어요: ${E2.CHAOS_SPLIT.map(([n, w]) => `${n}개 ${w}%`).join(' · ')}</div>`);
+};
+// ── 드롭 열기 (판에서 이기면 서버가 보냄) ──
+let dropQ = [], dropBusy = false;
+function rewardHTML(g) {
+  if (g.brawler) return `<img src="${portrait(g.brawler)}" style="width:110px"><div>새 브롤러!<br><b style="font-size:22px">${BR[g.brawler] ? BR[g.brawler].name : g.brawler}</b></div>`;
+  if (g.gadget) { const b = BR[g.gadget[0]], x = b && b.gadgets[g.gadget[1]]; return `<div style="font-size:56px">${x ? x.icon : '🔧'}</div><div>가젯 <b>${x ? x.name : ''}</b><br><small>${b ? b.name : ''}</small></div>`; }
+  if (g.sp) { const b = BR[g.sp[0]], x = b && (b.starPowers || []).find((s) => s.id === g.sp[1]); return `<div style="font-size:56px">${x ? x.icon : '⭐'}</div><div>스타파워 <b>${x ? x.name : ''}</b><br><small>${b ? b.name : ''}</small></div>`; }
+  const k = Object.keys(CUR).find((c) => g[c]);
+  return `<div style="font-size:60px">${CUR[k][0]}</div><div><b style="font-size:30px;color:${CUR[k][2]}">+${nf(g[k])}</b> ${CUR[k][1]}${g.why ? `<br><small>(${g.why})</small>` : ''}</div>`;
+}
+function showDrops(dw) {
+  if (dw && dw.eco && account) { Object.assign(account.eco, dw.eco); account.eco.daily = { ...(account.eco.daily || {}), wins: dw.n, type: dw.type }; }
+  if (dw) for (const d of dw.drops) dropQ.push(d);
+  if (dropBusy || !dropQ.length) return;
+  dropBusy = true;
+  const d = dropQ.shift(), E2 = EC(), col = E2.RAR_COLOR[d.rarity], el = $('dropView');
+  let step = 0;
+  const draw = () => {
+    if (step === 0) el.innerHTML = `<div class="dcap ${d.kind}" style="--c:${col}"><div class="dball">${d.kind === 'chaos' ? '🌀' : '⭐'}</div><div class="dname stroke">${d.kind === 'chaos' ? '카오스' : '스타'} 드롭</div><div class="drar stroke" style="color:${col}">${E2.RAR_NAME[d.rarity]}</div>${d.split > 1 ? `<div class="dsplit stroke">💥 ${d.split}개로 쪼개짐!</div>` : ''}<small>탭해서 열기</small></div>`;
+    else el.innerHTML = `<div class="dcap open" style="--c:${col}"><div class="drar stroke" style="color:${col}">${E2.RAR_NAME[d.rarity]} ${d.kind === 'chaos' ? '카오스' : '스타'} 드롭${d.got.length > 1 ? ` ${step}/${d.got.length}` : ''}</div><div class="drew stroke">${rewardHTML(d.got[step - 1])}</div><small>탭해서 ${step < d.got.length ? '다음' : dropQ.length ? '다음 드롭' : '닫기'}</small></div>`;
+  };
+  el.style.display = 'flex'; draw();
+  el.onclick = () => {
+    step++;
+    if (step > d.got.length) { el.style.display = 'none'; dropBusy = false; if (account) refreshEco(); if (dropQ.length) showDrops(); else if (account) api('GET', '/api/me').then((r) => { account = r.user; refreshEco(); }).catch(() => {}); return; }
+    draw();
+  };
+}
+window.__showDrops = showDrops;   // (테스트용)
+// 재화 쓰기 (서버에서 확인)
+async function ecoDo(path, body, after) {
+  try { const r = await api('POST', path, body); account = r.user; refreshEco(); buildGrid(); refreshLobby(); if (after) after(); }
+  catch (e) { toast(e.status === 401 ? '로그인해야 재화를 쓸 수 있어요' : e.message); }
+}
 // ── 로비 UI ──────────────────────────────────────
 function refreshLobby() {
   $('pName').textContent = account ? account.name : '게스트'; $('pTro').textContent = account ? trophies : '-';
+  if (BR[selected] && !ownB(selected)) { selected = STARTER_ID(); LS.set('jb_brawler', selected); }   // 안 가진 브롤러는 못 고름
+  refreshEco();
   const b = myB(); if (!b) return;
   const r = rar(b);
   $('sRar').textContent = r.label; $('sRar').style.background = rg(r);
@@ -3846,10 +3941,11 @@ function refreshLobby() {
   $('sTro').style.display = account ? 'inline-block' : 'none'; { const tr = tierOf(btOf(b.id)); $('sTro').textContent = `${tr.icon} ${tr.name} · 🏆 ${btOf(b.id)}`; $('sTro').style.background = tr.pr ? `linear-gradient(135deg, ${tr.color}, #2a1a7a)` : tr.color; $('sTro').style.color = tr.pr ? '#fff' : '#1a1200'; }
   $('sName').style.color = r.c1;
   if (b.starPowers && META.gears.length) {
-    const lo = getLO(b.id);
-    const sp = b.starPowers.find((x) => x.id === lo.sp);
-    $('sLoad').innerHTML = `<span title="가젯" style="background:#4fd2ff">${b.gadgets[lo.g].icon}</span><span title="스타파워" style="background:#ffd84a">${sp.icon}</span>` +
-      lo.gears.map((g) => `<span title="기어">${META.gears.find((x) => x.id === g).icon}</span>`).join('');
+    const lo = getLO(b.id), o = ownB(b.id) || { lv: 1, g: [], sp: [], gear: [] };
+    const gi = o.lv >= EC().GADGET.lv ? (o.g.includes(lo.g) ? lo.g : o.g[0]) : null, spi = o.lv >= EC().STARPOWER.lv ? (o.sp.includes(lo.sp) ? lo.sp : o.sp[0]) : null;
+    const sp = spi != null && b.starPowers.find((x) => x.id === spi);
+    $('sLoad').innerHTML = `<span title="레벨" style="background:#7c4dff;color:#fff">Lv${o.lv}</span>` + (gi != null && b.gadgets[gi] ? `<span title="가젯" style="background:#4fd2ff">${b.gadgets[gi].icon}</span>` : '') + (sp ? `<span title="스타파워" style="background:#ffd84a">${sp.icon}</span>` : '') +
+      lo.gears.filter((g) => o.gear.includes(g)).slice(0, gearSlotsC(o.lv)).map((g) => `<span title="기어">${META.gears.find((x) => x.id === g).icon}</span>`).join('');
   }
   const M = META.modes[selMode];
   if (M) { const sm = selMapOf(M.id); $('mName').textContent = `${M.icon} ${M.name}`; $('mDesc').textContent = M.maps.length > 1 ? '🗺️ 오늘의 맵: ' + META.maps[sm].name : M.desc.split('.')[0]; $('modeBox').style.background = `linear-gradient(${M.color}, #2b2c58)`; }
@@ -3876,14 +3972,15 @@ function buildGrid() {
   if (bSortMode === 'tro') ids = ids.slice().sort((a, b) => btOf(b) - btOf(a));
   $('bSort').textContent = bSortMode === 'tro' ? '🏆 최대 트로피순' : '💎 기본순';
   $('bSort').onclick = () => { bSortMode = bSortMode === 'tro' ? 'rar' : 'tro'; try { localStorage.setItem('bSort', bSortMode); } catch (e) {} buildGrid(); };
-  $('bCnt').textContent = `${ids.filter((i) => !BR[i].wip).length} / ${ids.length}`;
+  $('bCnt').textContent = `${ids.filter((i) => !BR[i].wip && ownB(i)).length} / ${ids.filter((i) => !BR[i].wip).length}`;
   const g = $('bgrid'); g.innerHTML = '';
   for (const id of ids) {
     const b = BR[id], r = rar(b);
     const c = document.createElement('div');
     c.className = 'bcard' + (id === selected ? ' sel' : '');
     c.style.background = rg(r);
-    c.innerHTML = `<img src="${portrait(id)}"><span class="rr">${r.label}</span><span class="ck">✓</span>${b.wip || !account ? '' : `<span class="btr" style="color:${tierOf(btOf(id)).color}">${tierOf(btOf(id)).icon}🏆${btOf(id)}</span>`}<div class="bn stroke">${b.name}</div>` + (b.wip ? '<div class="wipb">스킬 준비 중</div>' : '');
+    const ob = ownB(id);
+    c.innerHTML = `<img src="${portrait(id)}"><span class="rr">${r.label}</span><span class="ck">✓</span>${b.wip || !account || !ob ? '' : `<span class="btr" style="color:${tierOf(btOf(id)).color}">${tierOf(btOf(id)).icon}🏆${btOf(id)}</span>`}<div class="bn stroke">${b.name}</div>` + (b.wip ? '<div class="wipb">스킬 준비 중</div>' : ob ? `<span class="lvb">Lv${ob.lv}</span>` : `<div class="lk stroke"><b>🔒</b>🎟️ ${nf(EC().BRAWLER_CREDITS[b.rarity])}<br>💎 ${EC().BRAWLER_GEMS[b.rarity]}</div>`);
     c.onclick = () => openDetail(id);
     g.appendChild(c);
   }
@@ -3910,42 +4007,64 @@ function openDetail(id) {
     return;
   }
   const sk = (ic, col, type, name, desc, pick) => `<div class="sk${pick ? ' pickable' + (pick.on ? ' on' : '') : ''}" ${pick ? `data-k="${pick.k}" data-v="${pick.v}"` : ''}><div class="si" style="background:${col}">${ic}</div><div><div class="st">${type}</div><div class="sn">${name}</div><div class="sd">${desc}</div></div><span class="ok">✓</span></div>`;
-  const lo = getLO(id);
+  const lo = getLO(id), o = ownB(id), Ec = EC(), e = myEco(), lv = o ? o.lv : 1;
+  const coinsOk = (c) => e && e.coins >= c;
+  const nextC = o && lv < Ec.MAX_LV ? Ec.LEVEL_COST[lv + 1] : null;
+  // 레벨 · 해금 줄
+  const lvRow = !o ? `<div class="lvrow">🔒 아직 없는 브롤러 <button class="ebtn cr" id="uCr" ${e && e.credits >= Ec.BRAWLER_CREDITS[b.rarity] ? '' : 'disabled'}>🎟️ ${nf(Ec.BRAWLER_CREDITS[b.rarity])} 크레딧으로 열기</button><button class="ebtn gem" id="uGem" ${e && e.gems >= Ec.BRAWLER_GEMS[b.rarity] ? '' : 'disabled'}>💎 ${Ec.BRAWLER_GEMS[b.rarity]} 보석으로 열기</button>${account ? '' : '<small>로그인해야 열 수 있어요</small>'}</div>`
+    : `<div class="lvrow"><span class="lvn">⚡ 레벨 ${lv}</span><small>/ ${Ec.MAX_LV} · 체력·피해 +${Math.round((lvMulC(lv) - 1) * 100)}%</small>${nextC ? `<button class="ebtn" id="upBtn" ${e && e.pp >= nextC.pp && e.coins >= nextC.coins ? '' : 'disabled'}>레벨 ${lv + 1}로 · ⚡${nf(nextC.pp)} 🪙${nf(nextC.coins)}</button>` : '<b style="color:#ffd84a">최고 레벨!</b>'}</div>`;
+  const hp = Math.round(b.maxHp * lvMulC(lv));
+  const gOwned = (i) => o && o.g.includes(i), spOwned = (x) => o && o.sp.includes(x), gearOwned = (g) => o && o.gear.includes(g);
+  const buyBtn = (kind, v, cost, needLv) => !o ? '' : lv < needLv ? `<span class="buy"><button class="ebtn" disabled>🔒 ${needLv}레벨</button></span>` : `<span class="buy"><button class="ebtn buyb" data-kind="${kind}" data-v="${v}" ${coinsOk(cost) ? '' : 'disabled'}>🪙 ${nf(cost)}</button></span>`;
+  const slots = gearSlotsC(lv), myGears = lo.gears.filter(gearOwned).slice(0, slots);
   $('bdBox').innerHTML = `
     <div class="pic" style="background:${rg(r)}"><img src="${portrait(id)}"></div>
     <div class="info">
       <span class="rbadge" style="background:${rg(r)}">${r.label}</span>${roleBadge(b)}
       <div class="dn stroke">${b.name}</div><div class="dq">"${b.title}"</div>
       ${account ? `<div class="dq" style="color:#ffd84a;font-weight:900">${tierBadge(btOf(id))} 🏆 트로피 ${btOf(id)}</div><div style="max-width:260px">${tierBar(btOf(id))}</div>` : ''}
+      ${lvRow}
       <div class="dd">${b.desc}</div>
-      <div class="stats"><div>❤️ 체력 ${b.maxHp}</div><div>👟 속도 ${b.speed}</div><div>🔋 탄 ${b.attack.ammo}</div></div>
-      ${b.forms ? Object.values(b.forms).map((f) => `<div class="sec">${f.formName} — 체력 ${f.maxHp}</div>` + sk('💢', '#ffd84a', '기본공격', f.attack.name, `${f.attack.desc} · 피해 ${f.attack.dmg}`) + sk('🔥', '#ff7a2f', '궁극기', f.super.name, f.super.desc)).join('') : `
-      ${sk('💢', '#ffd84a', '기본공격', b.attack.name, b.attack.dmg != null ? `${b.attack.desc} · 피해 ${b.attack.dmg}` : b.attack.desc)}
-      ${b.super ? sk('🔥', '#ff7a2f', '궁극기', b.super.name, b.super.desc + (b.super.dmg ? ` · 피해 ${b.super.dmg}` : '')) : ''}`}
+      <div class="stats"><div>❤️ 체력 ${hp}</div><div>👟 속도 ${b.speed}</div><div>🔋 탄 ${b.attack.ammo}</div></div>
+      ${b.forms ? Object.values(b.forms).map((f) => `<div class="sec">${f.formName} — 체력 ${Math.round(f.maxHp * lvMulC(lv))}</div>` + sk('💢', '#ffd84a', '기본공격', f.attack.name, `${f.attack.desc} · 피해 ${Math.round(f.attack.dmg * lvMulC(lv))}`) + sk('🔥', '#ff7a2f', '궁극기', f.super.name, f.super.desc)).join('') : `
+      ${sk('💢', '#ffd84a', '기본공격', b.attack.name, b.attack.dmg != null ? `${b.attack.desc} · 피해 ${Math.round(b.attack.dmg * lvMulC(lv))}` : b.attack.desc)}
+      ${b.super ? sk('🔥', '#ff7a2f', '궁극기', b.super.name, b.super.desc + (b.super.dmg ? ` · 피해 ${Math.round(b.super.dmg * lvMulC(lv))}` : '')) : ''}`}
       ${b.trait ? sk(b.trait.icon, '#8fd3ff', '특성', b.trait.name, b.trait.desc) : ''}
-      <div class="sec">🔧 가젯 — 1개 선택 (더블 가젯 모드에선 둘 다) · ⏱️ 쿨타임 ${b.gadgetCd}초</div>
-      ${b.gadgets.map((g, i) => g.wip ? sk(g.icon, '#888', '가젯', g.name, g.desc) : sk(g.icon, '#4fd2ff', '가젯', g.name, g.desc, { k: 'g', v: i, on: lo.g === i })).join('')}
-      <div class="sec">⭐ 스타파워 — 1개 선택</div>
-      ${(b.starPowers || []).map((x) => x.wip ? sk(x.icon, '#888', '스타파워', x.name, x.desc) : sk(x.icon, '#ffd84a', '스타파워', x.name, x.desc, { k: 'sp', v: x.id, on: lo.sp === x.id })).join('')}
-      <div class="sec">⚙️ 기어 — 6개 중 2개 선택 (<span id="gCnt">${lo.gears.length}</span>/2)</div>
-      <div class="gears">${META.gears.map((g) => `<div class="gear${lo.gears.includes(g.id) ? ' on' : ''}" data-gear="${g.id}"><i>${g.icon}</i><b>${g.name}</b><small>${g.desc}</small></div>`).join('')}</div>
-      <div class="acts"><button class="btn" id="dSel">${id === selected ? '✓ 선택됨' : '선택'}</button><button class="btn gray" id="dClose">닫기</button></div>
+      <div class="sec">🔧 가젯 — ${Ec.GADGET.lv}레벨부터 · 하나에 🪙${nf(Ec.GADGET.coins)} · 1개 장착 · ⏱️ 쿨타임 ${b.gadgetCd}초</div>
+      ${b.gadgets.map((g, i) => g.wip ? sk(g.icon, '#888', '가젯', g.name, g.desc) : gOwned(i) && lv >= Ec.GADGET.lv ? sk(g.icon, '#4fd2ff', '가젯', g.name, g.desc, { k: 'g', v: i, on: (o.g.includes(lo.g) ? lo.g : o.g[0]) === i }) : sk(g.icon, '#667', '가젯', g.name, g.desc).replace('<span class="ok">✓</span>', buyBtn('g', i, Ec.GADGET.coins, Ec.GADGET.lv)).replace('class="sk"', 'class="sk lockd"')).join('')}
+      <div class="sec">⭐ 스타파워 — ${Ec.STARPOWER.lv}레벨부터 · 하나에 🪙${nf(Ec.STARPOWER.coins)} · 1개 장착</div>
+      ${(b.starPowers || []).map((x) => x.wip ? sk(x.icon, '#888', '스타파워', x.name, x.desc) : spOwned(x.id) && lv >= Ec.STARPOWER.lv ? sk(x.icon, '#ffd84a', '스타파워', x.name, x.desc, { k: 'sp', v: x.id, on: (o.sp.includes(lo.sp) ? lo.sp : o.sp[0]) === x.id }) : sk(x.icon, '#667', '스타파워', x.name, x.desc).replace('<span class="ok">✓</span>', buyBtn('sp', x.id, Ec.STARPOWER.coins, Ec.STARPOWER.lv)).replace('class="sk"', 'class="sk lockd"')).join('')}
+      <div class="sec">⚙️ 기어 — ${Ec.GEAR_SLOT_LV[0]}레벨에 1칸 · ${Ec.GEAR_SLOT_LV[1]}레벨에 2칸 (지금 <span id="gCnt">${myGears.length}</span>/${slots}칸)</div>
+      <div class="gears">${META.gears.map((g) => { const own = gearOwned(g.id), cost = Ec.GEAR_COST[g.id] || 1000; return `<div class="gear${own && myGears.includes(g.id) ? ' on' : ''}${own ? '' : ' nope'}" data-gear="${g.id}" data-own="${own ? 1 : 0}"><i>${g.icon}</i><b>${g.name}</b><small>${g.desc}</small>${own ? '' : `<span class="gb">${!o ? '🔒' : lv < Ec.GEAR_SLOT_LV[0] ? `🔒 ${Ec.GEAR_SLOT_LV[0]}레벨` : `🪙 ${nf(cost)} 눌러서 사기`}</span>`}</div>`; }).join('')}</div>
+      <div class="acts">${o ? `<button class="btn" id="dSel">${id === selected ? '✓ 선택됨' : '선택'}</button>` : ''}<button class="btn gray" id="dClose">닫기</button></div>
     </div>`;
   $('bdetail').style.display = 'flex';
+  const reopen = () => openDetail(id);
+  if ($('uCr')) $('uCr').onclick = () => ecoDo('/api/eco/unlock', { b: id, pay: 'credits' }, () => { toast(`🎉 ${b.name} 해금!`); reopen(); });
+  if ($('uGem')) $('uGem').onclick = () => modal(`💎 보석 ${Ec.BRAWLER_GEMS[b.rarity]}개로 <b>${b.name}</b>을(를) 열까요?`, () => { ecoDo('/api/eco/unlock', { b: id, pay: 'gems' }, () => { toast(`🎉 ${b.name} 해금!`); reopen(); }); });
+  if ($('upBtn')) $('upBtn').onclick = () => ecoDo('/api/eco/upgrade', { b: id }, () => { toast(`⚡ ${b.name} 레벨 ${lv + 1}!`); reopen(); });
+  $('bdBox').querySelectorAll('.buyb').forEach((el) => el.onclick = (ev) => { ev.stopPropagation(); ecoDo('/api/eco/buy', { b: id, kind: el.dataset.kind, v: el.dataset.kind === 'g' ? +el.dataset.v : el.dataset.v }, () => { const L = getLO(id); if (el.dataset.kind === 'g') L.g = +el.dataset.v; else L.sp = el.dataset.v; setLO(id, L); reopen(); }); });
   $('bdBox').querySelectorAll('.sk.pickable').forEach((el) => el.onclick = () => {
     const L = getLO(id), k = el.dataset.k; L[k] = k === 'g' ? +el.dataset.v : el.dataset.v; setLO(id, L);
-    $('bdBox').querySelectorAll(`.sk.pickable[data-k="${k}"]`).forEach((o) => o.classList.toggle('on', o === el));
+    $('bdBox').querySelectorAll(`.sk.pickable[data-k="${k}"]`).forEach((q) => q.classList.toggle('on', q === el));
     refreshLobby();
   });
   $('bdBox').querySelectorAll('.gear').forEach((el) => el.onclick = () => {
-    const L = getLO(id), g = el.dataset.gear;
+    const g = el.dataset.gear;
+    if (el.dataset.own !== '1') {                                   // 안 가진 기어: 사기
+      if (!o || lv < Ec.GEAR_SLOT_LV[0]) return toast(`기어는 ${Ec.GEAR_SLOT_LV[0]}레벨부터 살 수 있어요`);
+      const cost = Ec.GEAR_COST[g] || 1000;
+      return modal(`🪙 ${nf(cost)} 코인으로 <b>${el.querySelector('b').textContent}</b>를 살까요?`, () => { ecoDo('/api/eco/buy', { b: id, kind: 'gear', v: g }, () => { const L = getLO(id); L.gears = [...L.gears.filter((x) => x !== g && gearOwned(x)), g].slice(-Math.max(1, gearSlotsC(lv))); setLO(id, L); reopen(); }); });
+    }
+    if (!slots) return toast(`기어 칸은 ${Ec.GEAR_SLOT_LV[0]}레벨에 열려요`);
+    const L = getLO(id); L.gears = L.gears.filter(gearOwned).slice(0, slots);
     if (L.gears.includes(g)) L.gears = L.gears.filter((x) => x !== g);
-    else { L.gears.push(g); if (L.gears.length > 2) L.gears.shift(); }
+    else { L.gears.push(g); if (L.gears.length > slots) L.gears.shift(); }
     setLO(id, L);
-    $('bdBox').querySelectorAll('.gear').forEach((o) => o.classList.toggle('on', L.gears.includes(o.dataset.gear)));
+    $('bdBox').querySelectorAll('.gear').forEach((q) => q.classList.toggle('on', L.gears.includes(q.dataset.gear)));
     $('gCnt').textContent = L.gears.length; refreshLobby();
   });
-  $('dSel').onclick = () => { selected = id; LS.set('jb_brawler', id); syncPrefs(); $('bdetail').style.display = 'none'; $('bscreen').style.display = 'none'; buildGrid(); refreshLobby(); };
+  if ($('dSel')) $('dSel').onclick = () => { selected = id; LS.set('jb_brawler', id); syncPrefs(); $('bdetail').style.display = 'none'; $('bscreen').style.display = 'none'; buildGrid(); refreshLobby(); };
   $('dClose').onclick = () => { $('bdetail').style.display = 'none'; };
 }
 function modal(html, onOk) {
@@ -4013,7 +4132,7 @@ function applyAccount(user) {
   account = user; trophies = user.trophies || 0; myName = user.name; setTimeout(setMyIcon, 0);
   const p = user.prefs || {};
   if (p.loadouts) for (const [id, lo] of Object.entries(p.loadouts)) LS.set('jb_lo_' + id, JSON.stringify(lo));
-  if (p.brawler && BR[p.brawler] && !BR[p.brawler].wip) { selected = p.brawler; LS.set('jb_brawler', selected); }
+  if (p.brawler && BR[p.brawler] && !BR[p.brawler].wip && ownB(p.brawler)) { selected = p.brawler; LS.set('jb_brawler', selected); }
   if (p.mode && META.modes[p.mode]) { selMode = p.mode; LS.set('jb_mode', selMode); }
   refreshLobby();
 }
@@ -4118,6 +4237,7 @@ function connect() {
   socket.on('specEnd', () => { if (specOnly) { toast('게임이 끝났어요 — 로비로 돌아가요'); setTimeout(() => location.reload(), 1500); } });
   socket.on('gdStart', (d) => gdOpen(d));
   socket.on('gdEnd', (d) => { if (!gdS) return; gdS.win = d.win; gdS.result = d.win ? '승리! 상대 탈락' : '패배… 탈락'; gdS.msgT = 1.6; });
+  socket.on('drops', (dw) => showDrops(dw));   // 일일 승리 보상: 스타 드롭 · 카오스 드롭
   socket.on('trophy', (t) => {
     const prevT = t.bid ? btOf(t.bid) : 0;
     trophies = t.total; if (account) { account.trophies = t.total; if (t.bt) account.bt = t.bt; }
@@ -6129,7 +6249,7 @@ function updateLabel(v, p) {
   const [x, y, vis] = toScreen(pos.x, 5.0 + v.model.body.position.y * 0.5, pos.z);
   L.d.style.display = p.dead || p.out || p.gd || !vis || v.hiddenInv ? 'none' : 'block';
   L.d.style.left = x + 'px'; L.d.style.top = y + 'px';
-  { const t = `${p.jail > 0 ? '⛓️ ' : ''}${p.na > 0 ? '💔 ' : ''}${p.scared > 0 ? '😰 ' : ''}${p.aw ? '🔥 ' : ''}${p.ctl ? '🎮 ' : ''}${p.gems ? '💎' + p.gems + ' ' : ''}${p.cb ? '🟩' + p.cb + ' ' : ''}${p.bty ? '⭐' + p.bty + ' ' : ''}${state.ball && state.ball[2] === p.id ? '⚽ ' : ''}${p.mo ? '🗿 ' : ''}${p.up ? '⚡ ' : ''}${p.sl ? '🐌 ' : ''}${p.cf ? '💫 ' : ''}${p.bn ? '🔥 ' : ''}${p.fr ? '🧱 ' : ''}${p.fm ? (p.fm === 'art' ? '🎨 ' : '🏀 ') : ''}${p.au != null && p.id === myId ? `🔮${Math.round(p.au * 100)}% ` : ''}${p.ro != null && p.id === myId ? `🌀${Math.round(p.ro * 100)}% ` : ''}${p.fly ? '✈️ ' : ''}${p.dup ? `💪+${Math.round(p.dup * 100)}% ` : ''}${p.name}  ${p.hp}${p.sh > 0 ? ' 🛡' + p.sh : ''}`; if (L.nmT !== t) { L.nmT = t; L.nm.textContent = t; } }   // 바뀔 때만 (DOM 갱신 줄이기)
+  { const t = `${p.jail > 0 ? '⛓️ ' : ''}${p.na > 0 ? '💔 ' : ''}${p.scared > 0 ? '😰 ' : ''}${p.aw ? '🔥 ' : ''}${p.ctl ? '🎮 ' : ''}${p.gems ? '💎' + p.gems + ' ' : ''}${p.cb ? '🟩' + p.cb + ' ' : ''}${p.bty ? '⭐' + p.bty + ' ' : ''}${state.ball && state.ball[2] === p.id ? '⚽ ' : ''}${p.mo ? '🗿 ' : ''}${p.up ? '⚡ ' : ''}${p.sl ? '🐌 ' : ''}${p.cf ? '💫 ' : ''}${p.bn ? '🔥 ' : ''}${p.fr ? '🧱 ' : ''}${p.fm ? (p.fm === 'art' ? '🎨 ' : '🏀 ') : ''}${p.au != null && p.id === myId ? `🔮${Math.round(p.au * 100)}% ` : ''}${p.ro != null && p.id === myId ? `🌀${Math.round(p.ro * 100)}% ` : ''}${p.fly ? '✈️ ' : ''}${p.dup ? `💪+${Math.round(p.dup * 100)}% ` : ''}${p.lv ? 'Lv' + p.lv + ' ' : ''}${p.name}  ${p.hp}${p.sh > 0 ? ' 🛡' + p.sh : ''}`; if (L.nmT !== t) { L.nmT = t; L.nm.textContent = t; } }   // 바뀔 때만 (DOM 갱신 줄이기)
   const meP = state.players.find((q) => q.id === myId);
   L.d.classList.toggle('ally', p.id !== myId && p.team != null && meP && meP.team === p.team);
   L.rfb.style.display = p.rf > 0 ? 'block' : 'none'; L.rf.style.width = p.rf * 100 + '%';
