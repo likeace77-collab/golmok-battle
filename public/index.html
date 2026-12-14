@@ -99,6 +99,15 @@
   #passBox .ph { display: flex; flex-direction: column; gap: 4px; font-weight: 900; }
   #passBox .pbar { display: flex; align-items: center; gap: 8px; } #passBox .pbar div { flex: 1; height: 14px; border: 3px solid #000; border-radius: 8px; background: #222; overflow: hidden; } #passBox .pbar i { display: block; height: 100%; background: linear-gradient(90deg, #7cff9a, #2fbf55); }
   #passBox .pact { display: flex; gap: 6px; flex-wrap: wrap; }
+  #passBox .ptab { display: flex; gap: 6px; margin-top: 4px; } #passBox .ptab button { border: 3px solid #000; border-radius: 10px; padding: 4px 14px; font-weight: 900; background: #2a3570; color: #fff; cursor: pointer; } #passBox .ptab button.on { background: #ffd84a; color: #000; } #passBox .ptab b { background: #ff4a5a; color: #fff; border-radius: 9px; padding: 0 6px; }
+  #passBox .qwrap h4 { margin: 10px 0 4px; } #passBox .qwrap h4 small { opacity: .7; font-weight: 700; }
+  #passBox .qrow { display: flex; align-items: center; gap: 8px; border: 3px solid #000; border-radius: 12px; padding: 6px 8px; margin-bottom: 6px; background: rgba(255,255,255,.1); font-weight: 900; }
+  #passBox .qrow.medium { background: rgba(80,160,255,.2); } #passBox .qrow.hard { background: rgba(180,80,255,.22); } #passBox .qrow.mega { background: linear-gradient(90deg, rgba(255,200,60,.35), rgba(255,80,200,.25)); }
+  #passBox .qrow.done { opacity: .45; } #passBox .qrow.pl { outline: 2px dashed #ffd84a; }
+  #passBox .qrow img, #passBox .qrow .qi { width: 44px; height: 44px; border-radius: 10px; border: 2px solid #000; background: #1a2250; display: flex; align-items: center; justify-content: center; font-size: 24px; object-fit: cover; }
+  #passBox .qt { flex: 1; min-width: 0; } #passBox .qt small { opacity: .8; font-size: 11px; }
+  #passBox .qb { position: relative; height: 16px; border: 2px solid #000; border-radius: 8px; background: #222; overflow: hidden; margin: 3px 0; } #passBox .qb i { display: block; height: 100%; background: linear-gradient(90deg, #7cff9a, #2fbf55); } #passBox .qb span { position: absolute; inset: 0; text-align: center; font-size: 11px; line-height: 12px; }
+  #passBox .qok { font-size: 22px; color: #7cff9a; }
   #passBox .pt { flex: 1; overflow: auto; margin-top: 6px; } #passBox table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 12px; font-weight: 900; }
   #passBox th { position: sticky; top: 0; background: #10183a; z-index: 1; padding: 4px; }
   #passBox td.pn { text-align: center; width: 54px; background: rgba(0,0,0,.4); border-radius: 8px; } #passBox td.pn small { display: block; font-size: 9px; opacity: .6; } #passBox td.pn.ok { background: #2fbf55; color: #000; }
@@ -3980,6 +3989,25 @@ function showDrops(dw) {
     draw();
   };
 }
+// ── 퀘스트 (브롤 패스 화면의 탭) ──
+let passTab = 'rew';
+const qSizeName = { small: '일일', medium: '보통', hard: '어려움', mega: '메가' };
+function questHTML() {
+  const e = myEco(), q = e && e.q; if (!q) return '';
+  const E2 = EC(), hasPass = e.bp.pass >= 1;
+  const row = (x, canRR) => {
+    const b = x.b && BR[x.b];
+    return `<div class="qrow ${x.size}${x.done ? ' done' : ''}${x.pass && !hasPass ? ' pl' : ''}">
+      ${b ? `<img src="${portrait(x.b)}">` : `<span class="qi">${{ win: '🏆', play: '🎮', dmg: '💥', kill: '💀', super: '🔥', heal: '💚' }[x.k]}</span>`}
+      <div class="qt"><b>${b ? b.name + '(으)로 ' : ''}${x.name}</b><div class="qb"><i style="width:${Math.min(100, x.n / x.need * 100)}%"></i><span>${nf(x.n)} / ${nf(x.need)}</span></div>
+      <small>${qSizeName[x.size]} · ${x.xp} XP${x.reward ? ' + ' + passRewardTxt(x.reward) : ''}${x.pass ? ' · 🎫 브롤 패스 전용' : ''}</small></div>
+      ${x.done ? '<span class="qok">✓</span>' : canRR ? `<button class="ebtn qrr" data-id="${x.id}" ${q.rr > 0 ? '' : 'disabled'}>🔄</button>` : ''}</div>`;
+  };
+  return `<div class="qwrap"><small style="opacity:.85">퀘스트를 깨면 브롤 패스 XP를 받아요 (⏫ XP 더블러 ${nf(e.xpd)} 남음 → 퀘스트 XP 2배). 🔄 다시 뽑기 이번 주 ${q.rr}/${E2.QUEST_REROLLS}번 남음.</small>
+    <h4>📅 일일 퀘스트 <small>(${untilMidnightKST()} 뒤 새로 · 브롤 패스가 있으면 3개)</small></h4>${q.daily.map((x) => row(x, true)).join('')}
+    <h4>🗓️ 시즌 퀘스트 <small>(매일 새로 생기고 시즌 끝까지)</small></h4>${q.seasonQ.length ? q.seasonQ.map((x) => row(x, true)).join('') : '<small>다 깼어요! 내일 새로 생겨요.</small>'}
+    <h4>👑 메가 퀘스트 <small>(${q.megaI}/${E2.MEGA_N} — 하나 깨면 다음 것)</small></h4>${q.mega ? row(q.mega, false) : '<small>이번 시즌 메가 퀘스트를 다 깼어요!</small>'}</div>`;
+}
 // ── 브롤 패스 화면 ──
 const passRewardTxt = (r) => !r ? '' : r.drop ? (r.drop === 'chaos' ? '🌀 카오스 드롭' : '⭐ 스타 드롭') : r.box ? '📦 메가 박스' : r.key ? ({ resource: '🗝️ 자원 키', brawler: '🗝️ 브롤러 키', skin: '🗝️ 스킨 키', buffie: '🗝️ 버피 키' })[r.key] : r.title ? '🏷️ 시즌 칭호'
   : (() => { const k = Object.keys(CUR).find((c) => r[c]); return k ? `${CUR[k][0]} ${nf(r[k])}` : ''; })();
@@ -4002,10 +4030,12 @@ function openPass() {
       <div class="pbar"><span class="stroke">티어 ${tier}/60</span><div><i style="width:${nextX ? (bp.xp - prevX) / (nextX - prevX) * 100 : 100}%"></i></div><small>${nextX ? `${nf(bp.xp - prevX)} / ${nf(nextX - prevX)} XP` : `보너스: ${nf((bp.xp - total) % E2.PASS_TAIL_XP)} / ${nf(E2.PASS_TAIL_XP)} XP`}</small></div>
       <div class="pact">${bp.pass < 1 ? `<button class="ebtn gem" data-buy="pass">브롤 패스 💎${E2.PASS_PRICE.pass}</button>` : ''}${bp.pass < 2 ? `<button class="ebtn gem" data-buy="plus">패스 플러스 💎${bp.pass === 1 ? E2.PASS_PRICE.upgrade : E2.PASS_PRICE.plus}</button>` : '<b style="color:#ffd84a">⭐ 패스 플러스</b>'}
         <button class="ebtn" id="passAll">모두 받기</button>${tailLeft > 0 ? `<button class="ebtn cr" id="passTail">보너스 스타 드롭 ${tailLeft}개 받기</button>` : ''}</div>
-      <small style="opacity:.8">판마다 XP: 승리 ${E2.BATTLE_XP.win} · 무승부 ${E2.BATTLE_XP.draw} · 패배 ${E2.BATTLE_XP.loss} (⏫ XP 더블러 ${nf(e.xpd)} 남음 → 2배) · 60티어 뒤엔 ${nf(E2.PASS_TAIL_XP)} XP마다 스타 드롭 · 플러스를 바로 사면 XP ${E2.PASS_PLUS_BOOST * 100}% 즉시</small></div>
-    <div class="pt"><table><tr><th>티어</th><th>무료</th><th>브롤 패스</th><th>패스 플러스</th></tr>
+      <small style="opacity:.8">XP는 퀘스트로 모아요 · 60티어 뒤엔 ${nf(E2.PASS_TAIL_XP)} XP마다 스타 드롭 · 플러스를 바로 사면 XP ${E2.PASS_PLUS_BOOST * 100}% 즉시</small>
+      <div class="ptab"><button data-tab="rew" class="${passTab === 'rew' ? 'on' : ''}">🎁 보상</button><button data-tab="q" class="${passTab === 'q' ? 'on' : ''}">📜 퀘스트${e.q ? ` <b>${[...e.q.daily, ...e.q.seasonQ].filter((x) => !x.done).length}</b>` : ''}</button></div></div>
+    ${passTab === 'q' ? `<div class="pt">${questHTML()}</div>` : ''}<div class="pt" style="${passTab === 'q' ? 'display:none' : ''}"><table><tr><th>티어</th><th>무료</th><th>브롤 패스</th><th>패스 플러스</th></tr>
       ${Array.from({ length: 61 }, (_, t) => `<tr class="${t === tier ? 'cur' : ''}"><td class="pn${t <= tier ? ' ok' : ''}">${t}<small>${t ? nf(xpAt[t]) : ''}</small></td>${cell('free', t)}${cell('pass', t)}${cell('plus', t)}</tr>`).join('')}</table></div>`;
   $('passScreen').style.display = 'flex';
+  if (passTab === 'q') { const t = $('passBox').querySelector('.pt table'); if (t) t.closest('.pt').style.display = 'none'; }
   const done = (r) => { account = r.user; refreshEco(); openPass(); if (r.drops && r.drops.length) showDrops({ drops: r.drops }); if (r.got && r.got.length) showDrops({ drops: [{ kind: 'starr', rarity: 'rare', split: 1, got: r.got, plain: true }] }); };
   $('passBox').querySelectorAll('.pc.can').forEach((el) => el.onclick = () => api('POST', '/api/pass/claim', { track: el.dataset.track, tier: +el.dataset.tier }).then(done).catch((x) => toast(x.message)));
   $('passBox').querySelectorAll('.pc.need').forEach((el) => el.onclick = () => toast(el.classList.contains('plus') ? '패스 플러스가 있어야 받아요' : '브롤 패스가 있어야 받아요'));
@@ -4015,7 +4045,9 @@ function openPass() {
     const k = el.dataset.buy, c = k === 'plus' ? (bp.pass === 1 ? E2.PASS_PRICE.upgrade : E2.PASS_PRICE.plus) : E2.PASS_PRICE.pass;
     modal(`💎 보석 ${c}개로 <b>${k === 'plus' ? '패스 플러스' : '브롤 패스'}</b>를 살까요?`, () => api('POST', '/api/pass/buy', { kind: k }).then(done).catch((x) => toast(x.message)));
   });
-  const cur = $('passBox').querySelector('tr.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
+  $('passBox').querySelectorAll('[data-tab]').forEach((el) => el.onclick = () => { passTab = el.dataset.tab; openPass(); });
+  $('passBox').querySelectorAll('.qrr').forEach((el) => el.onclick = () => modal('이 퀘스트를 다시 뽑을까요? (이번 주 남은 횟수 1 사용)', () => api('POST', '/api/quest/reroll', { id: el.dataset.id }).then((r) => { account = r.user; openPass(); }).catch((x) => toast(x.message))));
+  const cur = passTab === 'rew' && $('passBox').querySelector('tr.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
 }
 $('openPass').onclick = openPass;
 $('passBack').onclick = () => { $('passScreen').style.display = 'none'; };
@@ -4336,6 +4368,11 @@ function connect() {
   socket.on('gdStart', (d) => gdOpen(d));
   socket.on('gdEnd', (d) => { if (!gdS) return; gdS.win = d.win; gdS.result = d.win ? '승리! 상대 탈락' : '패배… 탈락'; gdS.msgT = 1.6; });
   socket.on('drops', (dw) => showDrops(dw));
+  socket.on('quests', (qp) => {          // 깬 퀘스트 → 패스 XP
+    for (const d of qp.done) toast(d.paid ? `📜 퀘스트 완료! ${d.name} · 🎫 +${d.xp} XP` : `📜 ${d.name} 완료 — 브롤 패스가 있어야 보상`);
+    if (qp.drops.length || qp.got.length) showDrops({ drops: [...qp.drops, ...(qp.got.length ? [{ kind: 'starr', rarity: 'rare', split: 1, got: qp.got, plain: true }] : [])] });
+    api('GET', '/api/me').then((r) => { account = r.user; refreshEco(); }).catch(() => {});
+  });
   socket.on('passXp', (px) => { if (account && account.eco && account.eco.bp) { account.eco.bp.xp = px.total; account.eco.xpd = Math.max(0, (account.eco.xpd || 0) - px.dbl); } toast(`🎫 브롤 패스 +${px.xp} XP${px.dbl ? ` (⏫ 더블러 +${px.dbl})` : ''}`); });   // 일일 승리 보상: 스타 드롭 · 카오스 드롭
   socket.on('trophy', (t) => {
     const prevT = t.bid ? btOf(t.bid) : 0;

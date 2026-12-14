@@ -28,7 +28,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/vendor', express.static(path.join(__dirname, 'node_modules', 'three', 'build')));
 app.get('/api/brawlers', (req, res) => res.json(publicBrawlers()));
 const PATCH = require('./patchnotes');
-app.get('/api/meta', (req, res) => res.json({ modes: MODES, maps: MAPS, gears: GEARS, patch: PATCH, eco: { STARTER: ECO.STARTER, MAX_LV: ECO.MAX_LV, LEVEL_COST: ECO.LEVEL_COST, LV_BONUS: ECO.LV_BONUS, GADGET: ECO.GADGET, STARPOWER: ECO.STARPOWER, GEAR_SLOT_LV: ECO.GEAR_SLOT_LV, GEAR_COST: ECO.GEAR_COST, BRAWLER_GEMS: ECO.BRAWLER_GEMS, BRAWLER_CREDITS: ECO.BRAWLER_CREDITS, FAME_TIERS: ECO.FAME_TIERS, FAME_AT: ECO.FAME_AT, FAME_REWARD: ECO.FAME_REWARD, FAME_PIN0: 20, RAR_NAME: ECO.RAR_NAME, RAR_COLOR: ECO.RAR_COLOR, STARR_RARITY: ECO.STARR_RARITY, STARR_TABLE: ECO.STARR_TABLE, CHAOS_RARITY: ECO.CHAOS_RARITY, CHAOS_SPLIT: ECO.CHAOS_SPLIT, CHAOS_TABLE: ECO.CHAOS_TABLE, DAY_TYPES: ECO.DAY_TYPES, DAY_NAME: ECO.DAY_NAME, DAILY: ECO.DAILY, DAILY_MAX: ECO.DAILY_MAX, PASS: ECO.PASS, PASS_XP: ECO.PASS_XP, PASS_TAIL_XP: ECO.PASS_TAIL_XP, PASS_PRICE: ECO.PASS_PRICE, PASS_PLUS_BOOST: ECO.PASS_PLUS_BOOST, BATTLE_XP: ECO.BATTLE_XP } }));
+app.get('/api/meta', (req, res) => res.json({ modes: MODES, maps: MAPS, gears: GEARS, patch: PATCH, eco: { STARTER: ECO.STARTER, MAX_LV: ECO.MAX_LV, LEVEL_COST: ECO.LEVEL_COST, LV_BONUS: ECO.LV_BONUS, GADGET: ECO.GADGET, STARPOWER: ECO.STARPOWER, GEAR_SLOT_LV: ECO.GEAR_SLOT_LV, GEAR_COST: ECO.GEAR_COST, BRAWLER_GEMS: ECO.BRAWLER_GEMS, BRAWLER_CREDITS: ECO.BRAWLER_CREDITS, FAME_TIERS: ECO.FAME_TIERS, FAME_AT: ECO.FAME_AT, FAME_REWARD: ECO.FAME_REWARD, FAME_PIN0: 20, RAR_NAME: ECO.RAR_NAME, RAR_COLOR: ECO.RAR_COLOR, STARR_RARITY: ECO.STARR_RARITY, STARR_TABLE: ECO.STARR_TABLE, CHAOS_RARITY: ECO.CHAOS_RARITY, CHAOS_SPLIT: ECO.CHAOS_SPLIT, CHAOS_TABLE: ECO.CHAOS_TABLE, DAY_TYPES: ECO.DAY_TYPES, DAY_NAME: ECO.DAY_NAME, DAILY: ECO.DAILY, DAILY_MAX: ECO.DAILY_MAX, PASS: ECO.PASS, PASS_XP: ECO.PASS_XP, PASS_TAIL_XP: ECO.PASS_TAIL_XP, PASS_PRICE: ECO.PASS_PRICE, PASS_PLUS_BOOST: ECO.PASS_PLUS_BOOST, QUEST_XP: ECO.QUEST_XP, MEGA_N: ECO.MEGA_N, QUEST_REROLLS: ECO.QUEST_REROLLS } }));
 const PORT = process.env.PORT || 3000;
 
 const TICK = 30;
@@ -776,6 +776,7 @@ function heal(room, p, q, v) {
   if (p && p.lvl > 1) v *= lvM(p);                                  // 레벨만큼 회복도 +10%씩
   const h = Math.min(v, mhp(q) - q.hp); if (h <= 0) return 0;
   q.hp += h; room.fx.push({ type: 'heal', x: q.x, y: q.y - 40, v: Math.round(h) });
+  if (p && !p.struct) p.healed = (p.healed || 0) + h;   // 퀘스트용
   return h;
 }
 // 끝까지 쫓아갈 상대: 가장 가까운 사람 (없으면 가장 가까운 상자 등)
@@ -1568,6 +1569,7 @@ function doSuper(room, p, ang, now, choice) {
   if (p.confT > 0) a = Math.random() * Math.PI * 2;          // 수면가루: 무의식 → 아무 데로나
   p.facing = a;
   if (choice == null && p.B.super.pick) choice = p.isBot ? Math.floor(Math.random() * 3) : 0;   // 봇은 노래 랜덤
+  p.supN = (p.supN || 0) + 1;   // 퀘스트용
   SKILLS[p.B.id].super(room, p, a, now, choice);
 }
 
@@ -1765,7 +1767,7 @@ function toQueue(room) {
   let slot = 0;
   if (room.mode.team) balanceTeams(room);
   for (const p of humans(room)) {
-    p.out = false; p.rank = 0; p.kills = 0; p.deaths = 0; p.dealt = 0; resetCubes(p); resetBody(room, p, slot++);
+    p.out = false; p.rank = 0; p.kills = 0; p.deaths = 0; p.dealt = 0; p.healed = 0; p.supN = 0; resetCubes(p); resetBody(room, p, slot++);
   }
 }
 
@@ -1817,7 +1819,7 @@ function startRound(room) {
   for (const p of room.players.values()) {
     if (p.struct) continue;
     resetCubes(p);
-    p.out = false; p.rank = 0; p.sup = 0; p.gCd = 0; p.kills = 0; p.deaths = 0; p.dealt = 0; p.ajT = 30; p.fear = 0; p.scaredT = 0; p.bounty = mode.bountyStart || 0; p.trophied = false;
+    p.out = false; p.rank = 0; p.sup = 0; p.gCd = 0; p.kills = 0; p.deaths = 0; p.dealt = 0; p.healed = 0; p.supN = 0; p.ajT = 30; p.fear = 0; p.scaredT = 0; p.bounty = mode.bountyStart || 0; p.trophied = false;
     resetBody(room, p, slot++);
   }
   room.sdN = [...room.players.values()].filter((q) => !q.struct).length;   // 쇼다운 인원 (등수 → 트로피)
@@ -1867,7 +1869,7 @@ function matchTrophies(room, p, outcome, rank) {                      // 한 판
   p.streakInfo = { streak, bonus };
   giveTrophies(p, n, outcome === 'win' || rank === 1 ? 'wins' : null, true);
   if (won) { const dw = auth.dailyWin(p.userKey); if (dw) io.to(p.id).emit('drops', dw); }   // 일일 승리 보상 (하루 6승까지)
-  { const px = auth.addPassXp(p.userKey, won ? 'win' : lost ? 'loss' : 'draw'); if (px) io.to(p.id).emit('passXp', px); }   // 브롤 패스 XP
+  { const qp = auth.questProgress(p.userKey, { win: won, b: p.B.id, dmg: p.dealt || 0, kills: p.kills || 0, heal: p.healed || 0, supers: p.supN || 0 }); if (qp) io.to(p.id).emit('quests', qp); }   // 퀘스트 → 패스 XP
 }
 // 쇼다운(솔로·듀오·트리오) 등수 → 트로피 (모드별 고정 표)
 const SD_TRO = {

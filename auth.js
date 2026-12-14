@@ -200,6 +200,14 @@ function routes(app) {
     e.coins -= cost; list.push(v);
   });
   // 브롤 패스: 사기 (보석) · 보상 받기
+  app.post('/api/quest/reroll', (req, res) => {         // 다시 뽑기 (일주일에 5번)
+    if (!ready) return notReady(res);
+    const a = userFromToken(bearer(req)); if (!a) return res.status(401).json({ error: '로그인해야 해요.' });
+    const e = E.ecoOf(a.u), q = E.questsOf(e), id = String((req.body || {}).id || '');
+    if (q.rr <= 0) return res.status(400).json({ error: '이번 주 다시 뽑기를 다 썼어요.' });
+    for (const list of [q.daily, q.seasonQ]) { const i = list.findIndex((x) => x.id === id && !x.done); if (i >= 0) { list[i] = E.genQuest(list[i].size, e.own, list[i].pass ? { pass: true } : {}); q.rr--; save(); return res.json({ user: publicUser(a.u) }); } }
+    res.status(400).json({ error: '그런 퀘스트가 없어요.' });
+  });
   app.post('/api/pass/buy', (req, res) => {
     if (!ready) return notReady(res);
     const a = userFromToken(bearer(req)); if (!a) return res.status(401).json({ error: '로그인해야 해요.' });
@@ -304,11 +312,27 @@ function grantPass(e, r) {               // 패스 보상 하나 → { got: [...
   if (r.title) { const t = `시즌 ${e.bp.season} 패스 완주`; if (!e.titles.includes(t)) e.titles.push(t); return { got: [{ title: t }] }; }
   return { got: [grant(e, r)] };
 }
-function addPassXp(key, outcome) {       // 판 끝 → 패스 XP (XP 더블러가 있으면 2배)
+// 퀘스트: 판 끝 기록 → 진행 → 깬 퀘스트 XP (XP 더블러 2배) · 메가 퀘스트 보상
+function questXp(e, base) { const dbl = Math.min(base, e.xpd); e.xpd -= dbl; e.bp.xp += base + dbl; return base + dbl; }
+function questProgress(key, r) {         // r = { win, b, dmg, kills, heal, supers }
   const u = db.users[key]; if (!u) return null;
-  const e = E.ecoOf(u), base = E.BATTLE_XP[outcome] || E.BATTLE_XP.loss, dbl = Math.min(base, e.xpd);
-  e.xpd -= dbl; e.bp.xp += base + dbl; save();
-  return { xp: base + dbl, dbl, total: e.bp.xp };
+  const e = E.ecoOf(u), q = E.questsOf(e), out = { done: [], drops: [], got: [] };
+  const amt = (x) => ({ win: r.win ? 1 : 0, play: 1, dmg: r.dmg, kill: r.kills, super: r.supers, heal: r.heal })[x.k] || 0;
+  const step = (x) => {
+    if (!x || x.done || (x.b && x.b !== r.b)) return false;
+    x.n = Math.min(x.need, x.n + Math.round(amt(x))); if (x.n < x.need) return false;
+    x.done = true;
+    const paid = !x.pass || e.bp.pass >= 1;          // 패스 전용은 패스가 있어야 보상
+    const xp = paid ? questXp(e, x.xp) : 0;
+    out.done.push({ name: E.questName(x), b: x.b, size: x.size, xp, paid });
+    if (paid && x.reward) { const g = grantPass(e, x.reward); out.got.push(...(g.got || [])); out.drops.push(...(g.drops || [])); }
+    return true;
+  };
+  for (const x of [...q.daily, ...q.seasonQ]) step(x);
+  if (step(q.mega)) { q.megaI++; q.mega = null; E.questsOf(e); }
+  q.seasonQ = q.seasonQ.filter((x) => !x.done);
+  creditsToFame(e); save();
+  return out.done.length ? { ...out, total: e.bp.xp } : null;
 }
 const ownOf = (key, bid) => (db.users[key] ? E.ecoOf(db.users[key]).own[bid] || null : null);
 const trophiesOf = (key) => (db.users[key] ? db.users[key].trophies || 0 : 0);
@@ -329,4 +353,4 @@ function profileOf(name) {
   return { title: u.eco && u.eco.titles && u.eco.titles.length ? u.eco.titles[u.eco.titles.length - 1] : null, fame: u.eco ? u.eco.fame || 0 : 0, fameLv: fameLvOf(u), key, name: u.name, trophies: u.trophies || 0, best: Math.max(u.best || 0, u.trophies || 0), bt: u.bt, stats: u.stats || {}, icon: (u.prefs && u.prefs.icon) || null, createdAt: u.createdAt || 0, lastSeen: u.lastSeen || 0 };
 }
 
-module.exports = { addPassXp, fameLvOf: (key) => (db.users[key] ? fameLvOf(db.users[key]) : -1), addEco, dailyWin, ownOf, setStreak, streakOf, profileOf, load, routes, userFromToken, addTrophies, brawlerTrophies, addStat, trophiesOf, allUsers, flush };
+module.exports = { questProgress, fameLvOf: (key) => (db.users[key] ? fameLvOf(db.users[key]) : -1), addEco, dailyWin, ownOf, setStreak, streakOf, profileOf, load, routes, userFromToken, addTrophies, brawlerTrophies, addStat, trophiesOf, allUsers, flush };

@@ -85,7 +85,8 @@ function ecoOf(u) {
   if (!u.eco) u.eco = { coins: 0, pp: 0, gems: 0, credits: 0, fame: 0, own: {} };
   const e = u.eco;
   e.credits ||= 0; e.fame ||= 0; e.bling ||= 0; e.xpd ||= 0; e.titles ||= [];
-  if (!e.bp || e.bp.season !== kstMonth()) e.bp = { season: kstMonth(), xp: 0, pass: 0, got: { free: [], pass: [], plus: [] }, tail: 0 };   // 새 달 = 새 시즌   // 블링 · XP 더블러(XP 2배 남은 양)
+  if (!e.bp || e.bp.season !== kstMonth()) e.bp = { season: kstMonth(), xp: 0, pass: 0, got: { free: [], pass: [], plus: [] }, tail: 0 };   // 새 달 = 새 시즌
+  questsOf(e);   // 블링 · XP 더블러(XP 2배 남은 양)
   if ((e.gv || 0) < 2) {                  // 기어 개편 정산: 없어진 궁극기 기어 → 2000 코인 환불, 가젯 기어는 1500 → 1000이라 500 환불
     for (const o of Object.values(e.own || {})) { if (!o.gear) continue; if (o.gear.includes('super')) { o.gear = o.gear.filter((x) => x !== 'super'); e.coins += 2000; } if (o.gear.includes('gadget')) e.coins += 500; }
     e.gv = 2;
@@ -147,3 +148,47 @@ const PASS_TOTAL = PASS_XP.reduce((a, b) => a + b, 0);
 const BATTLE_XP = { win: 100, draw: 70, loss: 50 };          // 판마다 XP (XP 더블러가 있으면 2배, 더블러 양만큼 씀)
 module.exports.PASS = PASS; module.exports.PASS_XP = PASS_XP; module.exports.PASS_TAIL_XP = PASS_TAIL_XP; module.exports.PASS_PRICE = PASS_PRICE; module.exports.PASS_PLUS_BOOST = PASS_PLUS_BOOST;
 module.exports.kstMonth = kstMonth; module.exports.passTier = passTier; module.exports.PASS_TOTAL = PASS_TOTAL; module.exports.BATTLE_XP = BATTLE_XP;
+
+// ── 퀘스트 (브롤스타즈처럼: 패스 XP는 퀘스트로) ──
+// 일일(작은) 퀘스트 200 XP: 하루 2개, 브롤 패스가 있으면 3개 (3번째는 패스 전용). 매일 0시 초기화
+// 시즌 퀘스트: 보통 500 XP · 어려움 1000 XP, 매일 하나씩 새로 생기고 시즌 끝까지 (최대 8개)
+// 메가 퀘스트: 하나 깨면 다음 것, 시즌에 13개, 1500 XP + 보상, 마지막 2개는 브롤 패스 전용
+// 다시 뽑기 일주일에 5번. XP 더블러는 퀘스트 XP를 2배로
+const QUEST_XP = { small: 200, medium: 500, hard: 1000, mega: 1500 };
+const QUEST_KIND = {   // 종류: [작은, 보통, 어려움, 메가] 목표치
+  win: { name: (n) => `${n}승 하기`, need: [2, 5, 10, 12] },
+  play: { name: (n) => `${n}판 하기`, need: [3, 8, 15, 20] },
+  dmg: { name: (n) => `상대에게 피해 ${n.toLocaleString('ko-KR')} 주기`, need: [8000, 25000, 60000, 80000] },
+  kill: { name: (n) => `상대 ${n}명 쓰러뜨리기`, need: [5, 15, 35, 45] },
+  super: { name: (n) => `궁극기 ${n}번 쓰기`, need: [3, 8, 20, 25] },
+  heal: { name: (n) => `체력 ${n.toLocaleString('ko-KR')} 회복하기`, need: [3000, 10000, 25000, 30000] },
+};
+const QSIZE = ['small', 'medium', 'hard', 'mega'];
+const MEGA_REWARD = [{ drop: 'starr' }, { coins: 1000 }, { drop: 'starr' }, { drop: 'chaos' }, { pp: 500 }, { drop: 'starr' }, { coins: 1000 }, { drop: 'chaos' }, { credits: 200 }, { drop: 'starr' }, { drop: 'chaos' }, { drop: 'chaos' }, { drop: 'chaos' }];
+const MEGA_N = 13, QUEST_REROLLS = 5, SEASON_Q_MAX = 8;
+let qSeq = 0;
+function genQuest(size, own, extra = {}) {
+  const si = QSIZE.indexOf(size), kinds = Object.keys(QUEST_KIND), k = kinds[Math.floor(Math.random() * kinds.length)];
+  const ids = Object.keys(own || {}), b = size !== 'mega' && ids.length && Math.random() < 0.4 ? ids[Math.floor(Math.random() * ids.length)] : null;   // 40%는 브롤러 지정 (가진 브롤러로)
+  const need = Math.max(1, Math.round(QUEST_KIND[k].need[si] * (b ? 0.6 : 1)));
+  return { id: Date.now().toString(36) + (qSeq++).toString(36), size, k, b, need, n: 0, done: false, xp: QUEST_XP[size], name: QUEST_KIND[k].name(need), ...extra };
+}
+const kstWeek = (t = Date.now()) => { const d = new Date(t + 9 * 3600e3); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };   // 월요일 시작
+function questsOf(e) {
+  const today = kstDay();
+  if (!e.q || e.q.season !== e.bp.season) e.q = { season: e.bp.season, day: '', daily: [], seasonQ: [], mega: null, megaI: 0, rr: QUEST_REROLLS, week: kstWeek() };
+  const q = e.q;
+  if (q.week !== kstWeek()) { q.week = kstWeek(); q.rr = QUEST_REROLLS; }
+  if (q.day !== today) {
+    q.day = today;
+    q.daily = [genQuest('small', e.own), genQuest('small', e.own), genQuest('small', e.own, { pass: true })];
+    q.seasonQ = q.seasonQ.filter((x) => !x.done);
+    q.seasonQ.push(genQuest('medium', e.own), genQuest('hard', e.own));
+    while (q.seasonQ.length > SEASON_Q_MAX) q.seasonQ.shift();
+  }
+  if (!q.mega && q.megaI < MEGA_N) q.mega = genQuest('mega', e.own, { i: q.megaI, reward: MEGA_REWARD[q.megaI], pass: q.megaI >= MEGA_N - 2 });
+  return q;
+}
+module.exports.QUEST_XP = QUEST_XP; module.exports.QUEST_KIND = QUEST_KIND; module.exports.MEGA_N = MEGA_N; module.exports.MEGA_REWARD = MEGA_REWARD; module.exports.QUEST_REROLLS = QUEST_REROLLS;
+module.exports.genQuest = genQuest; module.exports.questsOf = questsOf;
+module.exports.questName = (x) => QUEST_KIND[x.k].name(x.need);
