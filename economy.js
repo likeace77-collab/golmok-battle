@@ -84,7 +84,8 @@ const kstDay = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(
 function ecoOf(u) {
   if (!u.eco) u.eco = { coins: 0, pp: 0, gems: 0, credits: 0, fame: 0, own: {} };
   const e = u.eco;
-  e.credits ||= 0; e.fame ||= 0; e.bling ||= 0; e.xpd ||= 0;   // 블링 · XP 더블러(XP 2배 남은 양)
+  e.credits ||= 0; e.fame ||= 0; e.bling ||= 0; e.xpd ||= 0; e.titles ||= [];
+  if (!e.bp || e.bp.season !== kstMonth()) e.bp = { season: kstMonth(), xp: 0, pass: 0, got: { free: [], pass: [], plus: [] }, tail: 0 };   // 새 달 = 새 시즌   // 블링 · XP 더블러(XP 2배 남은 양)
   if ((e.gv || 0) < 2) {                  // 기어 개편 정산: 없어진 궁극기 기어 → 2000 코인 환불, 가젯 기어는 1500 → 1000이라 500 환불
     for (const o of Object.values(e.own || {})) { if (!o.gear) continue; if (o.gear.includes('super')) { o.gear = o.gear.filter((x) => x !== 'super'); e.coins += 2000; } if (o.gear.includes('gadget')) e.coins += 500; }
     e.gv = 2;
@@ -106,3 +107,43 @@ function ownedLoadout(own, lo) {
   return { g, sp, gears, lv, gAll: lv >= GADGET.lv ? own.g.slice() : [] };
 }
 module.exports = { FAME_TIERS, FAME_AT, FAME_REWARD, fameLevel, RAR_ORDER, RAR_NAME, RAR_COLOR, STARR_RARITY, STARR_TABLE, CHAOS_RARITY, CHAOS_SPLIT, CHAOS_TABLE, FALLBACK, rollDrop, DAY_TYPES, DAY_NAME, DAILY, DAILY_MAX, kstDay, BRAWLER_CREDITS, STARTER, MAX_LV, LEVEL_COST, LV_BONUS, lvMul, GADGET, STARPOWER, GEAR_SLOT_LV, GEAR_COST, BRAWLER_GEMS, ecoOf, gearSlots, ownedLoadout };
+
+// ── 브롤 패스 (브롤스타즈 2026 구조: 60티어, 총 53,250 XP, 무료 · 브롤 패스 · 패스 플러스 3줄) ──
+// 티어 XP: 1티어 50 · 2~8티어 200 · 9티어 350 · 10~50티어 950 · 51~60티어 1250 (합 53,250). 60티어 뒤엔 2,800 XP마다 보너스 보상
+// 보상 합계를 브롤 공식 합계에 맞춤 — 무료: 젬 50 · 코인 12,500 · PP 3,600 · 크레딧 1,400 · 블링 2,000 / 브롤 패스: 젬 50 · 코인 9,500 · PP 2,500 · 크레딧 2,500 · 블링 3,200
+// 플러스: 0~7티어에 버피 키 · 젬 100 · 스킨 키 · 자원 키 · 브롤러 키 · 코인 3,000 · PP 1,500 · 블링 1,500
+// 우리 게임에 없는 것: 자원 키·메가 박스 → 카오스 드롭, 브롤러 키 → 안 가진 브롤러 무작위, 스킨 키 → 블링 500, 버피 키 → PP 1000, 칭호 → 프로필 칭호
+const PASS_XP = [0, 50, ...Array(7).fill(200), 350, ...Array(41).fill(950), ...Array(10).fill(1250)];   // [티어] = 그 티어까지 필요한 XP
+const PASS_TAIL_XP = 2800;
+const PASS_PRICE = { pass: 169, plus: 249, upgrade: 80 };   // 우리 게임은 현금이 없어서 예전 브롤처럼 보석으로
+const PASS_PLUS_BOOST = 0.2;                                  // 플러스는 사자마자 전체 XP의 20%
+function buildPass() {
+  const free = Array(61).fill(null), pass = Array(61).fill(null), plus = Array(61).fill(null);
+  Object.assign(free, { 0: { key: 'resource' }, 1: { pp: 1000 }, 2: { coins: 1000 }, 3: { box: 'mega' }, 4: { credits: 200 }, 5: { drop: 'chaos' }, 6: { gems: 10 }, 7: { drop: 'starr' }, 8: { coins: 1000 },
+    18: { gems: 10 }, 25: { credits: 300 }, 26: { gems: 10 }, 30: { coins: 1000 }, 38: { gems: 10 }, 42: { gems: 10 }, 48: { coins: 500 }, 49: { pp: 200 }, 50: { drop: 'chaos' }, 51: { drop: 'starr' }, 52: { coins: 1000 }, 53: { drop: 'starr' }, 54: { pp: 200 }, 60: { drop: 'chaos' } });
+  Object.assign(pass, { 0: { key: 'resource' }, 1: { coins: 1000 }, 2: { pp: 500 }, 3: { bling: 1000 }, 4: { credits: 100 }, 6: { gems: 10 }, 7: { bling: 100 }, 8: { credits: 100 }, 18: { gems: 10 }, 26: { gems: 10 }, 30: { pp: 300 },
+    38: { gems: 10 }, 41: { gems: 10 }, 48: { coins: 1000 }, 49: { credits: 100 }, 50: { pp: 500 }, 51: { coins: 500 }, 52: { bling: 100 }, 53: { credits: 100 }, 54: { key: 'brawler' }, 59: { key: 'skin' }, 60: { title: true } });
+  Object.assign(plus, { 0: { key: 'buffie' }, 1: { gems: 100 }, 2: { key: 'skin' }, 3: { key: 'resource' }, 4: { key: 'brawler' }, 5: { coins: 3000 }, 6: { pp: 1500 }, 7: { bling: 1500 } });
+  // 남은 칸을 합계에 맞게 고르게 채움
+  const fill = (track, want) => {
+    const have = { coins: 0, pp: 0, credits: 0, bling: 0 };
+    for (const r of track) if (r) for (const k in have) have[k] += r[k] || 0;
+    const queue = [];
+    for (const [k, chunk] of Object.entries(want)) { let left = chunk.total - have[k]; while (left > 0) { const v = Math.min(chunk.step, left); queue.push({ [k]: v }); left -= v; } }
+    const empty = []; for (let t = 1; t <= 60; t++) if (!track[t]) empty.push(t);
+    queue.sort(() => 0);                       // 섞지 않고 종류별로 돌아가며
+    const byK = {}; for (const q of queue) (byK[Object.keys(q)[0]] ||= []).push(q);
+    const order = []; while (Object.values(byK).some((a) => a.length)) for (const k of Object.keys(byK)) if (byK[k].length) order.push(byK[k].shift());
+    empty.forEach((t, i) => { track[t] = order[i] || { drop: 'starr' }; });
+  };
+  fill(free, { coins: { total: 12500, step: 1000 }, pp: { total: 3600, step: 200 }, credits: { total: 1400, step: 100 }, bling: { total: 2000, step: 200 } });
+  fill(pass, { coins: { total: 9500, step: 1000 }, pp: { total: 2500, step: 200 }, credits: { total: 2500, step: 200 }, bling: { total: 3200, step: 200 } });
+  return { free, pass, plus };
+}
+const PASS = buildPass();
+const kstMonth = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(0, 7);   // 시즌 = 한국 시간 달
+const passTier = (xp) => { let t = 0, acc = 0; for (let i = 1; i <= 60; i++) { acc += PASS_XP[i]; if (xp >= acc) t = i; else break; } return t; };
+const PASS_TOTAL = PASS_XP.reduce((a, b) => a + b, 0);
+const BATTLE_XP = { win: 100, draw: 70, loss: 50 };          // 판마다 XP (XP 더블러가 있으면 2배, 더블러 양만큼 씀)
+module.exports.PASS = PASS; module.exports.PASS_XP = PASS_XP; module.exports.PASS_TAIL_XP = PASS_TAIL_XP; module.exports.PASS_PRICE = PASS_PRICE; module.exports.PASS_PLUS_BOOST = PASS_PLUS_BOOST;
+module.exports.kstMonth = kstMonth; module.exports.passTier = passTier; module.exports.PASS_TOTAL = PASS_TOTAL; module.exports.BATTLE_XP = BATTLE_XP;

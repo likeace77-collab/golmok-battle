@@ -28,7 +28,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/vendor', express.static(path.join(__dirname, 'node_modules', 'three', 'build')));
 app.get('/api/brawlers', (req, res) => res.json(publicBrawlers()));
 const PATCH = require('./patchnotes');
-app.get('/api/meta', (req, res) => res.json({ modes: MODES, maps: MAPS, gears: GEARS, patch: PATCH, eco: { STARTER: ECO.STARTER, MAX_LV: ECO.MAX_LV, LEVEL_COST: ECO.LEVEL_COST, LV_BONUS: ECO.LV_BONUS, GADGET: ECO.GADGET, STARPOWER: ECO.STARPOWER, GEAR_SLOT_LV: ECO.GEAR_SLOT_LV, GEAR_COST: ECO.GEAR_COST, BRAWLER_GEMS: ECO.BRAWLER_GEMS, BRAWLER_CREDITS: ECO.BRAWLER_CREDITS, FAME_TIERS: ECO.FAME_TIERS, FAME_AT: ECO.FAME_AT, FAME_REWARD: ECO.FAME_REWARD, FAME_PIN0: 20, RAR_NAME: ECO.RAR_NAME, RAR_COLOR: ECO.RAR_COLOR, STARR_RARITY: ECO.STARR_RARITY, STARR_TABLE: ECO.STARR_TABLE, CHAOS_RARITY: ECO.CHAOS_RARITY, CHAOS_SPLIT: ECO.CHAOS_SPLIT, CHAOS_TABLE: ECO.CHAOS_TABLE, DAY_TYPES: ECO.DAY_TYPES, DAY_NAME: ECO.DAY_NAME, DAILY: ECO.DAILY, DAILY_MAX: ECO.DAILY_MAX } }));
+app.get('/api/meta', (req, res) => res.json({ modes: MODES, maps: MAPS, gears: GEARS, patch: PATCH, eco: { STARTER: ECO.STARTER, MAX_LV: ECO.MAX_LV, LEVEL_COST: ECO.LEVEL_COST, LV_BONUS: ECO.LV_BONUS, GADGET: ECO.GADGET, STARPOWER: ECO.STARPOWER, GEAR_SLOT_LV: ECO.GEAR_SLOT_LV, GEAR_COST: ECO.GEAR_COST, BRAWLER_GEMS: ECO.BRAWLER_GEMS, BRAWLER_CREDITS: ECO.BRAWLER_CREDITS, FAME_TIERS: ECO.FAME_TIERS, FAME_AT: ECO.FAME_AT, FAME_REWARD: ECO.FAME_REWARD, FAME_PIN0: 20, RAR_NAME: ECO.RAR_NAME, RAR_COLOR: ECO.RAR_COLOR, STARR_RARITY: ECO.STARR_RARITY, STARR_TABLE: ECO.STARR_TABLE, CHAOS_RARITY: ECO.CHAOS_RARITY, CHAOS_SPLIT: ECO.CHAOS_SPLIT, CHAOS_TABLE: ECO.CHAOS_TABLE, DAY_TYPES: ECO.DAY_TYPES, DAY_NAME: ECO.DAY_NAME, DAILY: ECO.DAILY, DAILY_MAX: ECO.DAILY_MAX, PASS: ECO.PASS, PASS_XP: ECO.PASS_XP, PASS_TAIL_XP: ECO.PASS_TAIL_XP, PASS_PRICE: ECO.PASS_PRICE, PASS_PLUS_BOOST: ECO.PASS_PLUS_BOOST, BATTLE_XP: ECO.BATTLE_XP } }));
 const PORT = process.env.PORT || 3000;
 
 const TICK = 30;
@@ -1867,6 +1867,7 @@ function matchTrophies(room, p, outcome, rank) {                      // 한 판
   p.streakInfo = { streak, bonus };
   giveTrophies(p, n, outcome === 'win' || rank === 1 ? 'wins' : null, true);
   if (won) { const dw = auth.dailyWin(p.userKey); if (dw) io.to(p.id).emit('drops', dw); }   // 일일 승리 보상 (하루 6승까지)
+  { const px = auth.addPassXp(p.userKey, won ? 'win' : lost ? 'loss' : 'draw'); if (px) io.to(p.id).emit('passXp', px); }   // 브롤 패스 XP
 }
 // 쇼다운(솔로·듀오·트리오) 등수 → 트로피 (모드별 고정 표)
 const SD_TRO = {

@@ -93,6 +93,21 @@
   #status { position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%); font-weight: 900; font-size: 18px; pointer-events: none; }
 
   /* ── 브롤러 선택 ── */
+  #passScreen { position: fixed; inset: 0; z-index: 31; display: none; flex-direction: column; background: radial-gradient(circle at 50% 0%, #2a6ad8, #10183a 70%); color: #fff; }
+  #passScreen header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; } #passScreen .back { font-size: 20px; border: 3px solid #000; border-radius: 10px; background: #ffd84a; padding: 2px 12px; cursor: pointer; }
+  #passBox { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0 12px 10px; }
+  #passBox .ph { display: flex; flex-direction: column; gap: 4px; font-weight: 900; }
+  #passBox .pbar { display: flex; align-items: center; gap: 8px; } #passBox .pbar div { flex: 1; height: 14px; border: 3px solid #000; border-radius: 8px; background: #222; overflow: hidden; } #passBox .pbar i { display: block; height: 100%; background: linear-gradient(90deg, #7cff9a, #2fbf55); }
+  #passBox .pact { display: flex; gap: 6px; flex-wrap: wrap; }
+  #passBox .pt { flex: 1; overflow: auto; margin-top: 6px; } #passBox table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 12px; font-weight: 900; }
+  #passBox th { position: sticky; top: 0; background: #10183a; z-index: 1; padding: 4px; }
+  #passBox td.pn { text-align: center; width: 54px; background: rgba(0,0,0,.4); border-radius: 8px; } #passBox td.pn small { display: block; font-size: 9px; opacity: .6; } #passBox td.pn.ok { background: #2fbf55; color: #000; }
+  #passBox td.pc { position: relative; border: 3px solid #000; border-radius: 10px; padding: 6px 4px 14px; text-align: center; background: rgba(255,255,255,.12); cursor: default; }
+  #passBox td.pc.pass { background: rgba(255,200,60,.22); } #passBox td.pc.plus { background: rgba(255,80,200,.22); }
+  #passBox td.pc i { position: absolute; left: 0; right: 0; bottom: 1px; font-style: normal; font-size: 10px; }
+  #passBox td.pc.can { cursor: pointer; box-shadow: 0 0 10px #7cff9a; border-color: #7cff9a; } #passBox td.pc.can i { color: #7cff9a; }
+  #passBox td.pc.got { opacity: .4; } #passBox td.pc.lock { opacity: .55; } #passBox td.pc.need { opacity: .7; cursor: pointer; }
+  #passBox tr.cur td.pn { outline: 3px solid #fff; }
   #bscreen { position: fixed; inset: 0; z-index: 30; display: none; flex-direction: column; background: radial-gradient(circle at 50% 0%, #4a3aa8, #1a1238 70%); }
   #bscreen header { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
   .back { width: 48px; height: 42px; font-size: 22px; font-weight: 900; border: 3px solid #000; border-radius: 10px; background: linear-gradient(#ffe36b, #ffb31f); box-shadow: 0 4px 0 #000; cursor: pointer; }
@@ -458,6 +473,7 @@
   <div id="patchBtn" class="panel stroke">📜 패치노트<b id="patchNew">N</b></div>
   <div id="lbtns">
     <div class="lb panel stroke" id="openB"><span class="ic">🧑‍🏫</span>브롤러</div>
+    <div class="lb panel stroke" id="openPass"><span class="ic">🎫</span>브롤 패스</div>
     <div class="lb panel stroke" id="openFriendly"><span class="ic">🤝</span>친선전</div>
     <div class="lb panel stroke" id="openRank"><span class="ic">🏆</span>순위</div>
     <div class="lb panel stroke" id="openPlayers"><span class="ic">👥</span>플레이어</div>
@@ -474,6 +490,7 @@
     <button class="pbtn stroke" id="playBtn" style="color:#fff">플레이</button>
   </div>
 </div>
+<div id="passScreen"><header><button class="back" id="passBack">◀</button><h2 class="stroke">브롤 패스</h2></header><div id="passBox"></div></div>
 <div id="bscreen">
   <header><button class="back" id="bBack">◀</button><h2 class="stroke">브롤러</h2><div class="cnt stroke" id="bCnt"></div><button id="bFame">🌟 명성</button><button id="bSort">희귀도순</button></header>
   <div id="bgrid"></div>
@@ -3932,6 +3949,7 @@ $('dailyBox').onclick = () => {
 // ── 드롭 열기 (판에서 이기면 서버가 보냄) ──
 let dropQ = [], dropBusy = false;
 function rewardHTML(g) {
+  if (g.title) return `<div style="font-size:56px">🏷️</div><div>칭호 <b>${g.title}</b></div>`;
   if (g.brawler) return `<img src="${portrait(g.brawler)}" style="width:110px"><div>새 브롤러!<br><b style="font-size:22px">${BR[g.brawler] ? BR[g.brawler].name : g.brawler}</b></div>`;
   if (g.gadget) { const b = BR[g.gadget[0]], x = b && b.gadgets[g.gadget[1]]; return `<div style="font-size:56px">${x ? x.icon : '🔧'}</div><div>가젯 <b>${x ? x.name : ''}</b><br><small>${b ? b.name : ''}</small></div>`; }
   if (g.sp) { const b = BR[g.sp[0]], x = b && (b.starPowers || []).find((s) => s.id === g.sp[1]); return `<div style="font-size:56px">${x ? x.icon : '⭐'}</div><div>스타파워 <b>${x ? x.name : ''}</b><br><small>${b ? b.name : ''}</small></div>`; }
@@ -3947,11 +3965,11 @@ function showDrops(dw) {
   // 브롤처럼: 가장 낮은 등급에서 시작해 탭할 때마다 한 단계씩 올라가다가 (결과는 서버가 이미 정함) 마지막에 쪼개지고 열림
   const ladder = (d.kind === 'chaos' ? E2.CHAOS_RARITY : E2.STARR_RARITY).map((x) => x[0]);
   const ups = Math.max(0, ladder.indexOf(d.rarity));
-  let cur = 0, step = 0, split = false;
+  let cur = 0, step = d.plain ? 1 : 0, split = false;   // plain = 드롭 아닌 그냥 보상 (패스)
   const draw = () => {
     if (step === 0) { const rr = ladder[cur], c2 = E2.RAR_COLOR[rr], more = cur < ups || (d.split > 1 && !split);
       el.innerHTML = `<div class="dcap ${d.kind}${cur ? ' up' : ''}" style="--c:${c2}"><div class="dball">${d.kind === 'chaos' ? '🌀' : '⭐'}</div><div class="dname stroke">${d.kind === 'chaos' ? '카오스' : '스타'} 드롭</div><div class="drar stroke" style="color:${c2}">${E2.RAR_NAME[rr]}</div>${split ? `<div class="dsplit stroke">💥 ${d.split}개로 쪼개짐!</div>` : ''}<small>${more ? '탭! 탭!' : '탭해서 열기'}</small></div>`; return; }
-    else el.innerHTML = `<div class="dcap open" style="--c:${col}"><div class="drar stroke" style="color:${col}">${E2.RAR_NAME[d.rarity]} ${d.kind === 'chaos' ? '카오스' : '스타'} 드롭${d.got.length > 1 ? ` ${step}/${d.got.length}` : ''}</div><div class="drew stroke">${rewardHTML(d.got[step - 1])}</div><small>탭해서 ${step < d.got.length ? '다음' : dropQ.length ? '다음 드롭' : '닫기'}</small></div>`;
+    else el.innerHTML = `<div class="dcap open" style="--c:${col}"><div class="drar stroke" style="color:${d.plain ? '#ffd84a' : col}">${d.plain ? '🎁 브롤 패스 보상' : `${E2.RAR_NAME[d.rarity]} ${d.kind === 'chaos' ? '카오스' : '스타'} 드롭`}${d.why ? ` (${d.why})` : ''}${d.got.length > 1 ? ` ${step}/${d.got.length}` : ''}</div><div class="drew stroke">${rewardHTML(d.got[step - 1])}</div><small>탭해서 ${step < d.got.length ? '다음' : dropQ.length ? '다음 드롭' : '닫기'}</small></div>`;
   };
   el.style.display = 'flex'; draw();
   el.onclick = () => {
@@ -3962,6 +3980,45 @@ function showDrops(dw) {
     draw();
   };
 }
+// ── 브롤 패스 화면 ──
+const passRewardTxt = (r) => !r ? '' : r.drop ? (r.drop === 'chaos' ? '🌀 카오스 드롭' : '⭐ 스타 드롭') : r.box ? '📦 메가 박스' : r.key ? ({ resource: '🗝️ 자원 키', brawler: '🗝️ 브롤러 키', skin: '🗝️ 스킨 키', buffie: '🗝️ 버피 키' })[r.key] : r.title ? '🏷️ 시즌 칭호'
+  : (() => { const k = Object.keys(CUR).find((c) => r[c]); return k ? `${CUR[k][0]} ${nf(r[k])}` : ''; })();
+function openPass() {
+  const e = myEco(), E2 = EC();
+  if (!e) { toast('로그인해야 브롤 패스를 쓸 수 있어요'); return; }
+  const bp = e.bp, xpAt = []; let acc = 0; for (let t = 0; t <= 60; t++) { acc += E2.PASS_XP[t] || 0; xpAt[t] = acc; }
+  const total = acc, tier = xpAt.filter((x, t) => t > 0 && bp.xp >= x).length;
+  const nextX = tier < 60 ? xpAt[tier + 1] : null, prevX = xpAt[tier] || 0;
+  const tailN = Math.floor(Math.max(0, bp.xp - total) / E2.PASS_TAIL_XP), tailLeft = tailN - bp.tail;
+  const [y, mo] = bp.season.split('-').map(Number), end = Date.UTC(y, mo, 1) - 9 * 3600e3, days = Math.max(0, Math.ceil((end - Date.now()) / 864e5));
+  const cell = (track, t) => {
+    const r = E2.PASS[track][t]; if (!r) return '<td class="pe"></td>';
+    const got = bp.got[track].includes(t), own = track === 'free' || (track === 'pass' ? bp.pass >= 1 : bp.pass >= 2), ok = t <= tier;
+    const st = got ? 'got' : !ok ? 'lock' : !own ? 'need' : 'can';
+    return `<td class="pc ${track} ${st}" data-track="${track}" data-tier="${t}">${passRewardTxt(r)}${st === 'got' ? '<i>✓</i>' : st === 'need' ? '<i>🔒</i>' : st === 'can' ? '<i>받기</i>' : ''}</td>`;
+  };
+  $('passBox').innerHTML = `
+    <div class="ph"><div><b class="stroke" style="font-size:20px">🎫 브롤 패스</b> <small>시즌 ${bp.season} · ${days}일 남음</small></div>
+      <div class="pbar"><span class="stroke">티어 ${tier}/60</span><div><i style="width:${nextX ? (bp.xp - prevX) / (nextX - prevX) * 100 : 100}%"></i></div><small>${nextX ? `${nf(bp.xp - prevX)} / ${nf(nextX - prevX)} XP` : `보너스: ${nf((bp.xp - total) % E2.PASS_TAIL_XP)} / ${nf(E2.PASS_TAIL_XP)} XP`}</small></div>
+      <div class="pact">${bp.pass < 1 ? `<button class="ebtn gem" data-buy="pass">브롤 패스 💎${E2.PASS_PRICE.pass}</button>` : ''}${bp.pass < 2 ? `<button class="ebtn gem" data-buy="plus">패스 플러스 💎${bp.pass === 1 ? E2.PASS_PRICE.upgrade : E2.PASS_PRICE.plus}</button>` : '<b style="color:#ffd84a">⭐ 패스 플러스</b>'}
+        <button class="ebtn" id="passAll">모두 받기</button>${tailLeft > 0 ? `<button class="ebtn cr" id="passTail">보너스 스타 드롭 ${tailLeft}개 받기</button>` : ''}</div>
+      <small style="opacity:.8">판마다 XP: 승리 ${E2.BATTLE_XP.win} · 무승부 ${E2.BATTLE_XP.draw} · 패배 ${E2.BATTLE_XP.loss} (⏫ XP 더블러 ${nf(e.xpd)} 남음 → 2배) · 60티어 뒤엔 ${nf(E2.PASS_TAIL_XP)} XP마다 스타 드롭 · 플러스를 바로 사면 XP ${E2.PASS_PLUS_BOOST * 100}% 즉시</small></div>
+    <div class="pt"><table><tr><th>티어</th><th>무료</th><th>브롤 패스</th><th>패스 플러스</th></tr>
+      ${Array.from({ length: 61 }, (_, t) => `<tr class="${t === tier ? 'cur' : ''}"><td class="pn${t <= tier ? ' ok' : ''}">${t}<small>${t ? nf(xpAt[t]) : ''}</small></td>${cell('free', t)}${cell('pass', t)}${cell('plus', t)}</tr>`).join('')}</table></div>`;
+  $('passScreen').style.display = 'flex';
+  const done = (r) => { account = r.user; refreshEco(); openPass(); if (r.drops && r.drops.length) showDrops({ drops: r.drops }); if (r.got && r.got.length) showDrops({ drops: [{ kind: 'starr', rarity: 'rare', split: 1, got: r.got, plain: true }] }); };
+  $('passBox').querySelectorAll('.pc.can').forEach((el) => el.onclick = () => api('POST', '/api/pass/claim', { track: el.dataset.track, tier: +el.dataset.tier }).then(done).catch((x) => toast(x.message)));
+  $('passBox').querySelectorAll('.pc.need').forEach((el) => el.onclick = () => toast(el.classList.contains('plus') ? '패스 플러스가 있어야 받아요' : '브롤 패스가 있어야 받아요'));
+  $('passAll').onclick = () => api('POST', '/api/pass/claim', { all: 1 }).then(done).catch((x) => toast(x.message));
+  if ($('passTail')) $('passTail').onclick = () => api('POST', '/api/pass/claim', { tail: 1 }).then(done).catch((x) => toast(x.message));
+  $('passBox').querySelectorAll('[data-buy]').forEach((el) => el.onclick = () => {
+    const k = el.dataset.buy, c = k === 'plus' ? (bp.pass === 1 ? E2.PASS_PRICE.upgrade : E2.PASS_PRICE.plus) : E2.PASS_PRICE.pass;
+    modal(`💎 보석 ${c}개로 <b>${k === 'plus' ? '패스 플러스' : '브롤 패스'}</b>를 살까요?`, () => api('POST', '/api/pass/buy', { kind: k }).then(done).catch((x) => toast(x.message)));
+  });
+  const cur = $('passBox').querySelector('tr.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
+}
+$('openPass').onclick = openPass;
+$('passBack').onclick = () => { $('passScreen').style.display = 'none'; };
 window.__showDrops = showDrops;   // (테스트용)
 // 재화 쓰기 (서버에서 확인)
 async function ecoDo(path, body, after) {
@@ -4131,7 +4188,7 @@ function openProfile(name) {
     const card = (id) => `<div class="bc${bt[id] ? '' : ' zero'}"><img src="${portrait(id)}"><div class="n">${BR[id].name}</div><div class="tr">${tierOf(bt[id]).icon}🏆${bt[id] || 0}</div></div>`;
     const fT = pr.fameLv >= 0 ? EC().FAME_TIERS[Math.floor(pr.fameLv / 3)] : null;   // 명성 단계 I 보상 = 배틀 카드 배경
     const html = `<div id="prof">
-      <div class="top"${fT ? ` style="background:linear-gradient(120deg, ${fT.c1}, ${fT.c2});border-radius:12px;padding:6px"` : ''}><div class="ic">${iconHTML(pr.icon)}</div><div style="flex:1"><div class="pn stroke">${escH(pr.name)}</div>
+      <div class="top"${fT ? ` style="background:linear-gradient(120deg, ${fT.c1}, ${fT.c2});border-radius:12px;padding:6px"` : ''}><div class="ic">${iconHTML(pr.icon)}</div><div style="flex:1"><div class="pn stroke">${escH(pr.name)}</div>${pr.title ? `<div style="font-size:12px;color:#ffd84a;font-weight:900">🏷️ ${escH(pr.title)}</div>` : ''}
         <div class="on">${pr.online ? `<span style="color:#7cffb0">● 접속 중${pr.status === 'game' ? ' (게임 중)' : ''}</span>` : `<span style="opacity:.7">● ${agoText(pr.lastSeen)} 접속</span>`}</div></div>
         ${mine ? '<button class="btn" id="pfIcon" style="font-size:13px;padding:6px 10px">아이콘 변경</button>' : ''}</div>
       <div class="stats"><div><b>🏆 ${pr.trophies}</b>트로피</div><div><b>${pr.best}</b>최고 트로피</div><div><b>${st.kills || 0}</b>⚔️ 처치</div><div><b>${st.wins || 0}</b>👑 승리</div><div><b>${st.games || 0}</b>🎮 판 수</div>${pr.fameLv >= 0 ? `<div><b>${fameName(pr.fameLv)}</b>🌟 명성 ${nf(pr.fame)}</div>` : ''}</div>
@@ -4278,7 +4335,8 @@ function connect() {
   socket.on('specEnd', () => { if (specOnly) { toast('게임이 끝났어요 — 로비로 돌아가요'); setTimeout(() => location.reload(), 1500); } });
   socket.on('gdStart', (d) => gdOpen(d));
   socket.on('gdEnd', (d) => { if (!gdS) return; gdS.win = d.win; gdS.result = d.win ? '승리! 상대 탈락' : '패배… 탈락'; gdS.msgT = 1.6; });
-  socket.on('drops', (dw) => showDrops(dw));   // 일일 승리 보상: 스타 드롭 · 카오스 드롭
+  socket.on('drops', (dw) => showDrops(dw));
+  socket.on('passXp', (px) => { if (account && account.eco && account.eco.bp) { account.eco.bp.xp = px.total; account.eco.xpd = Math.max(0, (account.eco.xpd || 0) - px.dbl); } toast(`🎫 브롤 패스 +${px.xp} XP${px.dbl ? ` (⏫ 더블러 +${px.dbl})` : ''}`); });   // 일일 승리 보상: 스타 드롭 · 카오스 드롭
   socket.on('trophy', (t) => {
     const prevT = t.bid ? btOf(t.bid) : 0;
     trophies = t.total; if (account) { account.trophies = t.total; if (t.bt) account.bt = t.bt; }

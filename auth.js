@@ -199,6 +199,34 @@ function routes(app) {
     if (e.coins < cost) return `코인이 모자라요 (🪙 ${cost} 필요).`;
     e.coins -= cost; list.push(v);
   });
+  // 브롤 패스: 사기 (보석) · 보상 받기
+  app.post('/api/pass/buy', (req, res) => {
+    if (!ready) return notReady(res);
+    const a = userFromToken(bearer(req)); if (!a) return res.status(401).json({ error: '로그인해야 해요.' });
+    const e = E.ecoOf(a.u), k = (req.body || {}).kind, bp = e.bp;
+    const to = k === 'plus' ? 2 : 1; if (bp.pass >= to) return res.status(400).json({ error: '이미 가지고 있어요.' });
+    const cost = to === 2 ? (bp.pass === 1 ? E.PASS_PRICE.upgrade : E.PASS_PRICE.plus) : E.PASS_PRICE.pass;
+    if (e.gems < cost) return res.status(400).json({ error: `보석이 모자라요 (💎 ${cost} 필요).` });
+    e.gems -= cost; if (to === 2 && bp.pass === 0) bp.xp += Math.round(E.PASS_TOTAL * E.PASS_PLUS_BOOST); bp.pass = to;   // 플러스를 바로 사면 XP 20%
+    save(); res.json({ user: publicUser(a.u) });
+  });
+  app.post('/api/pass/claim', (req, res) => {
+    if (!ready) return notReady(res);
+    const a = userFromToken(bearer(req)); if (!a) return res.status(401).json({ error: '로그인해야 해요.' });
+    const e = E.ecoOf(a.u), bp = e.bp, b = req.body || {}, out = { got: [], drops: [] };
+    const tier = E.passTier(bp.xp);
+    const one = (track, t) => {
+      const r = E.PASS[track][t]; if (!r || bp.got[track].includes(t) || t > tier) return;
+      if (track === 'pass' && bp.pass < 1) return; if (track === 'plus' && bp.pass < 2) return;
+      bp.got[track].push(t); const g = grantPass(e, r); out.got.push(...(g.got || [])); out.drops.push(...(g.drops || []));
+    };
+    if (b.all) { for (const tr of ['free', 'pass', 'plus']) for (let t = 0; t <= 60; t++) one(tr, t); }
+    else if (b.tail) {                     // 60티어 뒤 보너스: 2,800 XP마다 스타 드롭
+      const n = Math.floor(Math.max(0, bp.xp - E.PASS_TOTAL) / E.PASS_TAIL_XP);
+      while (bp.tail < n) { bp.tail++; const g = grantPass(e, { drop: 'starr' }); out.drops.push(...g.drops); }
+    } else one(String(b.track), b.tier | 0);
+    creditsToFame(e); save(); res.json({ user: publicUser(a.u), ...out });
+  });
   app.post('/api/logout', (req, res) => { delete db.sessions[sha(bearer(req))]; save(); res.json({ ok: true }); });
   // 선택한 브롤러·모드·로드아웃을 계정에 저장 (다른 기기에서도 그대로)
   app.put('/api/prefs', (req, res) => {
@@ -262,6 +290,26 @@ function dailyWin(key) {
   creditsToFame(e); save();
   return { n: d.wins, type: d.type, drops, eco: { coins: e.coins, pp: e.pp, gems: e.gems, credits: e.credits, fame: e.fame } };
 }
+// ── 브롤 패스 ──
+function grantPass(e, r) {               // 패스 보상 하나 → { got: [...], drops: [...] }
+  if (r.drop) { const dr = E.rollDrop(r.drop); dr.got = dr.rewards.map((x) => grant(e, x)); delete dr.rewards; return { drops: [dr] }; }
+  if (r.key === 'resource' || r.box === 'mega') { const dr = E.rollDrop('chaos'); dr.got = dr.rewards.map((x) => grant(e, x)); delete dr.rewards; dr.why = r.box ? '메가 박스' : '자원 키'; return { drops: [dr] }; }
+  if (r.key === 'brawler') {
+    const pool = Object.keys(BRAWLERS).filter((id) => playable(id) && !BRAWLERS[id].wip && !e.own[id]);
+    if (pool.length) { const id = pickOne(pool); e.own[id] = { lv: 1, g: [], sp: [], gear: [] }; return { got: [{ brawler: id, r: BRAWLERS[id].rarity }] }; }
+    return { got: [grant(e, { credits: 1000, why: '브롤러 키 — 브롤러를 다 가져서 대체' })] };
+  }
+  if (r.key === 'skin') return { got: [grant(e, { bling: 500, why: '스킨 키 — 아직 스킨이 없어서 대체' })] };
+  if (r.key === 'buffie') return { got: [grant(e, { pp: 1000, why: '버피 키 — 아직 버피가 없어서 대체' })] };
+  if (r.title) { const t = `시즌 ${e.bp.season} 패스 완주`; if (!e.titles.includes(t)) e.titles.push(t); return { got: [{ title: t }] }; }
+  return { got: [grant(e, r)] };
+}
+function addPassXp(key, outcome) {       // 판 끝 → 패스 XP (XP 더블러가 있으면 2배)
+  const u = db.users[key]; if (!u) return null;
+  const e = E.ecoOf(u), base = E.BATTLE_XP[outcome] || E.BATTLE_XP.loss, dbl = Math.min(base, e.xpd);
+  e.xpd -= dbl; e.bp.xp += base + dbl; save();
+  return { xp: base + dbl, dbl, total: e.bp.xp };
+}
 const ownOf = (key, bid) => (db.users[key] ? E.ecoOf(db.users[key]).own[bid] || null : null);
 const trophiesOf = (key) => (db.users[key] ? db.users[key].trophies || 0 : 0);
 
@@ -278,7 +326,7 @@ function profileOf(name) {
   const key = String(name || '').trim().toLowerCase(), u = db.users[key];
   if (!u) return null;
   fixBt(u);
-  return { fame: u.eco ? u.eco.fame || 0 : 0, fameLv: fameLvOf(u), key, name: u.name, trophies: u.trophies || 0, best: Math.max(u.best || 0, u.trophies || 0), bt: u.bt, stats: u.stats || {}, icon: (u.prefs && u.prefs.icon) || null, createdAt: u.createdAt || 0, lastSeen: u.lastSeen || 0 };
+  return { title: u.eco && u.eco.titles && u.eco.titles.length ? u.eco.titles[u.eco.titles.length - 1] : null, fame: u.eco ? u.eco.fame || 0 : 0, fameLv: fameLvOf(u), key, name: u.name, trophies: u.trophies || 0, best: Math.max(u.best || 0, u.trophies || 0), bt: u.bt, stats: u.stats || {}, icon: (u.prefs && u.prefs.icon) || null, createdAt: u.createdAt || 0, lastSeen: u.lastSeen || 0 };
 }
 
-module.exports = { fameLvOf: (key) => (db.users[key] ? fameLvOf(db.users[key]) : -1), addEco, dailyWin, ownOf, setStreak, streakOf, profileOf, load, routes, userFromToken, addTrophies, brawlerTrophies, addStat, trophiesOf, allUsers, flush };
+module.exports = { addPassXp, fameLvOf: (key) => (db.users[key] ? fameLvOf(db.users[key]) : -1), addEco, dailyWin, ownOf, setStreak, streakOf, profileOf, load, routes, userFromToken, addTrophies, brawlerTrophies, addStat, trophiesOf, allUsers, flush };
