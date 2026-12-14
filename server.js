@@ -28,7 +28,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/vendor', express.static(path.join(__dirname, 'node_modules', 'three', 'build')));
 app.get('/api/brawlers', (req, res) => res.json(publicBrawlers()));
 const PATCH = require('./patchnotes');
-app.get('/api/meta', (req, res) => res.json({ modes: MODES, maps: MAPS, gears: GEARS, patch: PATCH, eco: { STARTER: ECO.STARTER, MAX_LV: ECO.MAX_LV, LEVEL_COST: ECO.LEVEL_COST, LV_BONUS: ECO.LV_BONUS, GADGET: ECO.GADGET, STARPOWER: ECO.STARPOWER, GEAR_SLOT_LV: ECO.GEAR_SLOT_LV, GEAR_COST: ECO.GEAR_COST, BRAWLER_GEMS: ECO.BRAWLER_GEMS, BRAWLER_CREDITS: ECO.BRAWLER_CREDITS, FAME_PER_LV: ECO.FAME_PER_LV, RAR_NAME: ECO.RAR_NAME, RAR_COLOR: ECO.RAR_COLOR, STARR_RARITY: ECO.STARR_RARITY, STARR_TABLE: ECO.STARR_TABLE, CHAOS_RARITY: ECO.CHAOS_RARITY, CHAOS_SPLIT: ECO.CHAOS_SPLIT, CHAOS_TABLE: ECO.CHAOS_TABLE, DAY_TYPES: ECO.DAY_TYPES, DAY_NAME: ECO.DAY_NAME, DAILY: ECO.DAILY, DAILY_MAX: ECO.DAILY_MAX } }));
+app.get('/api/meta', (req, res) => res.json({ modes: MODES, maps: MAPS, gears: GEARS, patch: PATCH, eco: { STARTER: ECO.STARTER, MAX_LV: ECO.MAX_LV, LEVEL_COST: ECO.LEVEL_COST, LV_BONUS: ECO.LV_BONUS, GADGET: ECO.GADGET, STARPOWER: ECO.STARPOWER, GEAR_SLOT_LV: ECO.GEAR_SLOT_LV, GEAR_COST: ECO.GEAR_COST, BRAWLER_GEMS: ECO.BRAWLER_GEMS, BRAWLER_CREDITS: ECO.BRAWLER_CREDITS, FAME_TIERS: ECO.FAME_TIERS, FAME_AT: ECO.FAME_AT, FAME_REWARD: ECO.FAME_REWARD, FAME_PIN0: 20, RAR_NAME: ECO.RAR_NAME, RAR_COLOR: ECO.RAR_COLOR, STARR_RARITY: ECO.STARR_RARITY, STARR_TABLE: ECO.STARR_TABLE, CHAOS_RARITY: ECO.CHAOS_RARITY, CHAOS_SPLIT: ECO.CHAOS_SPLIT, CHAOS_TABLE: ECO.CHAOS_TABLE, DAY_TYPES: ECO.DAY_TYPES, DAY_NAME: ECO.DAY_NAME, DAILY: ECO.DAILY, DAILY_MAX: ECO.DAILY_MAX } }));
 const PORT = process.env.PORT || 3000;
 
 const TICK = 30;
@@ -193,13 +193,13 @@ function setForm(p, f) {
 }
 // 정수호 구르기: 속도 게이지에 따라 이동 속도 배율 (가속 중엔 최고 속도 × boostMul)
 const rollMul = (p) => { const R = p.B.roll; return p.boostT > 0 ? R.maxMul * p.B.attack.boostMul : R.minMul + (R.maxMul - R.minMul) * (p.roll || 0); };
-const speedOf = (p) => (p.spinT > 0 ? p.B.super.songs[2].mul : 1) * (hasSP(p, 'notime') ? SP(p, 'notime').speedMul : 1) * (p.B.roll ? rollMul(p) : 1) * (p.spdUpT > 0 ? p.spdUpMul || 1.5 : 1) * (p.slowT > 0 ? p.slowMul || 0.6 : 1) * p.B.speed * SPEED_MUL * (has(p, 'speed') ? 1.1 : 1) * (jjang(p) ? SP(p, 'jjang').speedMul : 1) * (p.flailT > 0 ? 1.5 : 1) * (p.sprintT > 0 ? p.B.gadgets[0].mul : 1) * (p.flyT > 0 ? p.B.gadgets[0].mul : 1) * (p.isBot && !p.home && p._room ? botLv(p._room).speed : 1);
+const speedOf = (p) => (p.spinT > 0 ? p.B.super.songs[2].mul : 1) * (hasSP(p, 'notime') ? SP(p, 'notime').speedMul : 1) * (p.B.roll ? rollMul(p) : 1) * (p.spdUpT > 0 ? p.spdUpMul || 1.5 : 1) * (p.slowT > 0 ? p.slowMul || 0.6 : 1) * p.B.speed * SPEED_MUL * (has(p, 'speed') ? 1.15 : 1) * (jjang(p) ? SP(p, 'jjang').speedMul : 1) * (p.flailT > 0 ? 1.5 : 1) * (p.sprintT > 0 ? p.B.gadgets[0].mul : 1) * (p.flyT > 0 ? p.B.gadgets[0].mul : 1) * (p.isBot && !p.home && p._room ? botLv(p._room).speed : 1);
 function resetBody(room, p, slot) {
   if (BRAWLERS[p.B.id] && BRAWLERS[p.B.id].forms) { p.form = 'sport'; p.B = formB(p.B.id, 'sport'); }   // 부활하면 운동폼
   const s = spawnPoint(room, p, slot);
   Object.assign(p, {
     x: s.x, y: s.y, hp: mhp(p), dead: false, ammo: p.B.attack.ammo, stunT: 0, frozenT: 0, acT: 0,
-    rf: 0, gems: 0, shield: 0, fullT: 0, respawnT: 0, input: { mx: 0, my: 0 }, aw: false, dash: null, noAtkT: 0, flailT: 0, jailT: 0, teths: [], sprintT: 0, spdUpT: 0, slowT: 0, confT: 0, frictT: 0, burnT: 0, flameT: 0, spinT: 0, invT: 0, moaiT: 0, roll: 0, rollA: null, boostT: 0, mukT: 0, rhit: {}, flyT: 0, danceT: 0, gd: null, dmgUp: 0, tk: 0, lUp: 0, eyeT: 0, visT: 0, singT: 0, dPrev: null, mcombo: {}, ignT: 0, bamT: 0, cageId: 0,   // 쫄 게이지는 부활해도 유지
+    rf: 0, gems: 0, shield: 0, gsOn: 0, revT: 0, fullT: 0, respawnT: 0, input: { mx: 0, my: 0 }, aw: false, dash: null, noAtkT: 0, flailT: 0, jailT: 0, teths: [], sprintT: 0, spdUpT: 0, slowT: 0, confT: 0, frictT: 0, burnT: 0, flameT: 0, spinT: 0, invT: 0, moaiT: 0, roll: 0, rollA: null, boostT: 0, mukT: 0, rhit: {}, flyT: 0, danceT: 0, gd: null, dmgUp: 0, tk: 0, lUp: 0, eyeT: 0, visT: 0, singT: 0, dPrev: null, mcombo: {}, ignT: 0, bamT: 0, cageId: 0,   // 쫄 게이지는 부활해도 유지
   });
   releaseCtrl(room, p, false);
 }
@@ -238,7 +238,8 @@ function damage(room, attacker, target, dmg, now, kind) {
     if (src && !src.struct && src.id !== target.id) { target.marks = target.marks || []; if (!target.marks.includes(src.id)) target.marks.push(src.id); }
   }
   if (attacker) { const src = attacker.struct && attacker.owner ? room.players.get(attacker.owner) || attacker : attacker; if (src.lvl > 1) dmg = Math.round(dmg * lvM(src)); }   // 레벨 보너스
-  if (attacker && has(attacker, 'dmg') && attacker.hp <= mhp(attacker) * 0.5) dmg = Math.round(dmg * 1.15);
+  if (attacker && has(attacker, 'dmg') && attacker.hp < mhp(attacker) * 0.5) dmg = Math.round(dmg * 1.15);
+  if (attacker && has(attacker, 'vision') && !target.struct) target.revT = 2;   // 시야 기어
   if (attacker && attacker.cubes) dmg = Math.round(dmg * (1 + CUBE.dmg * attacker.cubes));      // 파워 큐브
   if (attacker && attacker !== target && jjang(attacker)) dmg = Math.round(dmg * SP(attacker, 'jjang').dmgMul);
   if (attacker && attacker !== target && attacker.moaiT > 0) dmg = Math.round(dmg * attacker.B.moai.dmgMul);      // 🗿 모아이: 피해 ↑
@@ -1554,7 +1555,7 @@ function doGadget(room, p, slot, now, aim) {     // slot: 1 또는 2 (더블 가
   if (p.flyT > 0 && p.B.id === 'suhun' && room.phase === 'play') { planeCrash(room, p); return; }   // 지메 비행기에서 뛰어내림
   if (room.phase !== 'play' || !canAct(p) || p.gCd > 0) return;
   const idx = p.lo.g[slot - 1]; if (idx == null) return;
-  p.gCd = ((p.B.gadgets[idx] || {}).cd || p.B.gadgetCd) * (has(p, 'gadget') ? 0.8 : 1);   // 가젯마다 cd가 따로 있으면 그걸로
+  p.gCd = ((p.B.gadgets[idx] || {}).cd || p.B.gadgetCd) * (has(p, 'gadget') ? 0.85 : 1);   // 가젯마다 cd가 따로 있으면 그걸로
   if (p.confT > 0) { p.facing = Math.random() * Math.PI * 2; aim = { a: p.facing, d: Math.random() }; }   // 수면가루
   SKILLS[p.B.id].gadget(room, p, idx, now, aim || {});
 }
@@ -2273,11 +2274,11 @@ function step(room) {
       p.reloadT += DT * (jjang(p) ? SP(p, 'jjang').reloadMul : 1);
       if (p.reloadT >= B.attack.reload) { p.ammo++; p.reloadT = 0; }
     } else p.reloadT = 0;
-    const regen = G.regenRate * (has(p, 'heal') ? 1.5 : 1);
+    const regen = G.regenRate * (has(p, 'heal') && !(p.input && (p.input.mx || p.input.my)) ? 1.5 : 1);   // 체력 기어: 가만히 있을 때
     if (now - p.lastHit > G.regenDelay && p.hp < mhp(p)) p.hp = Math.min(mhp(p), p.hp + mhp(p) * regen * DT);
-    // 기어: 보호막 / 궁극기 자동 충전
-    if (has(p, 'shield')) { if (p.hp >= mhp(p)) { p.fullT += DT; if (p.fullT >= 3) p.shield = 900; } else p.fullT = 0; }
-    if (has(p, 'super') && B.super) p.sup = Math.min(1, p.sup + DT / 60);
+    // 보호막 기어: 900 갖고 시작, 체력이 가득이면 10초에 걸쳐 다시 참
+    if (has(p, 'shield')) { if (!p.gsOn) { p.gsOn = 1; p.shield = Math.max(p.shield, 900); } if (p.hp >= mhp(p) && p.shield < 900) p.shield = Math.min(900, p.shield + 90 * DT); }
+    if (p.revT > 0) p.revT = Math.max(0, p.revT - DT);
     // 정보쌤 스타파워2: 아재개그 (30초마다 주변 적 얼림)
     if (hasSP(p, 'ajae')) {
       p.ajT -= DT;
@@ -2400,7 +2401,7 @@ function step(room) {
       gCd: +p.gCd.toFixed(2), sup: +p.sup.toFixed(3), f: +p.facing.toFixed(2),
       k: p.kills, d: p.deaths, say: p.speech ? p.speech.text : null,
       ctl: p.ctrlBy, ctrl: p.ctrlId, ctrlT: +(p.ctrlT || 0).toFixed(1), ac: +p.acT.toFixed(1),
-      g: p.lo.g, sp: p.lo.sp, gear: p.lo.gears, sh: r1(p.shield), rf: +p.rf.toFixed(3), aj: Math.ceil(p.ajT), gems: p.gems,
+      g: p.lo.g, sp: p.lo.sp, gear: p.lo.gears, sh: r1(p.shield), rv: p.revT > 0 ? 1 : undefined, fa: p.fameLv >= 0 ? p.fameLv + 1 : undefined, rf: +p.rf.toFixed(3), aj: Math.ceil(p.ajT), gems: p.gems,
       aw: p.aw, fear: +p.fear.toFixed(2), scared: +p.scaredT.toFixed(1), dash: !!p.dash, jj: jjang(p), na: +p.noAtkT.toFixed(1), fl: +p.flailT.toFixed(1), jail: +p.jailT.toFixed(1), s9: p.st9, nj: p.nextJoke, th: p.teths && p.teths.length ? p.teths.map((T) => T.tid) : undefined, spr: p.sprintT > 0 ? +p.sprintT.toFixed(1) : undefined, bty: room.mode.id === 'bounty' ? p.bounty : undefined, st: p.struct || undefined,
       cf: p.confT > 0 || undefined, bn: p.burnT > 0 || undefined, fr: p.frictT > 0 || undefined, flm: p.flameT > 0 ? 1 : undefined, spn: p.spinT > 0 ? 1 : undefined, pee: p.peeTo || undefined,
       fm: p.form, mo: p.moaiT > 0 ? +p.moaiT.toFixed(1) : undefined, inv: p.invT > 0 || undefined, up: p.spdUpT > 0 || undefined, sl: p.slowT > 0 || undefined,
@@ -2661,7 +2662,7 @@ io.on('connection', (socket) => {
     const OL = ECO.ownedLoadout(own, loadout);
     const p = newPlayer(room, socket.id, acc ? acc.u.name : '게스트' + Math.floor(1000 + Math.random() * 9000), false, bid, loadout);
     p.lvl = OL.lv; p.lo = ecoLoadout(p.B, OL, room.mode); p.hp = mhp(p);
-    if (acc) p.userKey = acc.key;
+    if (acc) { p.userKey = acc.key; p.fameLv = auth.fameLvOf(acc.key); }
     p.cid = oe.cid; p.grp = pt ? pt.id : null;          // 같이 온 친구 묶음 (같은 팀으로)
     if (room.mode.team) {
       if (room.partyCfg) p.team = room.partyCfg.teamOf[oe.cid] || 0;        // 친선 전투: 로비에서 고른 자리의 팀
@@ -2696,6 +2697,7 @@ io.on('connection', (socket) => {
     const p = me(); if (!p || p.dead || p.out || p.gd || !x || typeof x !== 'object') return;
     const k = x.k === 'spray' ? 'spray' : 'pin', i = x.i | 0, now = Date.now();
     if (i < 0 || i > 40 || now < emoCd[k]) return;
+    if (k === 'pin' && i >= 20 && !((p.fameLv ?? -1) >= (i - 20) * 3 + 2)) return;   // 명성 핀은 그 단계 III부터
     emoCd[k] = now + (k === 'pin' ? 2500 : 6000);
     if (k === 'pin') room.fx.push({ type: 'pin', id: p.id, x: p.x, y: p.y, i });
     else { const s0 = { x: p.x + Math.cos(p.facing || 0) * 70, y: p.y + Math.sin(p.facing || 0) * 70 }; resolveWalls(room.map, s0, 20); room.fx.push({ type: 'spray', id: p.id, x: s0.x, y: s0.y, i }); }

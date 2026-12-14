@@ -58,6 +58,12 @@
   #ecoBar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: none; }
   #ecoBar span { background: rgba(10,8,30,.7); border: 3px solid #000; border-radius: 10px; padding: 3px 9px; font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 4px; box-shadow: 0 3px 0 #000; }
   #ecoBar b { color: var(--c); }
+  #bFame { margin-right: 6px; border: 3px solid #000; border-radius: 10px; padding: 4px 10px; font-weight: 900; background: linear-gradient(#fff07a, #ffb020); cursor: pointer; }
+  .fico { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 1.4em; border-radius: 6px; }
+  #fameBox .fl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } #fameBox .ft { grid-column: 1 / -1; font-weight: 900; margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+  #fameBox .fc { border: 3px solid #000; border-radius: 10px; padding: 5px; font-size: 11px; font-weight: 900; background: rgba(0,0,0,.35); opacity: .55; } #fameBox .fc.on { opacity: 1; background: linear-gradient(var(--c1), var(--c2)); color: #111; } #fameBox .fc.cur { outline: 3px solid #fff; }
+  #fameBox .fbar { height: 12px; border: 2px solid #000; border-radius: 6px; background: #222; overflow: hidden; margin: 6px 0; } #fameBox .fbar i { display: block; height: 100%; background: linear-gradient(90deg, #fff07a, #ff9a1f); }
+  #profile .fbadge { position: absolute; left: 40px; top: 38px; font-size: 18px; filter: drop-shadow(0 2px 0 #000); }
   #showName { margin-top: 40px; }
   #dailyBox { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); flex-direction: column; align-items: center; padding: 5px 12px; cursor: pointer; font-weight: 900; }
   #dailyBox .dh { font-size: 13px; } #dailyBox .dh b { color: #ffd84a; } #dailyBox .dh i { font-style: normal; color: #5ef08a; }
@@ -468,7 +474,7 @@
   </div>
 </div>
 <div id="bscreen">
-  <header><button class="back" id="bBack">◀</button><h2 class="stroke">브롤러</h2><div class="cnt stroke" id="bCnt"></div><button id="bSort">희귀도순</button></header>
+  <header><button class="back" id="bBack">◀</button><h2 class="stroke">브롤러</h2><div class="cnt stroke" id="bCnt"></div><button id="bFame">🌟 명성</button><button id="bSort">희귀도순</button></header>
   <div id="bgrid"></div>
 </div>
 <div id="mscreen">
@@ -3876,8 +3882,25 @@ const CUR = { coins: ['🪙', '코인', '#ffd84a'], pp: ['⚡', 'PP', '#c67bff']
 const lvMulC = (lv) => 1 + (EC().LV_BONUS || 0.1) * ((lv || 1) - 1);
 const gearSlotsC = (lv) => (EC().GEAR_SLOT_LV || [8, 10]).filter((x) => lv >= x).length;
 function untilMidnightKST() { const t = Date.now() + 9 * 3600e3, left = 864e5 - (t % 864e5); const h = Math.floor(left / 3600e3), m = Math.floor((left % 3600e3) / 60000); return `${h}시간 ${m}분`; }
+const FROMAN = ['I', 'II', 'III'];
+const fameName = (lv) => { const T = EC().FAME_TIERS[Math.floor(lv / 3)]; return T ? `${T.icon} ${T.name} ${FROMAN[lv % 3]}` : ''; };
+function openFame() {
+  const e = myEco(), E2 = EC(); if (!E2.FAME_AT) return;
+  const lv = e ? e.fameLv : -1, fame = e ? e.fame : 0, at = E2.FAME_AT;
+  const allN = Object.keys(BR).filter((i) => !BR[i].wip).length, own = Object.keys(BR).filter((i) => !BR[i].wip && ownB(i)).length;
+  const nextAt = lv >= 0 && lv < at.length - 1 ? at[lv + 1] : null;
+  modal(`<h3 class="stroke">🌟 명성</h3><div id="fameBox" style="text-align:left;font-size:13px">
+    ${lv < 0 ? `<div>브롤러를 <b>모두</b> 열면 명성이 시작돼요 (지금 ${own}/${allN}). 그다음부터 얻는 크레딧은 전부 명성이 돼요 (크레딧 1 = 명성 1).</div>`
+      : `<div style="font-size:18px;font-weight:900">${fameName(lv)} · 명성 ${nf(fame)}</div>${nextAt ? `<div class="fbar"><i style="width:${Math.min(100, (fame - at[lv]) / (nextAt - at[lv]) * 100)}%"></i></div><small>다음 ${fameName(lv + 1)}까지 ${nf(nextAt - fame)}</small>` : '<b>최고 명성!</b>'}`}
+    <div class="fl">${E2.FAME_TIERS.map((T, t) => `<div class="ft">${T.icon} ${T.name} 명성</div>` + [0, 1, 2].map((k) => { const i = t * 3 + k; return `<div class="fc${lv >= i ? ' on' : ''}${lv === i ? ' cur' : ''}" style="--c1:${T.c1};--c2:${T.c2}">${T.name} ${FROMAN[k]}<br>${i ? '명성 ' + nf(at[i]) : '모두 해금'}<br>🎁 ${E2.FAME_REWARD[k]}</div>`; }).join('')).join('')}</div>
+    <small style="opacity:.8">보상: I = 배틀 카드 배경(프로필 카드) · II = 플레이어 아이콘 · III = 핀</small></div>`);
+  $('mBox').classList.add('wide');
+}
+$('bFame').onclick = openFame;
 function refreshEco() {
   const e = myEco();
+  { const pf = $('profile'); let fb = pf.querySelector('.fbadge'); if (!fb) { fb = document.createElement('div'); fb.className = 'fbadge'; pf.appendChild(fb); }
+    fb.textContent = e && e.fameLv >= 0 ? EC().FAME_TIERS[Math.floor(e.fameLv / 3)].icon : ''; fb.title = e && e.fameLv >= 0 ? fameName(e.fameLv) : ''; }
   $('ecoBar').innerHTML = e ? Object.entries(CUR).map(([k, [ic, nm, c]]) => `<span title="${nm}" style="--c:${c}">${ic}<b>${nf(e[k])}</b></span>`).join('') : '<span style="--c:#ccc">🔒 <b style="font-size:12px">로그인하면 재화를 모아요</b></span>';
   const d = e && e.daily, D = EC().DAILY, DN = EC().DAY_NAME || {};
   if (!d || !D) { $('dailyBox').style.display = 'none'; return; }
@@ -4076,7 +4099,7 @@ function modal(html, onOk) {
 $('profile').onclick = () => { if (!account) { showAuth(); return; } openProfile(account.name); };
 // ── 플레이어 프로필 (트로피·최고 트로피·전적 + 브롤러별 트로피) ──
 const escH = (t) => String(t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
-const iconHTML = (ic) => (ic && BR[ic] ? `<img src="${portrait(ic)}">` : '😎');
+const iconHTML = (ic) => { const m = /^fame:(\d+)$/.exec(ic || ''); if (m) { const T = EC().FAME_TIERS[+m[1]]; return T ? `<span class="fico" style="background:linear-gradient(${T.c1},${T.c2})">${T.icon}</span>` : '😎'; } return ic && BR[ic] ? `<img src="${portrait(ic)}">` : '😎'; };
 function setMyIcon() { const av = document.querySelector('#profile .av'); if (av) av.innerHTML = account ? iconHTML((account.prefs || {}).icon) : '😎'; if (av) av.style.overflow = 'hidden'; const im = av && av.querySelector('img'); if (im) { im.style.width = '100%'; im.style.height = '100%'; } }
 function openProfile(name) {
   if (!socket) return;
@@ -4089,11 +4112,12 @@ function openProfile(name) {
     const ids = Object.keys(BR).filter((id) => !BR[id].wip).sort((a, b) => (bt[b] || 0) - (bt[a] || 0));
     const fav = ids[0];
     const card = (id) => `<div class="bc${bt[id] ? '' : ' zero'}"><img src="${portrait(id)}"><div class="n">${BR[id].name}</div><div class="tr">${tierOf(bt[id]).icon}🏆${bt[id] || 0}</div></div>`;
+    const fT = pr.fameLv >= 0 ? EC().FAME_TIERS[Math.floor(pr.fameLv / 3)] : null;   // 명성 단계 I 보상 = 배틀 카드 배경
     const html = `<div id="prof">
-      <div class="top"><div class="ic">${iconHTML(pr.icon)}</div><div style="flex:1"><div class="pn stroke">${escH(pr.name)}</div>
+      <div class="top"${fT ? ` style="background:linear-gradient(120deg, ${fT.c1}, ${fT.c2});border-radius:12px;padding:6px"` : ''}><div class="ic">${iconHTML(pr.icon)}</div><div style="flex:1"><div class="pn stroke">${escH(pr.name)}</div>
         <div class="on">${pr.online ? `<span style="color:#7cffb0">● 접속 중${pr.status === 'game' ? ' (게임 중)' : ''}</span>` : `<span style="opacity:.7">● ${agoText(pr.lastSeen)} 접속</span>`}</div></div>
         ${mine ? '<button class="btn" id="pfIcon" style="font-size:13px;padding:6px 10px">아이콘 변경</button>' : ''}</div>
-      <div class="stats"><div><b>🏆 ${pr.trophies}</b>트로피</div><div><b>${pr.best}</b>최고 트로피</div><div><b>${st.kills || 0}</b>⚔️ 처치</div><div><b>${st.wins || 0}</b>👑 승리</div><div><b>${st.games || 0}</b>🎮 판 수</div></div>
+      <div class="stats"><div><b>🏆 ${pr.trophies}</b>트로피</div><div><b>${pr.best}</b>최고 트로피</div><div><b>${st.kills || 0}</b>⚔️ 처치</div><div><b>${st.wins || 0}</b>👑 승리</div><div><b>${st.games || 0}</b>🎮 판 수</div>${pr.fameLv >= 0 ? `<div><b>${fameName(pr.fameLv)}</b>🌟 명성 ${nf(pr.fame)}</div>` : ''}</div>
       <div class="body">
         <div class="fav"><img src="${portrait(fav)}"><div><div class="t">대표 브롤러</div><div class="bn stroke">${BR[fav].name}</div><div class="tr stroke">🏆 ${bt[fav] || 0}</div><div style="margin-top:3px">${tierBadge(bt[fav] || 0)}</div></div></div>
         <div class="grid">${ids.map(card).join('')}</div>
@@ -4104,9 +4128,9 @@ function openProfile(name) {
       $('logout').onclick = async () => { try { await api('POST', '/api/logout'); } catch (e) {} token = ''; LS.set('jb_token', ''); account = null; $('modal').style.display = 'none'; refreshLobby(); setMyIcon(); connect(); showAuth(); };
       $('pfIcon').onclick = () => {
         const cur = (account.prefs || {}).icon;
-        modal(`<h3 class="stroke">아이콘 선택</h3><div id="prof"><div class="icons">${Object.keys(BR).filter((id) => !BR[id].wip).map((id) => `<img data-i="${id}" class="${id === cur ? 'sel' : ''}" src="${portrait(id)}" title="${BR[id].name}">`).join('')}</div></div>`);
+        modal(`<h3 class="stroke">아이콘 선택</h3><div id="prof"><div class="icons">${Object.keys(BR).filter((id) => !BR[id].wip).map((id) => `<img data-i="${id}" class="${id === cur ? 'sel' : ''}" src="${portrait(id)}" title="${BR[id].name}">`).join('')}${EC().FAME_TIERS.map((T, t) => (myEco() && myEco().fameLv >= t * 3 + 1 ? `<span data-i="fame:${t}" class="${'fame:' + t === cur ? 'sel' : ''}" title="${T.name} 명성" style="display:inline-flex;width:56px;height:56px;vertical-align:top;cursor:pointer">${iconHTML('fame:' + t)}</span>` : '')).join('')}</div></div>`);
         $('mBox').classList.add('wide');
-        document.querySelectorAll('#prof .icons img').forEach((im) => im.onclick = () => {
+        document.querySelectorAll('#prof .icons [data-i]').forEach((im) => im.onclick = () => {
           account.prefs = account.prefs || {}; account.prefs.icon = im.dataset.i;
           api('PUT', '/api/prefs', { icon: im.dataset.i }).catch(() => {});
           setMyIcon(); openProfile(account.name);
@@ -5150,8 +5174,16 @@ const EMO_SPRAYS = [
 ];
 const emoTex = (c) => c._t || (c._t = Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 }));
 const emoPinOf = {}, emoSprayOf = {};
+// 명성 핀 (번호 20~27 = 명성 단계 0~7, 그 단계 III에서 열림)
+let FAME_PINS_C = null;
+const famePins = () => FAME_PINS_C ||= ['🌍', '🌙', '🔴', '🪐', '☀️', '☄️', '👽', '⭐'].map((ic, t) => emoCanvas((g) => {
+  emoBubble(g); const T = (META.eco && META.eco.FAME_TIERS || [])[t] || { c1: '#fff', c2: '#888' };
+  const gr = g.createRadialGradient(128, 100, 10, 128, 112, 90); gr.addColorStop(0, T.c1); gr.addColorStop(1, T.c2); g.fillStyle = gr; g.beginPath(); g.arc(128, 112, 74, 0, 7); g.fill();
+  emoEmoji(g, ic, 128, 112, 90); emoText(g, '명성', 128, 200, 34, ['#fff27a', '#ffb020'], 8);
+}));
+const pinCanvas = (i) => (i >= 20 ? famePins()[i - 20] : EMO_PINS[i]);
 function fxPin(f) {
-  const c = EMO_PINS[f.i]; if (!c) return;
+  const c = pinCanvas(f.i); if (!c) return;
   if (emoPinOf[f.id]) emoPinOf[f.id].dead = true;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emoTex(c), transparent: true, depthTest: false, depthWrite: false })); sp.renderOrder = 20;
   const st = { dead: false }; emoPinOf[f.id] = st;
@@ -5185,6 +5217,8 @@ function emoFill() {
   const add = (box, list, k) => { $(box).innerHTML = ''; list.forEach((c, i) => { const d = document.createElement('div'); d.className = 'it'; d.dataset.k = k; d.innerHTML = `<img src="${c.toDataURL()}">`;
     d.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); emoSend(k, i); }); $(box).appendChild(d); }); };
   add('emoPins', EMO_PINS, 'pin'); add('emoSprays', EMO_SPRAYS, 'spray');
+  const fl = myEco() ? myEco().fameLv : -1;                      // 연 명성 핀 (단계 III부터)
+  famePins().forEach((c, t) => { if (fl < t * 3 + 2) return; const d = document.createElement('div'); d.className = 'it'; d.dataset.k = 'pin'; d.innerHTML = `<img src="${c.toDataURL()}">`; d.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); emoSend('pin', 20 + t); }); $('emoPins').appendChild(d); });
 }
 const emoCd = { pin: 0, spray: 0 };
 function emoSend(k, i) {
@@ -5888,7 +5922,7 @@ function animateTeacher(v, p, dt, now) {
   v.lastHp = p.hp;
   root.visible = !(p.out && p.dead && v.deadT > 1.2) && !p.gd;    // 지메 세계에 가 있으면 현실에선 안 보임
   const meQ = state.players.find((q) => q.id === myId);
-  const enemyInv = p.inv && p.id !== myId && !(meQ && meQ.team != null && meQ.team === p.team);
+  const enemyInv = p.inv && !p.rv && p.id !== myId && !(meQ && meQ.team != null && meQ.team === p.team);   // 시야 기어에 드러나면 보임
   if (enemyInv) root.visible = false;
   if (!!p.inv !== !!v.invOn) {          // 은신: 나와 우리 편에게는 반투명
     v.invOn = !!p.inv;
@@ -6249,7 +6283,7 @@ function updateLabel(v, p) {
   const [x, y, vis] = toScreen(pos.x, 5.0 + v.model.body.position.y * 0.5, pos.z);
   L.d.style.display = p.dead || p.out || p.gd || !vis || v.hiddenInv ? 'none' : 'block';
   L.d.style.left = x + 'px'; L.d.style.top = y + 'px';
-  { const t = `${p.jail > 0 ? '⛓️ ' : ''}${p.na > 0 ? '💔 ' : ''}${p.scared > 0 ? '😰 ' : ''}${p.aw ? '🔥 ' : ''}${p.ctl ? '🎮 ' : ''}${p.gems ? '💎' + p.gems + ' ' : ''}${p.cb ? '🟩' + p.cb + ' ' : ''}${p.bty ? '⭐' + p.bty + ' ' : ''}${state.ball && state.ball[2] === p.id ? '⚽ ' : ''}${p.mo ? '🗿 ' : ''}${p.up ? '⚡ ' : ''}${p.sl ? '🐌 ' : ''}${p.cf ? '💫 ' : ''}${p.bn ? '🔥 ' : ''}${p.fr ? '🧱 ' : ''}${p.fm ? (p.fm === 'art' ? '🎨 ' : '🏀 ') : ''}${p.au != null && p.id === myId ? `🔮${Math.round(p.au * 100)}% ` : ''}${p.ro != null && p.id === myId ? `🌀${Math.round(p.ro * 100)}% ` : ''}${p.fly ? '✈️ ' : ''}${p.dup ? `💪+${Math.round(p.dup * 100)}% ` : ''}${p.lv ? 'Lv' + p.lv + ' ' : ''}${p.name}  ${p.hp}${p.sh > 0 ? ' 🛡' + p.sh : ''}`; if (L.nmT !== t) { L.nmT = t; L.nm.textContent = t; } }   // 바뀔 때만 (DOM 갱신 줄이기)
+  { const t = `${p.jail > 0 ? '⛓️ ' : ''}${p.na > 0 ? '💔 ' : ''}${p.scared > 0 ? '😰 ' : ''}${p.aw ? '🔥 ' : ''}${p.ctl ? '🎮 ' : ''}${p.gems ? '💎' + p.gems + ' ' : ''}${p.cb ? '🟩' + p.cb + ' ' : ''}${p.bty ? '⭐' + p.bty + ' ' : ''}${state.ball && state.ball[2] === p.id ? '⚽ ' : ''}${p.mo ? '🗿 ' : ''}${p.up ? '⚡ ' : ''}${p.sl ? '🐌 ' : ''}${p.cf ? '💫 ' : ''}${p.bn ? '🔥 ' : ''}${p.fr ? '🧱 ' : ''}${p.fm ? (p.fm === 'art' ? '🎨 ' : '🏀 ') : ''}${p.au != null && p.id === myId ? `🔮${Math.round(p.au * 100)}% ` : ''}${p.ro != null && p.id === myId ? `🌀${Math.round(p.ro * 100)}% ` : ''}${p.fly ? '✈️ ' : ''}${p.dup ? `💪+${Math.round(p.dup * 100)}% ` : ''}${p.rv && p.id !== myId ? '👁️ ' : ''}${p.fa && EC().FAME_TIERS ? EC().FAME_TIERS[Math.floor((p.fa - 1) / 3)].icon : ''}${p.lv ? 'Lv' + p.lv + ' ' : ''}${p.name}  ${p.hp}${p.sh > 0 ? ' 🛡' + p.sh : ''}`; if (L.nmT !== t) { L.nmT = t; L.nm.textContent = t; } }   // 바뀔 때만 (DOM 갱신 줄이기)
   const meP = state.players.find((q) => q.id === myId);
   L.d.classList.toggle('ally', p.id !== myId && p.team != null && meP && meP.team === p.team);
   L.rfb.style.display = p.rf > 0 ? 'block' : 'none'; L.rf.style.width = p.rf * 100 + '%';

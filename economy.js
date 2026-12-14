@@ -15,10 +15,21 @@ const lvMul = (lv) => 1 + LV_BONUS * ((lv || 1) - 1);
 const GADGET = { lv: 7, coins: 1000 };    // 가젯: 7레벨부터, 1000 코인
 const STARPOWER = { lv: 9, coins: 2000 }; // 스타파워: 9레벨부터, 2000 코인
 const GEAR_SLOT_LV = [8, 10];             // 기어 칸: 8레벨에 1칸, 10레벨에 2칸
-const GEAR_COST = { speed: 1000, heal: 1000, dmg: 1000, shield: 1000, gadget: 1500, super: 2000 };   // 초희귀 1000 · 영웅 1500 · 신화 2000
+const GEAR_COST = { dmg: 1000, heal: 1000, vision: 1000, shield: 1000, speed: 1000, gadget: 1000 };   // 브롤 공용(초희귀) 기어 = 전부 1000 코인
 const BRAWLER_GEMS = { rare: 29, super: 79, epic: 169, mythic: 349, legendary: 699, ultra: 999 };
 const BRAWLER_CREDITS = { rare: 160, super: 430, epic: 925, mythic: 1900, legendary: 3800, ultra: 5500 };   // 브롤러 블래스트와 같은 값
-const FAME_PER_LV = 1000;   // 명성 1000마다 명성 레벨 1
+// 명성 (브롤스타즈와 같음): 브롤러를 다 열면 글로벌 I부터 시작, 그 뒤 크레딧 1 = 명성 1.
+// 8단계 × 3레벨. 값은 다 연 뒤부터 쌓인 명성 합계. 레벨 I 보상 = 배틀 카드 배경, II = 플레이어 아이콘, III = 핀
+const FAME_TIERS = [
+  { id: 'global', name: '글로벌', icon: '🌍', c1: '#5fb4ff', c2: '#1d5fb8' }, { id: 'lunar', name: '루나', icon: '🌙', c1: '#e9ecf5', c2: '#8a91a8' },
+  { id: 'martian', name: '마션', icon: '🔴', c1: '#ff8a5a', c2: '#b8321b' }, { id: 'saturnian', name: '새터니언', icon: '🪐', c1: '#ffd98a', c2: '#b8862b' },
+  { id: 'solar', name: '솔라', icon: '☀️', c1: '#fff07a', c2: '#ff9a1f' }, { id: 'meteoric', name: '메테오릭', icon: '☄️', c1: '#ff7ad9', c2: '#7c2cff' },
+  { id: 'alien', name: '에일리언', icon: '👽', c1: '#8aff7a', c2: '#1f9e3c' }, { id: 'starr', name: '스타 포스', icon: '⭐', c1: '#ffffff', c2: '#ffcf3a' },
+];
+const FAME_AT = [0, 2000, 4000, 6000, 9200, 12400, 15600, 20100, 24600, 29100, 37100, 45100, 53100, 65100, 77100, 89100, 109100, 129100, 149100, 199100, 249100, 299100, 374100, 449100];
+const FAME_REWARD = ['배틀 카드 배경', '플레이어 아이콘', '핀'];
+// 명성 레벨 번호 (0 = 글로벌 I … 23 = 스타 포스 III), 다 안 열었으면 -1
+const fameLevel = (fame, on) => (on ? FAME_AT.filter((x) => fame >= x).length - 1 : -1);
 // ── 스타 드롭 · 카오스 드롭 (브롤스타즈와 같은 확률·보상) ──
 // 우리 게임에 없는 보상(블링·XP 더블러·핀·스프레이·아이콘·스킨)은 빼고 나머지 비율 그대로 다시 나눔.
 // 하이퍼차지는 브롤처럼 대체 보상 1000 코인, 버피는 대체 보상 1000 PP.
@@ -71,6 +82,10 @@ function ecoOf(u) {
   if (!u.eco) u.eco = { coins: 0, pp: 0, gems: 0, credits: 0, fame: 0, own: {} };
   const e = u.eco;
   e.credits ||= 0; e.fame ||= 0;
+  if ((e.gv || 0) < 2) {                  // 기어 개편 정산: 없어진 궁극기 기어 → 2000 코인 환불, 가젯 기어는 1500 → 1000이라 500 환불
+    for (const o of Object.values(e.own || {})) { if (!o.gear) continue; if (o.gear.includes('super')) { o.gear = o.gear.filter((x) => x !== 'super'); e.coins += 2000; } if (o.gear.includes('gadget')) e.coins += 500; }
+    e.gv = 2;
+  }
   if (!e.daily || e.daily.day !== kstDay()) e.daily = { day: kstDay(), wins: 0, type: wpick(DAY_TYPES) };   // 0시에 새 날
   e.own ||= {};
   if (!e.own[STARTER]) e.own[STARTER] = { lv: 1, g: [], sp: [], gear: [] };
@@ -87,4 +102,4 @@ function ownedLoadout(own, lo) {
   const gears = [...new Set(((lo && lo.gears) || []).filter((x) => own.gear.includes(x)))].slice(0, gearSlots(lv));
   return { g, sp, gears, lv, gAll: lv >= GADGET.lv ? own.g.slice() : [] };
 }
-module.exports = { RAR_ORDER, RAR_NAME, RAR_COLOR, STARR_RARITY, STARR_TABLE, CHAOS_RARITY, CHAOS_SPLIT, CHAOS_TABLE, FALLBACK, rollDrop, DAY_TYPES, DAY_NAME, DAILY, DAILY_MAX, kstDay, BRAWLER_CREDITS, FAME_PER_LV, STARTER, MAX_LV, LEVEL_COST, LV_BONUS, lvMul, GADGET, STARPOWER, GEAR_SLOT_LV, GEAR_COST, BRAWLER_GEMS, ecoOf, gearSlots, ownedLoadout };
+module.exports = { FAME_TIERS, FAME_AT, FAME_REWARD, fameLevel, RAR_ORDER, RAR_NAME, RAR_COLOR, STARR_RARITY, STARR_TABLE, CHAOS_RARITY, CHAOS_SPLIT, CHAOS_TABLE, FALLBACK, rollDrop, DAY_TYPES, DAY_NAME, DAILY, DAILY_MAX, kstDay, BRAWLER_CREDITS, STARTER, MAX_LV, LEVEL_COST, LV_BONUS, lvMul, GADGET, STARPOWER, GEAR_SLOT_LV, GEAR_COST, BRAWLER_GEMS, ecoOf, gearSlots, ownedLoadout };

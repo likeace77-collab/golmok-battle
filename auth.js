@@ -79,7 +79,8 @@ function userFromToken(token) {
   const u = db.users[s.user];
   return u ? { key: s.user, u } : null;
 }
-const publicUser = (u) => (fixBt(u), { name: u.name, trophies: u.trophies, best: Math.max(u.best || 0, u.trophies || 0), bt: u.bt, stats: u.stats, prefs: u.prefs || {}, eco: E.ecoOf(u) });
+const fameLvOf = (u) => { const e = E.ecoOf(u); return E.fameLevel(e.fame, allOwned(e)); };
+const publicUser = (u) => (fixBt(u), { name: u.name, trophies: u.trophies, best: Math.max(u.best || 0, u.trophies || 0), bt: u.bt, stats: u.stats, prefs: u.prefs || {}, eco: { ...E.ecoOf(u), fameLv: fameLvOf(u) } });
 
 // ── 트로피 (서버가 직접 지급) ──
 // 브롤러별 트로피(bt). 총 트로피 = 예전 트로피(legacy) + 브롤러별 합
@@ -207,7 +208,7 @@ function routes(app) {
     const prefs = a.u.prefs || (a.u.prefs = {});
     if (typeof p.brawler === 'string') prefs.brawler = p.brawler.slice(0, 20);
     if (typeof p.mode === 'string') prefs.mode = p.mode.slice(0, 20);
-    if (typeof p.icon === 'string') prefs.icon = p.icon.slice(0, 20);   // 프로필 아이콘 (브롤러 id)
+    if (typeof p.icon === 'string') { const m = /^fame:(\d+)$/.exec(p.icon); if (!m || fameLvOf(a.u) >= +m[1] * 3 + 1) prefs.icon = p.icon.slice(0, 20); }   // 프로필 아이콘 (브롤러 id, 명성 아이콘은 그 단계 II 이상)
     if (p.loadouts && typeof p.loadouts === 'object' && JSON.stringify(p.loadouts).length < 4000) prefs.loadouts = p.loadouts;
     save();
     res.json({ ok: true });
@@ -273,7 +274,7 @@ function profileOf(name) {
   const key = String(name || '').trim().toLowerCase(), u = db.users[key];
   if (!u) return null;
   fixBt(u);
-  return { fame: u.eco ? u.eco.fame || 0 : 0, key, name: u.name, trophies: u.trophies || 0, best: Math.max(u.best || 0, u.trophies || 0), bt: u.bt, stats: u.stats || {}, icon: (u.prefs && u.prefs.icon) || null, createdAt: u.createdAt || 0, lastSeen: u.lastSeen || 0 };
+  return { fame: u.eco ? u.eco.fame || 0 : 0, fameLv: fameLvOf(u), key, name: u.name, trophies: u.trophies || 0, best: Math.max(u.best || 0, u.trophies || 0), bt: u.bt, stats: u.stats || {}, icon: (u.prefs && u.prefs.icon) || null, createdAt: u.createdAt || 0, lastSeen: u.lastSeen || 0 };
 }
 
-module.exports = { addEco, dailyWin, ownOf, setStreak, streakOf, profileOf, load, routes, userFromToken, addTrophies, brawlerTrophies, addStat, trophiesOf, allUsers, flush };
+module.exports = { fameLvOf: (key) => (db.users[key] ? fameLvOf(db.users[key]) : -1), addEco, dailyWin, ownOf, setStreak, streakOf, profileOf, load, routes, userFromToken, addTrophies, brawlerTrophies, addStat, trophiesOf, allUsers, flush };
