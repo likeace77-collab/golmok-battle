@@ -229,6 +229,10 @@ function addEco(key, r) {
 // 드롭 보상 하나를 실제로 지급 (아이템은 무작위로 고르고, 없으면 대체 보상) → 화면에 보일 결과
 const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 function grant(e, r) {
+  if (r.item === 'pin' || r.item === 'spray' || r.item === 'icon') return grant(e, { ...E.FALLBACK[r.item], why: `${r.item === 'pin' ? (r.r || '') + ' 핀' : r.item === 'spray' ? '스프레이' : '플레이어 아이콘'} — 이미 다 있어서 대체` });
+  if (r.item === 'skin') return grant(e, { ...E.FALLBACK.skin[r.r], why: `${r.r} 스킨 — 아직 스킨이 없어서 대체` });
+  if (r.item === 'hyper') return grant(e, { ...E.FALLBACK.hyper, why: '하이퍼차지 — 아직 없어서 대체' });
+  if (r.item === 'buffie') return grant(e, { ...E.FALLBACK.buffie, why: '버피 — 아직 없어서 대체' });
   if (r.item === 'brawler') {
     const pool = Object.keys(BRAWLERS).filter((id) => playable(id) && !BRAWLERS[id].wip && BRAWLERS[id].rarity === r.r && !e.own[id]);
     if (pool.length) { const id = pickOne(pool); e.own[id] = { lv: 1, g: [], sp: [], gear: [] }; return { brawler: id, r: r.r }; }
@@ -244,8 +248,8 @@ function grant(e, r) {
     if (opts.length) { const [id, v] = pickOne(opts); (g ? e.own[id].g : e.own[id].sp).push(v); return g ? { gadget: [id, v] } : { sp: [id, v] }; }
     return grant(e, { ...E.FALLBACK[r.item], why: (g ? '가젯' : '스타파워') + ' 대체' });
   }
-  e.coins += r.coins || 0; e.pp += r.pp || 0; e.gems += r.gems || 0; e.credits += r.credits || 0;
-  return { coins: r.coins, pp: r.pp, gems: r.gems, credits: r.credits, why: r.why };
+  e.coins += r.coins || 0; e.pp += r.pp || 0; e.gems += r.gems || 0; e.credits += r.credits || 0; e.bling += r.bling || 0; e.xpd += r.xpd || 0;
+  return { coins: r.coins, pp: r.pp, gems: r.gems, credits: r.credits, bling: r.bling, xpd: r.xpd, why: r.why };
 }
 // 이긴 판 → 일일 승리 보상 (하루 6승까지). 반환: { n, type, drops: [{ kind, rarity, split, got: [...] }] } 또는 null
 function dailyWin(key) {

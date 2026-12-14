@@ -39,23 +39,26 @@ const RAR_ORDER = ['rare', 'super', 'epic', 'mythic', 'legendary', 'ultra'];
 const RAR_NAME = { rare: '희귀', super: '초희귀', epic: '영웅', mythic: '신화', legendary: '전설', ultra: '울트라' };
 const RAR_COLOR = { rare: '#5ad36a', super: '#3a9cff', epic: '#b05aff', mythic: '#ff4a5a', legendary: '#ffc23a', ultra: '#ff4fa8' };
 const STARR_RARITY = [['rare', 50], ['super', 28], ['epic', 15], ['mythic', 5], ['legendary', 2]];
+// 스타 드롭 확률표 = 브롤스타즈 공식 표 그대로 (행 하나도 안 빼고). 우리 게임에 없는 건 브롤의 대체 보상으로 지급:
+// 핀·스프레이·플레이어 아이콘은 이미 다 가지고 있으니 블링 50, 스킨은 없어서 블링 200/500, 하이퍼차지는 코인 1000
 const STARR_TABLE = {
-  rare: [[{ coins: 50 }, 41.8605], [{ pp: 25 }, 32.5581], [{ credits: 10 }, 2.3256]],
-  super: [[{ coins: 100 }, 42.3841], [{ pp: 50 }, 33.1126], [{ credits: 30 }, 3.3113]],
-  epic: [[{ coins: 200 }, 22.2222], [{ pp: 100 }, 22.2222], [{ credits: 150 }, 5.5556]],
-  mythic: [[{ coins: 500 }, 11.1111], [{ item: 'gadget' }, 18.5185], [{ pp: 200 }, 22.2222], [{ credits: 150 }, 7.4074], [{ item: 'brawler', r: 'epic' }, 10.3704], [{ item: 'brawler', r: 'mythic' }, 2.963]],
-  legendary: [[{ item: 'sp' }, 42.6829], [{ item: 'brawler', r: 'epic' }, 18.2927], [{ item: 'brawler', r: 'mythic' }, 6.0976], [{ item: 'brawler', r: 'legendary' }, 2.439], [{ coins: 1000, why: '하이퍼차지 대체' }, 18.2927]],
+  rare: [[{ bling: 20 }, 2.33], [{ coins: 50 }, 41.86], [{ credits: 10 }, 2.33], [{ pp: 25 }, 32.56], [{ xpd: 100 }, 20.93]],
+  super: [[{ bling: 50 }, 3.31], [{ coins: 100 }, 42.38], [{ credits: 30 }, 3.31], [{ pp: 50 }, 33.11], [{ xpd: 100 }, 13.25], [{ item: 'pin', r: '일반' }, 3.31], [{ item: 'spray' }, 1.32]],
+  epic: [[{ coins: 200 }, 22.22], [{ credits: 150 }, 5.56], [{ pp: 100 }, 22.22], [{ xpd: 100 }, 11.11], [{ item: 'pin', r: '일반' }, 16.67], [{ item: 'pin', r: '희귀' }, 5.56], [{ item: 'spray' }, 16.67]],
+  mythic: [[{ coins: 500 }, 11.11], [{ credits: 150 }, 7.41], [{ pp: 200 }, 22.22], [{ item: 'brawler', r: 'epic' }, 10.37], [{ item: 'brawler', r: 'mythic' }, 2.96], [{ item: 'skin', r: '초희귀' }, 1.48], [{ item: 'pin', r: '희귀' }, 7.41], [{ item: 'pin', r: '영웅' }, 3.7], [{ item: 'gadget' }, 18.52], [{ item: 'spray' }, 7.41], [{ item: 'icon' }, 7.41]],
+  legendary: [[{ item: 'brawler', r: 'epic' }, 18.29], [{ item: 'brawler', r: 'mythic' }, 6.1], [{ item: 'brawler', r: 'legendary' }, 2.44], [{ item: 'skin', r: '영웅' }, 12.2], [{ item: 'sp' }, 42.68], [{ item: 'hyper' }, 18.29]],
 };
 const CHAOS_RARITY = [['super', 52], ['epic', 28], ['mythic', 12], ['legendary', 6], ['ultra', 2]];
 const CHAOS_SPLIT = [[1, 70], [2, 20], [4, 8], [8, 2]];   // 쪼개진 드롭은 모두 같은 등급, 하나에 보상 1개
+// 카오스 드롭 확률표 = 브롤스타즈 공식 표 그대로. 없는 보상은 대체 보상 (스킨 → 블링, 하이퍼차지 → 코인 1000, 버피 → PP 1000)
 const CHAOS_TABLE = {
-  super: [[{ coins: 100 }, 51.61], [{ pp: 50 }, 40.32], [{ credits: 30 }, 4.03]],
-  epic: [[{ coins: 200 }, 40], [{ pp: 100 }, 40], [{ credits: 150 }, 10]],
-  mythic: [[{ coins: 500 }, 14.56], [{ pp: 200 }, 29.13], [{ credits: 150 }, 9.71], [{ item: 'gadget' }, 24.27], [{ item: 'brawler', r: 'epic' }, 13.59], [{ item: 'brawler', r: 'mythic' }, 3.88]],
-  legendary: [[{ item: 'sp' }, 42.68], [{ item: 'brawler', r: 'epic' }, 18.29], [{ item: 'brawler', r: 'mythic' }, 6.1], [{ item: 'brawler', r: 'legendary' }, 2.44], [{ coins: 1000, why: '하이퍼차지 대체' }, 18.29]],
-  ultra: [[{ item: 'brawler', r: 'mythic' }, 24.75], [{ item: 'brawler', r: 'legendary' }, 10.7], [{ item: 'brawler', r: 'ultra' }, 0.53], [{ coins: 1000, why: '하이퍼차지 대체' }, 24.75], [{ pp: 1000, why: '버피 대체' }, 24.75]],
+  super: [[{ coins: 100 }, 51.61], [{ pp: 50 }, 40.32], [{ credits: 30 }, 4.03], [{ bling: 50 }, 4.03]],
+  epic: [[{ coins: 200 }, 40], [{ pp: 100 }, 40], [{ credits: 150 }, 10], [{ item: 'skin', r: '희귀' }, 10]],
+  mythic: [[{ coins: 500 }, 15], [{ item: 'gadget' }, 25], [{ pp: 200 }, 30], [{ credits: 150 }, 10], [{ item: 'brawler', r: 'epic' }, 14], [{ item: 'brawler', r: 'mythic' }, 4], [{ item: 'skin', r: '초희귀' }, 2]],
+  legendary: [[{ item: 'sp' }, 42.68], [{ item: 'hyper' }, 18.29], [{ item: 'brawler', r: 'epic' }, 18.29], [{ item: 'brawler', r: 'mythic' }, 6.1], [{ item: 'brawler', r: 'legendary' }, 2.44], [{ item: 'skin', r: '영웅' }, 12.2]],
+  ultra: [[{ item: 'hyper' }, 26.74], [{ item: 'brawler', r: 'mythic' }, 26.74], [{ item: 'brawler', r: 'legendary' }, 10.7], [{ item: 'brawler', r: 'ultra' }, 0.53], [{ item: 'skin', r: '영웅' }, 5.35], [{ item: 'skin', r: '신화' }, 2.14], [{ item: 'skin', r: '전설' }, 1.07], [{ item: 'buffie' }, 26.74]],
 };
-const FALLBACK = { gadget: { coins: 500 }, sp: { coins: 1000 }, brawler: { rare: { credits: 100 }, super: { credits: 200 }, epic: { credits: 500 }, mythic: { credits: 1000 }, legendary: { credits: 1000 }, ultra: { credits: 1500 } } };
+const FALLBACK = { pin: { bling: 50 }, spray: { bling: 50 }, icon: { bling: 50 }, skin: { '희귀': { bling: 100 }, '초희귀': { bling: 200 }, '영웅': { bling: 500 }, '신화': { bling: 1000 }, '전설': { bling: 2000 } }, hyper: { coins: 1000 }, buffie: { pp: 1000 }, gadget: { coins: 500 }, sp: { coins: 1000 }, brawler: { rare: { credits: 100 }, super: { credits: 200 }, epic: { credits: 500 }, mythic: { credits: 1000 }, legendary: { credits: 1000 }, ultra: { credits: 1500 } } };
 const wpick = (rows) => { let r = Math.random() * rows.reduce((a, x) => a + x[1], 0); for (const x of rows) if ((r -= x[1]) < 0) return x[0]; return rows[rows.length - 1][0]; };
 // 드롭 하나 굴리기 → { kind, rarity, rewards: [보상 틀 …] } (카오스는 쪼개지면 보상 여러 개)
 function rollDrop(kind) {
@@ -81,7 +84,7 @@ const kstDay = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(
 function ecoOf(u) {
   if (!u.eco) u.eco = { coins: 0, pp: 0, gems: 0, credits: 0, fame: 0, own: {} };
   const e = u.eco;
-  e.credits ||= 0; e.fame ||= 0;
+  e.credits ||= 0; e.fame ||= 0; e.bling ||= 0; e.xpd ||= 0;   // 블링 · XP 더블러(XP 2배 남은 양)
   if ((e.gv || 0) < 2) {                  // 기어 개편 정산: 없어진 궁극기 기어 → 2000 코인 환불, 가젯 기어는 1500 → 1000이라 500 환불
     for (const o of Object.values(e.own || {})) { if (!o.gear) continue; if (o.gear.includes('super')) { o.gear = o.gear.filter((x) => x !== 'super'); e.coins += 2000; } if (o.gear.includes('gadget')) e.coins += 500; }
     e.gv = 2;

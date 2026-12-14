@@ -79,6 +79,7 @@
   .dcap small { display: block; opacity: .7; margin-top: 14px; }
   .dcap .drew { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 12px; font-size: 18px; animation: dPop .3s; }
   @keyframes dPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .dcap.up .dball { animation: dUp .45s, dWob 1s .45s infinite; } @keyframes dUp { 0% { transform: scale(1.5); filter: brightness(3); } }
   @keyframes dWob { 50% { transform: scale(1.06) rotate(-4deg); } } @keyframes dSpin { to { transform: rotate(405deg); } }
   .bcard .lk { position: absolute; inset: 0 0 30px; background: rgba(10,10,25,.55); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; gap: 2px; }
   .bcard .lk b { font-size: 26px; }
@@ -3878,7 +3879,8 @@ const STARTER_ID = () => EC().STARTER || 'hyeonwoo';
 const myEco = () => (account && account.eco) || null;
 const ownB = (id) => { const e = myEco(); if (e) return e.own[id] || null; return id === STARTER_ID() ? { lv: 1, g: [], sp: [], gear: [] } : null; };   // 게스트는 서현우 1레벨만
 const nf = (n) => (n || 0).toLocaleString('ko-KR');
-const CUR = { coins: ['🪙', '코인', '#ffd84a'], pp: ['⚡', 'PP', '#c67bff'], gems: ['💎', '보석', '#5ef08a'], credits: ['🎟️', '크레딧', '#ff9a3c'] };
+const CUR = { coins: ['🪙', '코인', '#ffd84a'], pp: ['⚡', 'PP', '#c67bff'], gems: ['💎', '보석', '#5ef08a'], credits: ['🎟️', '크레딧', '#ff9a3c'], bling: ['✨', '블링', '#ff7ad9'] };
+const ECO_EXTRA = { xpd: ['⏫', 'XP 더블러', '#7ad9ff'] };   // 보상 화면에만
 const lvMulC = (lv) => 1 + (EC().LV_BONUS || 0.1) * ((lv || 1) - 1);
 const gearSlotsC = (lv) => (EC().GEAR_SLOT_LV || [8, 10]).filter((x) => lv >= x).length;
 function untilMidnightKST() { const t = Date.now() + 9 * 3600e3, left = 864e5 - (t % 864e5); const h = Math.floor(left / 3600e3), m = Math.floor((left % 3600e3) / 60000); return `${h}시간 ${m}분`; }
@@ -3909,6 +3911,13 @@ function refreshEco() {
   $('dailyBox').innerHTML = `<div class="dh">🎁 오늘의 승리 <b>${d.wins}/${EC().DAILY_MAX}</b>${d.type !== 'normal' ? ` <i>${d.type === 'super' ? '🌟' : '🍀'} ${DN[d.type]}</i>` : ''}</div><div class="dr">${D[d.type].map(([k, n], i) => `<span class="${i < d.wins ? 'done' : ''} ${k}">${k === 'chaos' ? '🌀' : '⭐'}${n > 1 ? '×' + n : ''}</span>`).join('')}</div><small>⏰ ${untilMidnightKST()} 뒤 초기화</small>`;
 }
 setInterval(() => { if (mode !== 'game' && myEco()) refreshEco(); }, 30000);
+const rowName = (r) => r.item === 'brawler' ? `무작위 ${EC().RAR_NAME[r.r]} 브롤러` : r.item === 'gadget' ? '무작위 가젯' : r.item === 'sp' ? '무작위 스타파워' : r.item === 'hyper' ? '무작위 하이퍼차지' : r.item === 'buffie' ? '버피' : r.item === 'skin' ? `${r.r} 스킨` : r.item === 'pin' ? `무작위 ${r.r} 핀` : r.item === 'spray' ? '무작위 스프레이' : r.item === 'icon' ? '무작위 플레이어 아이콘'
+  : (() => { const AL = { ...CUR, ...ECO_EXTRA }, k = Object.keys(AL).find((c) => r[c]); return `${AL[k][1]} ${nf(r[k])}`; })();
+function dropTable(title, T) {
+  const cols = Object.keys(T), names = [];
+  for (const c of cols) for (const [r] of T[c]) { const n = rowName(r); if (!names.includes(n)) names.push(n); }
+  return `<div style="margin-top:8px;font-weight:900">${title}</div><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:11px;width:100%"><tr><th style="text-align:left">보상</th>${cols.map((c) => `<th style="color:${EC().RAR_COLOR[c]}">${EC().RAR_NAME[c]}</th>`).join('')}</tr>${names.map((n) => `<tr style="border-top:1px solid rgba(255,255,255,.15)"><td>${n}</td>${cols.map((c) => { const x = T[c].find(([r]) => rowName(r) === n); return `<td style="text-align:center">${x ? x[1].toFixed(2) + '%' : ''}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
+}
 $('dailyBox').onclick = () => {
   const d = myEco() && myEco().daily; if (!d) return;
   const E2 = EC(), D = E2.DAILY;
@@ -3916,7 +3925,9 @@ $('dailyBox').onclick = () => {
   modal(`<h3 class="stroke">🎁 일일 승리 보상</h3><div style="text-align:left;font-size:13px;line-height:1.7">
     하루 첫 <b>${E2.DAILY_MAX}승</b>마다 보상 (매일 0시 초기화). 오늘은 <b>${E2.DAY_NAME[d.type]}</b> 날!<br>
     ${Object.entries(D).map(([t, row]) => `<b>${E2.DAY_NAME[t]}</b> (${E2.DAY_TYPES.find((x) => x[0] === t)[1]}%): ${row.map(([k, n], i) => `${i + 1}승 ${k === 'chaos' ? '🌀카오스' : '⭐스타'}${n > 1 ? ' ×' + n : ''}`).join(', ')}`).join('<br>')}<br><br>
-    <b>⭐ 스타 드롭</b>: ${pct(E2.STARR_RARITY)}<br><b>🌀 카오스 드롭</b>: ${pct(E2.CHAOS_RARITY)}<br>카오스 드롭은 쪼개질 수 있어요: ${E2.CHAOS_SPLIT.map(([n, w]) => `${n}개 ${w}%`).join(' · ')}</div>`);
+    <b>⭐ 스타 드롭</b>: ${pct(E2.STARR_RARITY)}<br><b>🌀 카오스 드롭</b>: ${pct(E2.CHAOS_RARITY)}<br>카오스 드롭은 쪼개질 수 있어요: ${E2.CHAOS_SPLIT.map(([n, w]) => `${n}개 ${w}%`).join(' · ')}
+    ${dropTable('⭐ 스타 드롭 보상', E2.STARR_TABLE)}${dropTable('🌀 카오스 드롭 보상', E2.CHAOS_TABLE)}<small>핀·스프레이·아이콘은 이미 다 있어서 블링 50, 스킨은 블링, 하이퍼차지는 코인 1000, 버피는 PP 1000으로 대신 받아요.</small></div>`);
+  $('mBox').classList.add('wide');
 };
 // ── 드롭 열기 (판에서 이기면 서버가 보냄) ──
 let dropQ = [], dropBusy = false;
@@ -3924,8 +3935,8 @@ function rewardHTML(g) {
   if (g.brawler) return `<img src="${portrait(g.brawler)}" style="width:110px"><div>새 브롤러!<br><b style="font-size:22px">${BR[g.brawler] ? BR[g.brawler].name : g.brawler}</b></div>`;
   if (g.gadget) { const b = BR[g.gadget[0]], x = b && b.gadgets[g.gadget[1]]; return `<div style="font-size:56px">${x ? x.icon : '🔧'}</div><div>가젯 <b>${x ? x.name : ''}</b><br><small>${b ? b.name : ''}</small></div>`; }
   if (g.sp) { const b = BR[g.sp[0]], x = b && (b.starPowers || []).find((s) => s.id === g.sp[1]); return `<div style="font-size:56px">${x ? x.icon : '⭐'}</div><div>스타파워 <b>${x ? x.name : ''}</b><br><small>${b ? b.name : ''}</small></div>`; }
-  const k = Object.keys(CUR).find((c) => g[c]);
-  return `<div style="font-size:60px">${CUR[k][0]}</div><div><b style="font-size:30px;color:${CUR[k][2]}">+${nf(g[k])}</b> ${CUR[k][1]}${g.why ? `<br><small>(${g.why})</small>` : ''}</div>`;
+  const AL = { ...CUR, ...ECO_EXTRA }, k = Object.keys(AL).find((c) => g[c]);
+  return `<div style="font-size:60px">${AL[k][0]}</div><div><b style="font-size:30px;color:${AL[k][2]}">+${nf(g[k])}</b> ${AL[k][1]}${g.why ? `<br><small>(${g.why})</small>` : ''}</div>`;
 }
 function showDrops(dw) {
   if (dw && dw.eco && account) { Object.assign(account.eco, dw.eco); account.eco.daily = { ...(account.eco.daily || {}), wins: dw.n, type: dw.type }; }
@@ -3933,13 +3944,19 @@ function showDrops(dw) {
   if (dropBusy || !dropQ.length) return;
   dropBusy = true;
   const d = dropQ.shift(), E2 = EC(), col = E2.RAR_COLOR[d.rarity], el = $('dropView');
-  let step = 0;
+  // 브롤처럼: 가장 낮은 등급에서 시작해 탭할 때마다 한 단계씩 올라가다가 (결과는 서버가 이미 정함) 마지막에 쪼개지고 열림
+  const ladder = (d.kind === 'chaos' ? E2.CHAOS_RARITY : E2.STARR_RARITY).map((x) => x[0]);
+  const ups = Math.max(0, ladder.indexOf(d.rarity));
+  let cur = 0, step = 0, split = false;
   const draw = () => {
-    if (step === 0) el.innerHTML = `<div class="dcap ${d.kind}" style="--c:${col}"><div class="dball">${d.kind === 'chaos' ? '🌀' : '⭐'}</div><div class="dname stroke">${d.kind === 'chaos' ? '카오스' : '스타'} 드롭</div><div class="drar stroke" style="color:${col}">${E2.RAR_NAME[d.rarity]}</div>${d.split > 1 ? `<div class="dsplit stroke">💥 ${d.split}개로 쪼개짐!</div>` : ''}<small>탭해서 열기</small></div>`;
+    if (step === 0) { const rr = ladder[cur], c2 = E2.RAR_COLOR[rr], more = cur < ups || (d.split > 1 && !split);
+      el.innerHTML = `<div class="dcap ${d.kind}${cur ? ' up' : ''}" style="--c:${c2}"><div class="dball">${d.kind === 'chaos' ? '🌀' : '⭐'}</div><div class="dname stroke">${d.kind === 'chaos' ? '카오스' : '스타'} 드롭</div><div class="drar stroke" style="color:${c2}">${E2.RAR_NAME[rr]}</div>${split ? `<div class="dsplit stroke">💥 ${d.split}개로 쪼개짐!</div>` : ''}<small>${more ? '탭! 탭!' : '탭해서 열기'}</small></div>`; return; }
     else el.innerHTML = `<div class="dcap open" style="--c:${col}"><div class="drar stroke" style="color:${col}">${E2.RAR_NAME[d.rarity]} ${d.kind === 'chaos' ? '카오스' : '스타'} 드롭${d.got.length > 1 ? ` ${step}/${d.got.length}` : ''}</div><div class="drew stroke">${rewardHTML(d.got[step - 1])}</div><small>탭해서 ${step < d.got.length ? '다음' : dropQ.length ? '다음 드롭' : '닫기'}</small></div>`;
   };
   el.style.display = 'flex'; draw();
   el.onclick = () => {
+    if (step === 0 && cur < ups) { cur++; draw(); return; }                 // 등급 올라감
+    if (step === 0 && d.split > 1 && !split) { split = true; draw(); return; }   // 쪼개짐
     step++;
     if (step > d.got.length) { el.style.display = 'none'; dropBusy = false; if (account) refreshEco(); if (dropQ.length) showDrops(); else if (account) api('GET', '/api/me').then((r) => { account = r.user; refreshEco(); }).catch(() => {}); return; }
     draw();
