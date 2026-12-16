@@ -122,6 +122,72 @@
   #dailyBox .dr { display: flex; gap: 4px; margin: 3px 0; } #dailyBox .dr span { font-size: 15px; background: rgba(0,0,0,.35); border-radius: 6px; padding: 1px 4px; }
   #dailyBox .dr span.done { opacity: .35; filter: grayscale(1); } #dailyBox small { font-size: 10px; opacity: .8; }
   @media (orientation: portrait) { #ecoBar span { font-size: 12px; padding: 2px 6px; } }
+  /* ===== 홈 v2: 브롤스타즈 홈 배치 그대로 (가로 화면) — 크기는 화면 높이 기준 단위 --u ===== */
+  #bgrid, #bgrid *, .bsd .dd2, #dPop .pin p { touch-action: pan-x pan-y; }
+  #binfo, #bMini { display: none; }
+  @media (orientation: landscape) {
+    #lobby { --u: min(1vh, 0.43vw); }
+    #lobby .panel { border-radius: calc(var(--u) * 1); border-width: calc(var(--u) * .35); box-shadow: 0 calc(var(--u) * .6) 0 #000; background: linear-gradient(#3a3f6e, #262a4c); }
+    #lobby #topL { position: absolute; left: calc(var(--u) * 13); top: calc(var(--u) * 1.4); display: flex; gap: calc(var(--u) * 1.4); max-width: none; }
+    #lobby #profile { position: relative; left: auto; top: auto; width: calc(var(--u) * 19.5); height: calc(var(--u) * 12.5); padding: 0; justify-content: center; gap: 0; box-sizing: border-box; }
+    #lobby #profile .av { width: calc(var(--u) * 9.5); height: calc(var(--u) * 9.5); font-size: calc(var(--u) * 6.5); border-width: calc(var(--u) * .35); border-radius: calc(var(--u) * .6); }
+    #lobby #profile > div:not(.av):not(.fbadge) { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * -.2); text-align: center; } #lobby #profile .pn { font-size: calc(var(--u) * 1.7); } #lobby #profile .tr { display: none; }
+    #lobby #profile .fbadge { left: calc(var(--u) * -1); top: calc(var(--u) * -1); font-size: calc(var(--u) * 3.4); }
+    #lobby #troBox { width: calc(var(--u) * 28.5); height: calc(var(--u) * 12.5); min-width: 0; padding: 0 calc(var(--u) * 1.4); box-sizing: border-box; }
+    #lobby #troBox .tic { left: calc(var(--u) * 1); top: calc(var(--u) * 1.2); font-size: calc(var(--u) * 5.6); } #lobby #troBox b { margin-left: calc(var(--u) * 9); font-size: calc(var(--u) * 4.4); line-height: 1.1; }
+    #lobby #troBox .tbar { margin-left: calc(var(--u) * .5); margin-top: calc(var(--u) * 1); height: calc(var(--u) * 2.4); border-width: calc(var(--u) * .3); border-radius: calc(var(--u) * .5); }
+    #lobby #rankedBtn { width: calc(var(--u) * 12.5); height: calc(var(--u) * 12.5); font-size: calc(var(--u) * 6.5); box-sizing: border-box; } #lobby #rankedBtn small { font-size: calc(var(--u) * 1.5); }
+    #lobby #topR { top: 0; right: calc(var(--u) * 1.5); gap: calc(var(--u) * 1.5); align-items: flex-start; flex-direction: row; }
+    #lobby #ecoBar { gap: calc(var(--u) * 1); flex-direction: row; margin-top: calc(var(--u) * .4); }
+    #lobby #ecoBar span { background: linear-gradient(90deg, rgba(0,0,0,.75), rgba(0,0,0,.55)); border: 0; border-radius: 0 0 calc(var(--u) * 1.2) calc(var(--u) * 1.2); box-shadow: none; padding: calc(var(--u) * .6) calc(var(--u) * 2) calc(var(--u) * .6) calc(var(--u) * .6); font-size: calc(var(--u) * 3.6); gap: calc(var(--u) * 1.2); transform: skewX(-8deg); }
+    #lobby #ecoBar b { color: #fff; }
+    #lobby #menuBtn { width: calc(var(--u) * 12.5); height: calc(var(--u) * 8); font-size: calc(var(--u) * 5); margin-top: calc(var(--u) * 1.2); }
+    #lobby .lb { width: calc(var(--u) * 14.5); height: calc(var(--u) * 10); padding: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: calc(var(--u) * .9); font-size: calc(var(--u) * 2.4); overflow: visible; }
+    #lobby .lb .ic { font-size: calc(var(--u) * 6); position: absolute; top: calc(var(--u) * -1.6); left: 50%; transform: translateX(-50%); filter: drop-shadow(0 calc(var(--u) * .4) 0 #000); }
+    #lobby .lbadge { font-size: calc(var(--u) * 2.2); min-width: calc(var(--u) * 4); height: calc(var(--u) * 4); line-height: calc(var(--u) * 3.4); border-radius: 50%; right: calc(var(--u) * -1.5); top: calc(var(--u) * -1.5); }
+    #lobby #lbtns { left: calc(var(--u) * 13); top: calc(var(--u) * 18.5); gap: calc(var(--u) * 3); overflow: visible; max-height: none; padding: 0; }
+    #lobby #rbtns { right: calc(var(--u) * 2.5); top: calc(var(--u) * 15); gap: calc(var(--u) * 2.4); }
+    #lobby #openPlayers small { position: absolute; left: calc(var(--u) * -2); top: calc(var(--u) * -1); font-size: calc(var(--u) * 2.2); background: #3ce07f; color: #000; border: 2px solid #000; border-radius: 50%; width: calc(var(--u) * 4); height: calc(var(--u) * 4); text-shadow: none; -webkit-text-stroke: 0; } #lobby #openPlayers small i { display: none; }
+    #lobby #rbtns #patchBtn { padding: 0 0 calc(var(--u) * .9); font-size: calc(var(--u) * 2.4); } #lobby #patchBtn b { left: calc(var(--u) * -2); right: auto; top: calc(var(--u) * -1.5); background: #3ce07f; color: #000; }
+    #lobby #showName { display: none; }
+    #lobby #binfo { display: flex; position: absolute; left: 50%; top: calc(var(--u) * 11); transform: translateX(-50%); align-items: center; gap: calc(var(--u) * 1); pointer-events: auto; cursor: pointer; }
+    #binfo .rk { position: relative; display: flex; align-items: center; } #binfo .rk .ti { font-size: calc(var(--u) * 7.5); z-index: 1; filter: drop-shadow(0 calc(var(--u) * .4) 0 #000); }
+    #binfo .rk .tb { margin-left: calc(var(--u) * -2.5); padding: calc(var(--u) * .5) calc(var(--u) * 2) calc(var(--u) * .5) calc(var(--u) * 3.5); background: linear-gradient(90deg, #6a1fc8, #3c1a8a); border: calc(var(--u) * .3) solid #000; border-radius: calc(var(--u) * .6); font-size: calc(var(--u) * 3.4); font-weight: 900; min-width: calc(var(--u) * 12); }
+    #binfo .lvf { width: calc(var(--u) * 6.5); height: calc(var(--u) * 6.5); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; border: calc(var(--u) * .35) solid #000; background: radial-gradient(circle at 50% 65%, #fff 0 34%, #d24cff 36%, #7a1fd0); display: flex; align-items: center; justify-content: center; font-size: calc(var(--u) * 3.2); font-weight: 900; color: #3a0a6a; text-shadow: none; -webkit-text-stroke: 0; }
+    #binfo .lo { display: grid; grid-template-columns: repeat(2, calc(var(--u) * 5)); gap: calc(var(--u) * .5); padding: calc(var(--u) * .8); background: rgba(120,190,255,.35); border: calc(var(--u) * .3) solid rgba(255,255,255,.6); border-radius: calc(var(--u) * .8); }
+    #binfo .lo i { font-style: normal; width: calc(var(--u) * 5); height: calc(var(--u) * 5); display: flex; align-items: center; justify-content: center; font-size: calc(var(--u) * 3.2); border-radius: 50%; background: rgba(0,0,0,.3); }
+    #binfo .lo i.g { background: radial-gradient(#9dff7a, #2fb84a); } #binfo .lo i.s { background: radial-gradient(#fff07a, #f0a020); } #binfo .lo i.r { background: radial-gradient(#9fe7ff, #2f8fd8); border-radius: 22%; width: calc(var(--u) * 3.8); height: calc(var(--u) * 3.8); font-size: calc(var(--u) * 2.4); justify-self: center; align-self: center; }
+    #lobby .pslot { width: calc(var(--u) * 10); height: calc(var(--u) * 8); margin-top: calc(var(--u) * -4); font-size: calc(var(--u) * 6); border-width: calc(var(--u) * .4); border-radius: calc(var(--u) * 1); }
+    #lobby #pslotL { left: calc(50% - var(--u) * 44); } #lobby #pslotR { left: calc(50% + var(--u) * 34); }
+    #lobby #skinBtn { left: calc(50% - var(--u) * 23); bottom: auto; top: calc(var(--u) * 60); width: calc(var(--u) * 11); height: calc(var(--u) * 8); font-size: calc(var(--u) * 5); }
+    #lobby #botL { left: calc(var(--u) * 12.5); bottom: calc(var(--u) * 2.5); gap: calc(var(--u) * 1.8); align-items: flex-end; }
+    #lobby #eventBtn { position: absolute; left: 0; bottom: calc(var(--u) * 19.5); width: calc(var(--u) * 28); height: calc(var(--u) * 13); font-size: calc(var(--u) * 2); box-sizing: border-box; } #lobby #eventBtn b { font-size: calc(var(--u) * 3.2); } #lobby #eventBtn small { font-size: calc(var(--u) * 1.8); }
+    #lobby #openPass { width: calc(var(--u) * 26); height: calc(var(--u) * 15.5); padding: calc(var(--u) * .8) calc(var(--u) * 1); box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; }
+    #lobby #openPass .tk { font-size: calc(var(--u) * 7.5); } #lobby #openPass .pt1 { gap: calc(var(--u) * 1); } #lobby #openPass .pt1 b { font-size: calc(var(--u) * 4.4); padding: 0 calc(var(--u) * 1); border-radius: calc(var(--u) * .8); }
+    #lobby #openPass .pxp { font-size: calc(var(--u) * 2.6); gap: calc(var(--u) * .6); } #lobby #openPass .pxp div { height: calc(var(--u) * 2.6); } #lobby #openPass .pxp span { background: #fff; color: #000; border-radius: calc(var(--u) * .5); padding: 0 calc(var(--u) * .5); text-shadow: none; -webkit-text-stroke: 0; } #lobby #openPass .pxp small { font-size: calc(var(--u) * 2.4); }
+    #lobby #questBtn { width: calc(var(--u) * 15.5); height: calc(var(--u) * 11); padding: 0 0 calc(var(--u) * .9); box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: calc(var(--u) * 2.4); }
+    #lobby #questBtn .ic { font-size: calc(var(--u) * 6); position: absolute; top: calc(var(--u) * -1.8); left: 50%; transform: translateX(-50%); }
+    #lobby #questBtn em { top: calc(var(--u) * -9.5); font-size: calc(var(--u) * 2.2); padding: calc(var(--u) * .5) calc(var(--u) * 1.2); border-width: calc(var(--u) * .3); border-radius: calc(var(--u) * 1.4); }
+    #lobby #botR { right: calc(var(--u) * 1.5); bottom: calc(var(--u) * 2.5); gap: 0; }
+    #lobby #dailyBox { position: absolute; left: auto; transform: none; right: 0; bottom: calc(var(--u) * 18.5); width: calc(var(--u) * 44); height: calc(var(--u) * 11); padding: calc(var(--u) * .8); box-sizing: border-box; background: linear-gradient(#2f6cff, #1d3fc0); border-color: #000; overflow: visible; justify-content: center; }
+    #lobby #dailyBox .dh { position: absolute; top: calc(var(--u) * -4.6); left: 50%; transform: translateX(-50%); white-space: nowrap; background: #0d1540; border: calc(var(--u) * .3) solid #000; border-bottom: 0; border-radius: calc(var(--u) * 1) calc(var(--u) * 1) 0 0; padding: calc(var(--u) * .3) calc(var(--u) * 4); font-size: calc(var(--u) * 2.6); color: #ffe35a; display: block; }
+    #lobby #dailyBox .dh b, #lobby #dailyBox .dh i { font-size: calc(var(--u) * 2.2); }
+    #lobby #dailyBox .dr { display: flex; gap: calc(var(--u) * .4); margin: 0; width: 100%; height: 100%; }
+    #lobby #dailyBox .dr span { flex: 1; display: flex; align-items: center; justify-content: center; font-size: calc(var(--u) * 4); padding: 0; border-radius: calc(var(--u) * .6); background: rgba(40,90,220,.9); border: calc(var(--u) * .2) solid rgba(0,0,0,.4); position: relative; }
+    #lobby #dailyBox .dr span:first-child:not(.done) { flex: 1.6; background: linear-gradient(#7fb6ff, #3a78f0); font-size: calc(var(--u) * 6); }
+    #lobby #dailyBox .dr span em { position: absolute; right: calc(var(--u) * .3); bottom: 0; font-style: normal; font-size: calc(var(--u) * 1.8); }
+    #lobby #dailyBox small { display: none; }
+    #lobby #playWrap { gap: calc(var(--u) * 1.6); align-items: stretch; flex-direction: row; left: auto; }
+    #lobby #bMini { display: flex; position: relative; width: calc(var(--u) * 16); height: calc(var(--u) * 14); align-self: flex-end; cursor: pointer; }
+    #bMini img { position: absolute; left: calc(var(--u) * -2); bottom: 0; height: calc(var(--u) * 14); transform: scale(1.5); transform-origin: 50% 100%; filter: drop-shadow(0 calc(var(--u) * .4) 0 #000); }
+    #bMini b { position: absolute; right: 0; bottom: 0; width: calc(var(--u) * 8.5); height: calc(var(--u) * 11); display: flex; align-items: center; justify-content: center; padding-top: calc(var(--u) * 2); box-sizing: border-box; font-size: calc(var(--u) * 5.2); background: radial-gradient(ellipse at 50% 65%, #ffe14a 0 30%, #ff7a1a 55%, #e0281a 80%); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; border: calc(var(--u) * .35) solid #000; }
+    #lobby #modeBox { width: calc(var(--u) * 61); min-width: 0; height: calc(var(--u) * 14); padding: calc(var(--u) * 2.4) calc(var(--u) * 2) calc(var(--u) * .8) calc(var(--u) * 13); box-sizing: border-box; position: relative; justify-content: center; background: linear-gradient(#24284a, #171a33) !important; }
+    #lobby #modeBox::before { content: attr(data-ic); position: absolute; left: calc(var(--u) * 2); top: 50%; transform: translateY(-46%); font-size: calc(var(--u) * 8); }
+    #lobby #modeBox #mNew { position: absolute; right: calc(var(--u) * 2); top: calc(var(--u) * -3.6); font-size: calc(var(--u) * 2.3); opacity: 1; background: #000; padding: calc(var(--u) * .2) calc(var(--u) * 1.4); border-radius: calc(var(--u) * .6) calc(var(--u) * .6) 0 0; }
+    #lobby #modeBox b { font-size: calc(var(--u) * 4.4); color: #fff; } #lobby #modeBox span { font-size: calc(var(--u) * 3); color: #ffcf3a; margin-top: 0; }
+    #lobby .pbtn { width: calc(var(--u) * 44); min-width: 0; height: calc(var(--u) * 14.5); padding: 0; font-size: calc(var(--u) * 7); border-width: calc(var(--u) * .45); border-radius: calc(var(--u) * 1); box-shadow: 0 calc(var(--u) * .8) 0 #000; background: linear-gradient(#ffef4a, #ffd21f 60%, #f0b400); transform: skewX(-4deg); }
+    #lobby #status { bottom: calc(var(--u) * 18); }
+  }
   #dropView { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(60,30,120,.85), rgba(5,3,20,.95)); cursor: pointer; }
   .dcap { text-align: center; font-weight: 900; color: #fff; animation: dPop .35s; }
   .dcap .dball { width: 150px; height: 150px; margin: 0 auto 10px; border-radius: 50%; border: 5px solid #000; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 45%, #000 120%); display: flex; align-items: center; justify-content: center; font-size: 70px; box-shadow: 0 0 60px var(--c); animation: dWob 1s infinite; }
@@ -609,10 +675,11 @@
     <div class="lb panel stroke" id="patchBtn"><span class="ic">📰</span>뉴스<b id="patchNew" class="lbadge">N</b></div>
     <div class="lb panel stroke" id="openPlayers"><span class="ic">😄</span>친구<small id="onlineBtn"><i></i><span id="oCnt">-</span></small></div>
     <div class="lb panel stroke lockd" data-soon="클럽"><span class="ic">🛡️</span>클럽</div>
-    <div class="lb panel stroke lockd" data-soon="출석 보상"><span class="ic">📅</span><small>출석</small></div>
+    <div class="lb panel stroke lockd" data-soon="출석 보상"><span class="ic">📅</span>출석</div>
   </div>
   <div id="lrank" class="panel stroke" style="display:none"></div>
   <div id="showName" class="stroke"><span class="rbadge" id="sRar">전설</span><span class="role" id="sRole" style="display:none"></span><span class="role" id="sTro" style="display:none;background:linear-gradient(#ffe36b,#ffb31f);color:#3a2400"></span><div class="nm2" id="sName">정보쌤</div><div class="tt" id="sTitle"></div><div id="sLoad"></div></div>
+  <div id="binfo" class="stroke"></div>
   <div class="pslot" id="pslotL" title="친구와 같이 하기">＋</div><div class="pslot" id="pslotR" title="친구와 같이 하기">＋</div>
   <div id="skinBtn" class="panel stroke lockd" data-soon="스킨">👕</div>
   <div id="botL">
@@ -623,6 +690,7 @@
   <div id="botR">
     <div id="dailyBox" class="panel stroke" style="display:none"></div>
     <div id="playWrap">
+      <div id="bMini" class="stroke"></div>
       <div id="modeBox" class="panel stroke"><small id="mNew"></small><b id="mName">⚔️ 난투</b><span id="mDesc"></span></div>
       <button class="pbtn stroke" id="playBtn" style="color:#fff">플레이</button>
     </div>
@@ -2958,8 +3026,8 @@ function updateLobby(dt, now) {
   animateTeacher(v, { x: 0, y: 0, hp: 1, dead: false, stun: false }, dt, now);
   v.model.root.rotation.y = Math.sin(now * 0.6) * 0.35;
   const portrait = lobbyCam.aspect < 1;
-  lobbyCam.position.set(0, portrait ? 1.9 : 3.2, portrait ? 21 : 14.5);
-  lobbyCam.lookAt(0, portrait ? 1.7 : 2.9, 0);
+  lobbyCam.position.set(0, portrait ? 1.9 : 2.1, portrait ? 21 : 10.8);
+  lobbyCam.lookAt(0, portrait ? 1.7 : 1.75, 0);
 }
 
 // 브롤러 카드용 초상화 (한 번만 렌더)
@@ -4065,12 +4133,12 @@ function refreshEco() {
   setTimeout(refreshHome, 0);
   { const pf = $('profile'); let fb = pf.querySelector('.fbadge'); if (!fb) { fb = document.createElement('div'); fb.className = 'fbadge'; pf.appendChild(fb); }
     fb.textContent = e && e.fameLv >= 0 ? EC().FAME_TIERS[Math.floor(e.fameLv / 3)].icon : ''; fb.title = e && e.fameLv >= 0 ? fameName(e.fameLv) : ''; }
-  $('ecoBar').innerHTML = e ? Object.entries(CUR).filter(([k]) => k !== 'bling' && k !== 'pp').map(([k, [ic, nm, c]]) => `<span title="${nm}" style="--c:${c}">${ic}<b>${nf(e[k])}</b></span>`).join('') : '<span style="--c:#ccc">🔒 <b style="font-size:12px">로그인하면 재화를 모아요</b></span>';
+  $('ecoBar').innerHTML = e ? ['credits', 'coins', 'gems'].map((k) => [k, CUR[k]]).map(([k, [ic, nm, c]]) => `<span title="${nm}" style="--c:${c}">${ic}<b>${nf(e[k])}</b></span>`).join('') : '<span style="--c:#ccc">🔒 <b style="font-size:12px">로그인하면 재화를 모아요</b></span>';
   const d = e && e.daily, D = EC().DAILY, DN = EC().DAY_NAME || {};
   if (!d || !D) { $('dailyBox').style.display = 'none'; return; }
   $('dailyBox').style.display = 'flex';
   $('dailyBox').className = 'panel stroke dt-' + d.type;
-  $('dailyBox').innerHTML = `<div class="dh">🎁 오늘의 승리 <b>${d.wins}/${EC().DAILY_MAX}</b>${d.type !== 'normal' ? ` <i>${d.type === 'super' ? '🌟' : '🍀'} ${DN[d.type]}</i>` : ''}</div><div class="dr">${D[d.type].map(([k, n], i) => `<span class="${i < d.wins ? 'done' : ''} ${k}">${k === 'chaos' ? '🌀' : '⭐'}${n > 1 ? '×' + n : ''}</span>`).join('')}</div><small>⏰ ${untilMidnightKST()} 뒤 초기화</small>`;
+  $('dailyBox').innerHTML = `<div class="dh">일일 승리 <b>${d.wins}/${EC().DAILY_MAX}</b>${d.type !== 'normal' ? ` <i>${d.type === 'super' ? '🌟' : '🍀'} ${DN[d.type]}</i>` : ''}</div><div class="dr">${D[d.type].map(([k, n], i) => `<span class="${i < d.wins ? 'done' : ''} ${k}">${k === 'chaos' ? '🌀' : '⭐'}${n > 1 ? '<em>×' + n + '</em>' : ''}</span>`).join('')}</div><small>⏰ ${untilMidnightKST()} 뒤 초기화</small>`;
 }
 setInterval(() => { if (mode !== 'game' && myEco()) refreshEco(); }, 30000);
 const rowName = (r) => r.item === 'brawler' ? `무작위 ${EC().RAR_NAME[r.r]} 브롤러` : r.item === 'gadget' ? '무작위 가젯' : r.item === 'sp' ? '무작위 스타파워' : r.item === 'hyper' ? '무작위 하이퍼차지' : r.item === 'buffie' ? '버피' : r.item === 'skin' ? `${r.r} 스킨` : r.item === 'pin' ? `무작위 ${r.r} 핀` : r.item === 'spray' ? '무작위 스프레이' : r.item === 'icon' ? '무작위 플레이어 아이콘'
@@ -4205,6 +4273,12 @@ function refreshLobby() {
   $('sName').textContent = b.name; $('sTitle').textContent = '"' + b.title + '"';
   $('sTro').style.display = account ? 'inline-block' : 'none'; { const tr = tierOf(btOf(b.id)); $('sTro').textContent = `${tr.icon} ${tr.name} · 🏆 ${btOf(b.id)}`; $('sTro').style.background = tr.pr ? `linear-gradient(135deg, ${tr.color}, #2a1a7a)` : tr.color; $('sTro').style.color = tr.pr ? '#fff' : '#1a1200'; }
   $('sName').style.color = r.c1;
+  { const o = ownB(b.id) || { lv: 1, g: [], sp: [], gear: [] }, lo = getLO(b.id), t = btOf(b.id), tr = tierOf(t);
+    const gi = o.lv >= EC().GADGET.lv && o.g.length ? (o.g.includes(lo.g) ? lo.g : o.g[0]) : null, spi = o.lv >= EC().STARPOWER.lv && o.sp.length ? (o.sp.includes(lo.sp) ? lo.sp : o.sp[0]) : null;
+    const sp = spi != null && (b.starPowers || []).find((x) => x.id === spi), gs = lo.gears.filter((g) => o.gear.includes(g)).slice(0, gearSlotsC(o.lv)).map((g) => META.gears.find((x) => x.id === g)).filter(Boolean);
+    const lo4 = (gi != null && b.gadgets[gi] ? `<i class="g">${b.gadgets[gi].icon}</i>` : '') + (sp ? `<i class="s">${sp.icon}</i>` : '') + gs.map((g) => `<i class="r">${g.icon}</i>`).join('');
+    $('binfo').innerHTML = `<div class="rk"><span class="ti">${tr.icon}</span><span class="tb">🏆 ${t}</span></div><span class="lvf">${o.lv}</span>${lo4 ? `<div class="lo">${lo4}</div>` : ''}`;
+    $('bMini').innerHTML = `<img src="${portrait(b.id)}"><b class="stroke">${o.lv}</b>`; }
   if (b.starPowers && META.gears.length) {
     const lo = getLO(b.id), o = ownB(b.id) || { lv: 1, g: [], sp: [], gear: [] };
     const gi = o.lv >= EC().GADGET.lv ? (o.g.includes(lo.g) ? lo.g : o.g[0]) : null, spi = o.lv >= EC().STARPOWER.lv ? (o.sp.includes(lo.sp) ? lo.sp : o.sp[0]) : null;
@@ -4213,7 +4287,7 @@ function refreshLobby() {
       lo.gears.filter((g) => o.gear.includes(g)).slice(0, gearSlotsC(o.lv)).map((g) => `<span title="기어">${META.gears.find((x) => x.id === g).icon}</span>`).join('');
   }
   const M = META.modes[selMode];
-  if (M) { const sm = selMapOf(M.id); $('mName').textContent = `${M.icon} ${M.name}`; $('mDesc').textContent = M.maps.length > 1 ? '🗺️ 오늘의 맵: ' + META.maps[sm].name : M.desc.split('.')[0]; $('modeBox').style.background = `linear-gradient(${M.color}, #2b2c58)`; }
+  if (M) { const sm = selMapOf(M.id); $('mName').textContent = `${M.icon} ${M.name}`; $('modeBox').dataset.ic = M.icon; if (matchMedia('(orientation: landscape)').matches) $('mName').textContent = M.name; $('mDesc').textContent = M.maps.length > 1 ? '🗺️ 오늘의 맵: ' + META.maps[sm].name : M.desc.split('.')[0]; $('modeBox').style.background = `linear-gradient(${M.color}, #2b2c58)`; }
   setShowcase(b.id);
   $('playBtn').textContent = party && !amLeader() ? '방장 대기' : '플레이';
 }
@@ -4476,6 +4550,8 @@ function refreshHome() {
   } else { $('ptTier').textContent = '-'; $('ptXp').textContent = '로그인'; $('qBadge').style.display = $('bBadge').style.display = 'none'; $('qTime').textContent = ''; }
 }
 $('openB').onclick = () => { buildGrid(); $('bscreen').style.display = 'flex'; };
+$('binfo').onclick = $('bMini').onclick = () => { buildGrid(); $('bscreen').style.display = 'flex'; openDetail(selected); };
+$('bgrid').addEventListener('wheel', (ev) => { if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { $('bgrid').scrollLeft += ev.deltaY; ev.preventDefault(); } }, { passive: false });
 $('bBack').onclick = $('bHome').onclick = () => { $('bscreen').style.display = 'none'; };
 $('bSearchIn').oninput = () => { bSearch = $('bSearchIn').value; buildGrid(); };
 $('openHelp').onclick = () => modal(`<h3 class="stroke">조작법</h3><div id="help">
