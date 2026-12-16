@@ -191,7 +191,7 @@
   .bc2 .rk { position: absolute; left: 0; right: 34px; bottom: 0; height: 16px; background: rgba(20,10,50,.85); display: flex; align-items: center; gap: 4px; padding-left: 2px; font-size: 12px; }
   .bc2 .rk .tb { font-size: 13px; } .bc2 .rk em { flex: 1; height: 5px; background: #222; margin-right: 6px; border-radius: 3px; overflow: hidden; } .bc2 .rk em i { display: block; height: 100%; background: #4fb8ff; }
   .bc2.sel { outline: 3px solid #fff; } .bc2 .ck2 { position: absolute; left: 6px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #3ce07f; border: 2px solid #000; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; }
-  .bc2.lockc, .bc2.soonc { background: #5a1212; } .bc2.lockc img, .bc2.soonc img { position: absolute; left: 6px; top: -6%; height: 120%; filter: brightness(.45) sepia(.6) hue-rotate(-30deg); }
+  .bc2.lockc img, .bc2.soonc img { position: absolute; left: 6px; top: -6%; height: 120%; filter: brightness(.42) sepia(.7) hue-rotate(-28deg) saturate(1.4); }
   .bc2.lockc .nm, .bc2.soonc .nm { right: 10px; bottom: 26px; } .bc2 .lk2 { position: absolute; left: 6px; bottom: 4px; font-weight: 900; font-size: 13px; display: flex; gap: 6px; } .bc2 .lk2 span { background: rgba(0,0,0,.5); border-radius: 6px; padding: 0 5px; }
   .famec { width: 180px; flex: 1; border: 3px solid #000; border-radius: 14px; background: linear-gradient(var(--f1, #1a2a7a), var(--f2, #0d1650)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; padding: 10px; text-align: center; font-weight: 900; }
   .famec b { font-size: 22px; } .famec .fglobe { font-size: 70px; filter: drop-shadow(0 0 14px rgba(120,220,255,.8)); } .famec small { font-size: 12px; }
@@ -219,15 +219,15 @@
   .bsd .dtop { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: rgba(8,20,70,.55); }
   .bsd .deco { margin-left: auto; display: flex; gap: 6px; } .bsd .deco span { background: rgba(0,0,0,.5); border: 2px solid #000; border-radius: 8px; padding: 1px 7px; font-weight: 900; font-size: 13px; }
   .bsd .dleft { position: absolute; left: 10px; top: 62px; width: 30%; max-width: 330px; display: flex; flex-direction: column; gap: 8px; z-index: 2; }
-  .bsd .dban { display: flex; align-items: center; gap: 8px; background: linear-gradient(90deg, #ffd23a, #ffb020); color: #fff; border: 3px solid #000; border-radius: 6px 30px 6px 6px; padding: 4px 10px; transform: skewX(-6deg); box-shadow: 0 4px 0 #000; }
-  .bsd .dban b { font-size: 24px; display: block; line-height: 1.1; } .bsd .dban small { font-size: 12px; color: #000; text-shadow: none; -webkit-text-stroke: 0; font-weight: 900; }
+  .bsd .dban { display: flex; align-items: center; gap: 8px; background: var(--rb); color: #fff; border: 3px solid #000; border-radius: 6px 30px 6px 6px; padding: 4px 10px; transform: skewX(-6deg); box-shadow: 0 4px 0 #000; }
+  .bsd .dban b { font-size: 24px; display: block; line-height: 1.1; } .bsd .dban small { font-size: 12px; font-weight: 900; }
   .bsd .lvc { min-width: 34px; height: 34px; border-radius: 50%; border: 3px solid #000; background: radial-gradient(circle at 40% 35%, #ff9cff, #a028d8); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 17px; color: #fff; }
   .bsd .drank { display: flex; align-items: center; gap: 6px; } .bsd .drank .tb { font-size: 30px; filter: drop-shadow(0 2px 0 #000); }
   .bsd .tbr { position: relative; flex: 1; max-width: 190px; height: 22px; background: #0b1440; border: 3px solid #000; border-radius: 6px; overflow: hidden; } .bsd .tbr i { position: absolute; inset: 0 auto 0 0; background: #4fb8ff; } .bsd .tbr span { position: relative; display: block; text-align: center; font-weight: 900; font-size: 13px; }
   .bsd .dq2 { color: #ffe35a; font-weight: 900; font-size: 14px; } .bsd .dd2 { font-size: 12.5px; line-height: 1.45; background: rgba(0,0,0,.25); border-radius: 8px; padding: 6px 8px; max-height: 26vh; overflow: auto; }
   .bsd .dinfo { align-self: flex-start; border: 2px solid #000; border-radius: 8px; background: #0b1440; color: #fff; font-weight: 900; padding: 3px 10px; cursor: pointer; }
   .bsd .dmid { position: absolute; left: 30%; right: 33%; top: 56px; bottom: 60px; display: flex; align-items: center; justify-content: center; }
-  .bsd .dmid::before { content: ''; position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0) 70%); }
+  .bsd .dmid::before { content: ''; position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff 0%, var(--glow, #fff) 30%, rgba(255,255,255,0) 70%); opacity: .75; }
   .bsd .dmid img { position: relative; max-height: 100%; max-width: 100%; filter: drop-shadow(0 10px 8px rgba(0,0,0,.4)); }
   .bsd .dright { position: absolute; right: 10px; top: 58px; width: 32%; max-width: 360px; display: flex; flex-direction: column; gap: 8px; }
   .dslots { display: flex; gap: 4px; justify-content: space-between; }
@@ -3986,6 +3986,9 @@ const RAR = {
   ultra: { label: '울트라', c1: '#ff6fb0', c2: '#b3123a', g: 'linear-gradient(135deg, #ff3b5c, #ff7ad9 35%, #ffd36b 55%, #ff3b5c 75%, #8a0f2e)' },   // 브롤스타즈 울트라(구 울트라 전설)
 };
 const rg = (r) => r.g || `linear-gradient(${r.c1}, ${r.c2})`;
+// 브롤스타즈 카드처럼: 등급색 바탕 + 왼쪽은 비스듬히 조금 어둡게 (잠긴 카드는 검붉게 덮음)
+const RSOLID = { rare: '#3ddc4a', super: '#2b8cff', epic: '#b23cff', mythic: '#ff2b3a', legendary: '#ffdf2a', ultra: '' };
+const rcard = (b, locked) => { const r = rar(b), base = b.rarity in RSOLID ? RSOLID[b.rarity] : r.c2; return `${locked ? 'linear-gradient(rgba(70,0,8,.66), rgba(50,0,6,.74)), ' : ''}linear-gradient(115deg, rgba(0,0,0,.3) 0 44%, rgba(0,0,0,0) 44.3%), ${base ? `linear-gradient(${base}, ${base})` : 'linear-gradient(100deg, #ff2f5a 25%, #ff6fd2 55%, #ffd34a 88%)'}`; };
 // 폼이 있는 브롤러(편도준): 지금 폼의 스킬로
 const FORMC = {};
 function bOf(p) { const b = p && BR[p.b]; if (!b || !b.forms || !p.fm) return b; const k = p.b + p.fm; return FORMC[k] || (FORMC[k] = { ...b, ...b.forms[p.fm] }); }
@@ -4233,9 +4236,9 @@ let bSortMode = (() => { try { return localStorage.getItem('bSort') || 'rar'; } 
 let bSearch = '';
 function bcardHTML(id) {
   const b = BR[id], r = rar(b), ob = ownB(id), E2 = EC(), t = btOf(id), tr = tierOf(t);
-  if (!ob) return `<div class="bc2 lockc" data-id="${id}"><img src="${portrait(id)}"><div class="nm stroke">${b.name}</div><div class="lk2 stroke">🔒 <span>💎 ${E2.BRAWLER_GEMS[b.rarity]}</span><span>🎟️ ${nf(E2.BRAWLER_CREDITS[b.rarity])}</span></div></div>`;
+  if (!ob) return `<div class="bc2 lockc" data-id="${id}" style="background:${rcard(b, true)}"><img src="${portrait(id)}"><div class="nm stroke">${b.name}</div><div class="lk2 stroke">🔒 <span>💎 ${E2.BRAWLER_GEMS[b.rarity]}</span><span>🎟️ ${nf(E2.BRAWLER_CREDITS[b.rarity])}</span></div></div>`;
   const g = b.gadgets.some((x, i) => ob.g.includes(i)), sp = (b.starPowers || []).some((x) => ob.sp.includes(x.id)), gr = ob.gear.length > 0;
-  return `<div class="bc2${id === selected ? ' sel' : ''}" data-id="${id}" style="--rc1:${r.c1};--rc2:${r.c2}"><div class="art"><img src="${portrait(id)}"></div><div class="nm stroke">${b.name}</div>
+  return `<div class="bc2${id === selected ? ' sel' : ''}" data-id="${id}" style="background:${rcard(b)}"><div class="art"><img src="${portrait(id)}"></div><div class="nm stroke">${b.name}</div>
     <div class="side"><span class="lv stroke">${ob.lv}</span><i class="${g ? 'on g' : ''}">🔧</i><i class="${gr ? 'on r' : ''}">⚙️</i><i class="${sp ? 'on s' : ''}">⭐</i></div>
     <div class="rk"><span class="tb stroke" style="--tc:${tr.color}">${tr.icon}</span><b class="stroke">${t}</b><em><i style="width:${Math.min(100, (t - tr.base) / (tr.next - tr.base) * 100)}%"></i></em></div>${id === selected ? '<span class="ck2">✓</span>' : ''}</div>`;
 }
@@ -4253,7 +4256,7 @@ function buildGrid() {
   const fl = e ? e.fameLv : -1, FT = (EC().FAME_TIERS || [])[Math.max(0, Math.floor(fl / 3))];
   $('bgrid').innerHTML = sec(`브롤러 ${own.length}/${all.length}`, own, own.map(bcardHTML).join(''))
     + sec('잠금 해제할 브롤러', lock, lock.map(bcardHTML).join(''))
-    + sec('출시 예정 브롤러!', soon, soon.map((id) => `<div class="bc2 soonc" data-id="${id}"><img src="${portrait(id)}"><div class="nm stroke">${BR[id].name}</div><div class="lk2 stroke">🔒 ⏰ 개발 중</div></div>`).join(''))
+    + sec('출시 예정 브롤러!', soon, soon.map((id) => `<div class="bc2 soonc" data-id="${id}" style="background:${rcard(BR[id], true)}"><img src="${portrait(id)}"><div class="nm stroke">${BR[id].name}</div><div class="lk2 stroke">🔒 ⏰ 개발 중</div></div>`).join(''))
     + `<section><h3 class="stroke">&nbsp;</h3><div class="famec stroke" id="fameCard" style="${FT ? `--f1:${FT.c1};--f2:${FT.c2}` : ''}"><b>명성</b><div class="fglobe">${fl >= 0 ? FT.icon : '🌍'}</div><small>${fl >= 0 ? fameName(fl) : '모든 브롤러를 모아 전 세계에 명성을 떨치세요!'}</small></div></section>`;
   $('bgrid').querySelectorAll('.bc2').forEach((c) => c.onclick = () => openDetail(c.dataset.id));
   $('fameCard').onclick = openFame;
@@ -4288,11 +4291,11 @@ function openDetail(id) {
   $('bdBox').className = 'bsd';
   $('bdBox').innerHTML = `
     <div class="dtop"><button class="back" id="dClose">◀</button><div class="deco stroke">${e ? ['pp', 'credits', 'coins', 'gems'].map((k) => `<span>${CUR[k][0]}${nf(e[k])}</span>`).join('') : ''}</div><button class="back" id="dHome">🏠</button></div>
-    <div class="dleft"><div class="dban stroke" style="--rc:${r.c1}"><span class="lvc">${lv}</span><div><b>${b.name}</b><small>${r.label}${b.role ? ` · ${(ROLES[b.role] || ["⭐"])[0]} ${b.role}` : ""}</small></div></div>
+    <div class="dleft"><div class="dban stroke" style="--rb:${rcard(b)}"><span class="lvc">${lv}</span><div><b>${b.name}</b><small>${r.label}${b.role ? ` · ${(ROLES[b.role] || ["⭐"])[0]} ${b.role}` : ""}</small></div></div>
       ${account && !b.wip ? `<div class="drank"><span class="tb" style="--tc:${tr.color}">${tr.icon}</span><div class="tbr stroke"><i style="width:${Math.min(100, (t - tr.base) / (tr.next - tr.base) * 100)}%"></i><span>🏆 ${t}/${tr.next}</span></div></div>` : ''}
       <div class="dq2">"${b.title}"</div><div class="dd2">${b.desc}</div>
       ${b.wip ? '' : '<button class="dinfo" id="dInfo">ℹ️ 스킬 정보</button>'}</div>
-    <div class="dmid"><img src="${portrait(id)}"></div>
+    <div class="dmid" style="--glow:${RSOLID[b.rarity] || r.c1}"><img src="${portrait(id)}"></div>
     <div class="dright"><div class="dslots">${slotRow}</div>${power}</div>
     <div class="dbot">${bottom}</div>${upBtn}
     <div id="dPop"></div>`;
