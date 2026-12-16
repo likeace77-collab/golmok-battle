@@ -30,6 +30,56 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   #lobby { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
   #lobby > * { pointer-events: auto; }
+  /* ── 홈 화면 (브롤스타즈 배치) ── */
+  #topL { position: absolute; top: 8px; left: 10px; display: flex; gap: 8px; align-items: stretch; }
+  #topL #profile { position: static; }
+  #troBox { display: flex; flex-direction: column; justify-content: center; padding: 4px 12px; min-width: 150px; cursor: pointer; position: relative; }
+  #troBox .tic { position: absolute; left: 8px; top: 6px; font-size: 26px; } #troBox b { margin-left: 36px; font-size: 22px; color: #ffd84a; }
+  #troBox .tbar { height: 10px; margin-left: 36px; border: 2px solid #000; border-radius: 6px; background: #222; overflow: hidden; } #troBox .tbar i { display: block; height: 100%; background: linear-gradient(90deg, #ff9a3c, #ff5a1f); }
+  #rankedBtn { width: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; } #rankedBtn small { font-size: 10px; font-weight: 900; }
+  #topR { position: absolute; top: 8px; right: 10px; display: flex; gap: 8px; align-items: flex-start; }
+  #topR #ecoBar { position: static; transform: none; }
+  #menuBtn { width: 52px; height: 44px; font-size: 24px; font-weight: 900; cursor: pointer; color: #fff; }
+  #lbtns { left: 10px; top: 86px; gap: 8px; } #rbtns { position: absolute; right: 10px; top: 64px; display: flex; flex-direction: column; gap: 8px; }
+  .lb { position: relative; width: 70px; } .lb.lockd, .lockd { filter: grayscale(.55) brightness(.85); }
+  .lbadge { position: absolute; right: -6px; top: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #ff3b3b; border: 2px solid #000; color: #fff; font-size: 12px; line-height: 16px; display: none; }
+  #openPlayers small { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 10px; } #openPlayers small i { width: 8px; height: 8px; border-radius: 50%; background: #3ce07f; box-shadow: 0 0 6px #3ce07f; }
+  #rbtns #patchBtn { position: relative; top: auto; right: auto; padding: 6px 0 5px; font-size: 13px; } #rbtns #patchBtn b { position: absolute; right: -6px; top: -6px; }
+  #showName { top: 62px !important; margin-top: 0 !important; transform: translateX(-50%) scale(.82); transform-origin: top center; }
+  .pslot { position: absolute; top: 50%; width: 70px; height: 62px; margin-top: -31px; border: 3px solid rgba(255,255,255,.7); border-radius: 10px; background: rgba(255,255,255,.18); color: #fff; font-size: 40px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  #pslotL { left: calc(50% - 230px); } #pslotR { left: calc(50% + 160px); }
+  #skinBtn { position: absolute; left: calc(50% - 190px); bottom: 26%; width: 56px; height: 46px; font-size: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #botL { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; align-items: flex-end; }
+  #eventBtn { width: 120px; height: 66px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: linear-gradient(#5ab4ff, #2a5fd0); cursor: pointer; } #eventBtn b { font-size: 16px; } #eventBtn small { font-size: 10px; }
+  #openPass { width: 190px; padding: 6px 8px; cursor: pointer; background: linear-gradient(#2e3a7a, #1a2250); }
+  #openPass .pt1 { display: flex; align-items: center; gap: 8px; } #openPass .tk { font-size: 30px; } #openPass .pt1 b { font-size: 22px; background: linear-gradient(#ffe36b, #ffb31f); color: #000; border: 2px solid #000; border-radius: 8px; padding: 0 8px; }
+  #openPass .pxp { display: flex; align-items: center; gap: 4px; font-weight: 900; font-size: 11px; margin-top: 3px; } #openPass .pxp div { flex: 1; height: 12px; border: 2px solid #000; border-radius: 6px; background: #111; overflow: hidden; } #openPass .pxp i { display: block; height: 100%; background: linear-gradient(90deg, #ffb31f, #ff7a1f); }
+  #questBtn { position: relative; width: 74px; padding: 6px 0 5px; text-align: center; font-weight: 900; font-size: 13px; cursor: pointer; } #questBtn .ic { font-size: 30px; display: block; line-height: 1.1; }
+  #questBtn em { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); background: #fff; color: #000; border: 2px solid #000; border-radius: 10px; padding: 1px 7px; font-style: normal; font-size: 11px; white-space: nowrap; }
+  #botR { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  #botR #playWrap { position: static; }
+  #botR #dailyBox { position: static; transform: none; }
+  #modeBox { min-width: 200px; } #modeBox #mNew { font-size: 10px; color: #fff; opacity: .8; }
+  #questBtn em { text-shadow: none; -webkit-text-stroke: 0; }
+  @media (orientation: landscape) and (max-height: 470px) {
+    #lobby .lb { width: 56px; font-size: 10.5px; padding: 3px 0; }  #lobby .lb .ic { font-size: 21px; }  #lobby #lbtns { top: 70px; gap: 6px; }  #lobby #rbtns { top: 60px; gap: 6px; }
+    #lobby #profile .av { width: 36px; height: 36px; }  #lobby #troBox b { font-size: 17px; }  #lobby #rankedBtn { width: 50px; font-size: 22px; }  #lobby #menuBtn { height: 38px; width: 44px; }
+    #lobby #dailyBox .dr span { font-size: 12px; }  #lobby #dailyBox .dh { display: none; }  #lobby #dailyBox small { display: none; }
+    #lobby #eventBtn { height: 54px; width: 96px; }  #lobby #openPass { width: 160px; }  #lobby #questBtn { width: 60px; font-size: 11px; }  #lobby #questBtn .ic { font-size: 22px; }
+    #lobby .pbtn { min-width: 130px; font-size: 26px; }  #lobby #modeBox { min-width: 160px; padding: 4px 10px; }  #lobby #modeBox b { font-size: 14px; }
+    #lobby .pslot { width: 56px; height: 50px; font-size: 30px; }  #lobby #pslotL { left: calc(50% - 190px); }  #lobby #pslotR { left: calc(50% + 134px); }
+  }
+  @media (orientation: portrait) {
+    #lobby #topL { max-width: 62vw; } #lobby #troBox, #lobby #rankedBtn { display: none; }
+    #lobby #topR { flex-direction: row; align-items: flex-start; } #lobby #topR #ecoBar { flex-direction: column; align-items: flex-end; gap: 3px; }
+    #lobby #showName { top: 96px !important; }
+    #lobby #lbtns { top: 150px; } #lobby #rbtns { top: 150px; } #lobby .lb { width: 58px; font-size: 11px; } #lobby .lb .ic { font-size: 24px; }
+    #lobby .pslot, #lobby #skinBtn, #lobby #eventBtn { display: none; }
+    #lobby #botL { bottom: 196px; left: 8px; } #lobby #openPass { width: 150px; }
+    #lobby #botR { left: 8px; right: 8px; align-items: stretch; }
+    #lobby #dailyBox { position: absolute; right: 0; bottom: 296px; padding: 6px 8px; } #lobby #dailyBox .dr, #lobby #dailyBox small { display: none; } #lobby #dailyBox .dh { font-size: 12px; }
+  }
+
   .panel { background: linear-gradient(#45478a, #2b2c58); border: 3px solid #000; border-radius: 12px; box-shadow: 0 4px 0 #000; }
   #profile { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; cursor: pointer; }
   #profile .av { width: 46px; height: 46px; border-radius: 9px; border: 3px solid #000; background: linear-gradient(#ffe36b, #ffb31f); display: flex; align-items: center; justify-content: center; font-size: 28px; }
@@ -55,6 +105,7 @@
     .pbtn { font-size: 30px; padding: 14px; }
     #showName { top: 13%; }
   }
+  .menuG { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #ecoBar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: none; }
   #ecoBar span { background: rgba(10,8,30,.7); border: 3px solid #000; border-radius: 10px; padding: 3px 9px; font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 4px; box-shadow: 0 3px 0 #000; }
   #ecoBar b { color: var(--c); }
@@ -70,7 +121,7 @@
   #dailyBox.dt-super { background: linear-gradient(#ff5fd0, #7c2cff); } #dailyBox.dt-lucky { background: linear-gradient(#3ccf7a, #1b7a4a); }
   #dailyBox .dr { display: flex; gap: 4px; margin: 3px 0; } #dailyBox .dr span { font-size: 15px; background: rgba(0,0,0,.35); border-radius: 6px; padding: 1px 4px; }
   #dailyBox .dr span.done { opacity: .35; filter: grayscale(1); } #dailyBox small { font-size: 10px; opacity: .8; }
-  @media (orientation: portrait) { #dailyBox { bottom: auto; top: 118px; } #ecoBar span { font-size: 12px; padding: 2px 6px; } }
+  @media (orientation: portrait) { #ecoBar span { font-size: 12px; padding: 2px 6px; } }
   #dropView { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(60,30,120,.85), rgba(5,3,20,.95)); cursor: pointer; }
   .dcap { text-align: center; font-weight: 900; color: #fff; animation: dPop .35s; }
   .dcap .dball { width: 150px; height: 150px; margin: 0 auto 10px; border-radius: 50%; border: 5px solid #000; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 45%, #000 120%); display: flex; align-items: center; justify-content: center; font-size: 70px; box-shadow: 0 0 60px var(--c); animation: dWob 1s infinite; }
@@ -122,6 +173,29 @@
   .back { width: 48px; height: 42px; font-size: 22px; font-weight: 900; border: 3px solid #000; border-radius: 10px; background: linear-gradient(#ffe36b, #ffb31f); box-shadow: 0 4px 0 #000; cursor: pointer; }
   #bscreen h2 { margin: 0; font-size: 26px; font-weight: 900; }
   #bscreen .cnt { margin-left: auto; font-weight: 900; opacity: .85; }
+  #bscreen { background: #1f5fd6 radial-gradient(circle at 50% 0%, #3a86ff, #1a4fb8 70%) !important; }
+  #bscreen header { gap: 8px !important; background: #10245a; border-bottom: 3px solid #000; }
+  #bscreen header h2 { font-size: 20px !important; } #bscreen header #bCnt { color: #7cf0ff; }
+  #bSort, #bFame { border: 3px solid #000; border-radius: 10px; padding: 4px 12px; font-weight: 900; background: #0b0b14; color: #fff; cursor: pointer; } #bFame { background: linear-gradient(#fff07a, #ffb020); color: #000; }
+  #bSearchIn { width: 120px; border: 3px solid #000; border-radius: 10px; padding: 4px 8px; font-weight: 900; background: #0b0b14; color: #fff; }
+  #bEco { margin-left: auto; display: flex; gap: 5px; } #bEco span { background: rgba(0,0,0,.5); border: 2px solid #000; border-radius: 8px; padding: 1px 7px; font-weight: 900; font-size: 13px; } #bEco b { color: var(--c); }
+  #bgrid.bnew, #bgrid { display: flex !important; flex-direction: row; gap: 22px; overflow-x: auto !important; overflow-y: hidden !important; padding: 6px 16px 14px !important; align-items: stretch; }
+  #bgrid section { flex: 0 0 auto; display: flex; flex-direction: column; } #bgrid section h3 { margin: 2px 0 6px; font-size: 17px; white-space: nowrap; border-bottom: 3px solid rgba(0,0,0,.35); }
+  #bgrid .bcol { flex: 1; display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .bc2 { position: relative; width: 210px; min-height: 84px; border: 3px solid #000; border-radius: 10px; overflow: hidden; cursor: pointer; box-shadow: 0 4px 0 #000; background: linear-gradient(115deg, var(--rc1, #888) 0 58%, var(--rc2, #444) 58%); }
+  .bc2 .art { position: absolute; inset: 0 34px 0 0; overflow: hidden; } .bc2 .art img { position: absolute; left: 4px; top: -6%; height: 120%; }
+  .bc2 .nm { position: absolute; right: 40px; bottom: 18px; font-weight: 900; font-size: 15px; }
+  .bc2 .side { position: absolute; right: 0; top: 0; bottom: 0; width: 34px; background: linear-gradient(#b04cff, #6a1fc8); border-left: 3px solid #000; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 2px; }
+  .bc2 .side .lv { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #000; background: radial-gradient(circle at 40% 35%, #ff9cff, #a028d8); font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .bc2 .side i { font-style: normal; font-size: 13px; width: 22px; height: 18px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.35); filter: grayscale(1); opacity: .45; } .bc2 .side i.on { filter: none; opacity: 1; } .bc2 .side i.g { background: #3ce07f; } .bc2 .side i.s { background: #ffcf3a; } .bc2 .side i.r { background: #4fb8ff; }
+  .bc2 .rk { position: absolute; left: 0; right: 34px; bottom: 0; height: 16px; background: rgba(20,10,50,.85); display: flex; align-items: center; gap: 4px; padding-left: 2px; font-size: 12px; }
+  .bc2 .rk .tb { font-size: 13px; } .bc2 .rk em { flex: 1; height: 5px; background: #222; margin-right: 6px; border-radius: 3px; overflow: hidden; } .bc2 .rk em i { display: block; height: 100%; background: #4fb8ff; }
+  .bc2.sel { outline: 3px solid #fff; } .bc2 .ck2 { position: absolute; left: 6px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #3ce07f; border: 2px solid #000; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .bc2.lockc, .bc2.soonc { background: #5a1212; } .bc2.lockc img, .bc2.soonc img { position: absolute; left: 6px; top: -6%; height: 120%; filter: brightness(.45) sepia(.6) hue-rotate(-30deg); }
+  .bc2.lockc .nm, .bc2.soonc .nm { right: 10px; bottom: 26px; } .bc2 .lk2 { position: absolute; left: 6px; bottom: 4px; font-weight: 900; font-size: 13px; display: flex; gap: 6px; } .bc2 .lk2 span { background: rgba(0,0,0,.5); border-radius: 6px; padding: 0 5px; }
+  .famec { width: 180px; flex: 1; border: 3px solid #000; border-radius: 14px; background: linear-gradient(var(--f1, #1a2a7a), var(--f2, #0d1650)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; padding: 10px; text-align: center; font-weight: 900; }
+  .famec b { font-size: 22px; } .famec .fglobe { font-size: 70px; filter: drop-shadow(0 0 14px rgba(120,220,255,.8)); } .famec small { font-size: 12px; }
+  @media (orientation: portrait) { #bgrid .bcol { grid-template-rows: repeat(6, minmax(0, 1fr)); } #bEco, #bSearchIn { display: none; } }
   #bgrid { flex: 1; overflow-y: auto; padding: 8px 14px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; align-content: start; grid-auto-rows: max-content; touch-action: pan-y; }
   .bcard { position: relative; height: 158px; border: 3px solid #000; border-radius: 12px; box-shadow: 0 5px 0 #000; overflow: hidden; cursor: pointer; }
   .bcard img { position: absolute; left: 0; right: 0; top: 4px; margin: auto; height: 118px; }
@@ -141,6 +215,49 @@
   .bcard.sel .ck { display: flex; }
   .bcard.locked { background: repeating-linear-gradient(45deg, #3a3a52, #3a3a52 10px, #34344a 10px, #34344a 20px); cursor: default; }
   .bcard.locked .q { position: absolute; inset: 0 0 30px; display: flex; align-items: center; justify-content: center; font-size: 54px; font-weight: 900; opacity: .35; }
+  #bdetail.full { background: #1a4fd0; } #bdetail.full .bsd { position: absolute; inset: 0; background: linear-gradient(180deg, #1d56d8 0%, #2f7cff 55%, #46c6ff 100%); overflow: hidden; color: #fff; }
+  .bsd .dtop { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: rgba(8,20,70,.55); }
+  .bsd .deco { margin-left: auto; display: flex; gap: 6px; } .bsd .deco span { background: rgba(0,0,0,.5); border: 2px solid #000; border-radius: 8px; padding: 1px 7px; font-weight: 900; font-size: 13px; }
+  .bsd .dleft { position: absolute; left: 10px; top: 62px; width: 30%; max-width: 330px; display: flex; flex-direction: column; gap: 8px; z-index: 2; }
+  .bsd .dban { display: flex; align-items: center; gap: 8px; background: linear-gradient(90deg, #ffd23a, #ffb020); color: #fff; border: 3px solid #000; border-radius: 6px 30px 6px 6px; padding: 4px 10px; transform: skewX(-6deg); box-shadow: 0 4px 0 #000; }
+  .bsd .dban b { font-size: 24px; display: block; line-height: 1.1; } .bsd .dban small { font-size: 12px; color: #000; text-shadow: none; -webkit-text-stroke: 0; font-weight: 900; }
+  .bsd .lvc { min-width: 34px; height: 34px; border-radius: 50%; border: 3px solid #000; background: radial-gradient(circle at 40% 35%, #ff9cff, #a028d8); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 17px; color: #fff; }
+  .bsd .drank { display: flex; align-items: center; gap: 6px; } .bsd .drank .tb { font-size: 30px; filter: drop-shadow(0 2px 0 #000); }
+  .bsd .tbr { position: relative; flex: 1; max-width: 190px; height: 22px; background: #0b1440; border: 3px solid #000; border-radius: 6px; overflow: hidden; } .bsd .tbr i { position: absolute; inset: 0 auto 0 0; background: #4fb8ff; } .bsd .tbr span { position: relative; display: block; text-align: center; font-weight: 900; font-size: 13px; }
+  .bsd .dq2 { color: #ffe35a; font-weight: 900; font-size: 14px; } .bsd .dd2 { font-size: 12.5px; line-height: 1.45; background: rgba(0,0,0,.25); border-radius: 8px; padding: 6px 8px; max-height: 26vh; overflow: auto; }
+  .bsd .dinfo { align-self: flex-start; border: 2px solid #000; border-radius: 8px; background: #0b1440; color: #fff; font-weight: 900; padding: 3px 10px; cursor: pointer; }
+  .bsd .dmid { position: absolute; left: 30%; right: 33%; top: 56px; bottom: 60px; display: flex; align-items: center; justify-content: center; }
+  .bsd .dmid::before { content: ''; position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0) 70%); }
+  .bsd .dmid img { position: relative; max-height: 100%; max-width: 100%; filter: drop-shadow(0 10px 8px rgba(0,0,0,.4)); }
+  .bsd .dright { position: absolute; right: 10px; top: 58px; width: 32%; max-width: 360px; display: flex; flex-direction: column; gap: 8px; }
+  .dslots { display: flex; gap: 4px; justify-content: space-between; }
+  .dslot { flex: 1; display: flex; flex-direction: column; align-items: center; cursor: pointer; font-weight: 900; } .dslot small { font-size: 10px; white-space: nowrap; }
+  .dslot i { font-style: normal; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 22px; border: 3px solid #000; border-radius: 50%; background: #2a3570; box-shadow: 0 3px 0 #000; filter: grayscale(.7); }
+  .dslot.on i { filter: none; } .dslot.g.on i { background: radial-gradient(#9dff7a, #2fb84a); } .dslot.sp.on i { background: radial-gradient(#fff07a, #f0a020); } .dslot.r0.on i, .dslot.r1.on i { background: radial-gradient(#9fe7ff, #2f8fd8); border-radius: 12px; } .dslot.r0 i > *, .dslot.r1.on i { }
+  .dslot.lk i { background: #1a1f3a; opacity: .7; } .dslot.hy i { background: radial-gradient(#e07aff, #6a1fc8); } .dslot em { font-style: normal; font-size: 10px; opacity: .9; }
+  .dpow { background: rgba(8,20,70,.7); border: 3px solid #000; border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; }
+  .dpow .ph { display: flex; align-items: center; gap: 6px; } .dpow .ph b { font-size: 16px; }
+  .ppb { position: relative; flex: 1; height: 18px; border: 2px solid #000; border-radius: 6px; background: #1a1040; overflow: hidden; } .ppb i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#ff8cff, #c02ae0); } .ppb span { position: relative; display: block; text-align: center; font-size: 11px; font-weight: 900; } .ppb.max { background: linear-gradient(#ff8cff, #c02ae0); }
+  .dpow .pr { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,.3); border-radius: 6px; padding: 2px 6px; } .dpow .pi { width: 26px; height: 26px; border: 2px solid #000; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .dpow .pr small { display: block; font-size: 10px; color: #9fe0ff; font-weight: 900; } .dpow .pr b { font-size: 15px; }
+  .bsd .dbot { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 8px; align-items: center; }
+  .dsel { min-width: 150px; height: 46px; font-size: 20px; font-weight: 900; color: #fff; background: linear-gradient(#ffe24a, #ffb800); border: 3px solid #000; border-radius: 8px; box-shadow: 0 4px 0 #000; cursor: pointer; transform: skewX(-6deg); }
+  .dtry { height: 38px; padding: 0 14px; font-weight: 900; color: #fff; background: linear-gradient(#4fb8ff, #1f6fd8); border: 3px solid #000; border-radius: 8px; box-shadow: 0 3px 0 #000; cursor: pointer; }
+  .dfav { width: 42px; height: 38px; font-size: 20px; color: #888; background: #fff; border: 3px solid #000; border-radius: 8px; box-shadow: 0 3px 0 #000; cursor: pointer; } .dfav.on { color: #ff2a6a; }
+  .dunl { display: flex; gap: 8px; } .dunl .ebtn { font-size: 18px; padding: 8px 16px; } .dsoon { font-size: 18px; font-weight: 900; }
+  .dup { position: absolute; right: 12px; bottom: 10px; min-width: 150px; height: 50px; border: 3px solid #000; border-radius: 8px; box-shadow: 0 4px 0 #000; background: linear-gradient(#7dff6a, #1fbf3a); color: #fff; font-weight: 900; font-size: 19px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+  .dup small { font-size: 11px; } .dup:disabled { filter: grayscale(.8) brightness(.8); } .dmax { position: absolute; right: 16px; bottom: 14px; font-size: 22px; font-weight: 900; color: #ffe35a; }
+  #dPop { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,20,.6); z-index: 5; }
+  #dPop .pbox { position: relative; width: min(92vw, 620px); background: linear-gradient(#2f7cff, #1d56d8); border: 4px solid #000; border-radius: 12px; padding: 10px 14px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #dPop .px { position: absolute; right: -10px; top: -12px; width: 36px; height: 36px; border: 3px solid #000; border-radius: 8px; background: #ff3a3a; color: #fff; font-weight: 900; font-size: 18px; cursor: pointer; }
+  #dPop .pslots { display: flex; gap: 8px; width: 80%; } #dPop .pin { width: 100%; background: rgba(0,40,140,.6); border: 3px solid #ffe8a0; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  #dPop .popts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; } #dPop .po { position: relative; font-style: normal; width: 46px; height: 46px; border: 3px solid #000; border-radius: 10px; background: #1a2050; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; filter: grayscale(.9) brightness(.7); }
+  #dPop .po.own { filter: none; background: #2a6fd8; } #dPop .po.cur { outline: 3px solid #fff; transform: scale(1.12); filter: none; } #dPop .po em { position: absolute; right: -6px; bottom: -6px; font-style: normal; font-size: 11px; background: #3ce07f; border: 2px solid #000; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; }
+  #dPop .pin b { font-size: 18px; } #dPop .pin p { margin: 0; font-size: 13px; line-height: 1.45; }
+  #dPop .pbuy { min-width: 150px; height: 42px; border: 3px solid #000; border-radius: 8px; box-shadow: 0 3px 0 #000; background: linear-gradient(#4fb8ff, #1f6fd8); color: #fff; font-weight: 900; font-size: 18px; cursor: pointer; } #dPop .pbuy.eq { background: linear-gradient(#7dff6a, #1fbf3a); } #dPop .pbuy:disabled { filter: grayscale(.8); }
+  #dPop .pst { font-weight: 900; color: #ffe35a; } #dPop .pst.ok { color: #7dff6a; }
+  @media (orientation: portrait) { .bsd .dleft { width: auto; right: 10px; max-width: none; } .bsd .dd2 { max-height: 12vh; } .bsd .dmid { left: 10%; right: 10%; top: 34%; bottom: 44%; } .bsd .dright { left: 10px; right: 10px; width: auto; max-width: none; top: auto; bottom: 120px; } .bsd .dbot { bottom: 64px; } }
+  @media (orientation: landscape) and (max-height: 470px) { .bsd .dd2 { max-height: 20vh; font-size: 11.5px; } .dslot i { width: 36px; height: 36px; font-size: 18px; } .dpow .pr b { font-size: 13px; } .bsd .dban b { font-size: 20px; } }
   #bdetail { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(10,6,30,.75); }
   #bdetail .box { width: min(94vw, 760px); max-height: 92vh; overflow-y: auto; display: flex; gap: 14px; padding: 14px; }
   #bdetail .pic { flex: 0 0 210px; border: 3px solid #000; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
@@ -476,32 +593,47 @@
 <body>
 <div id="lobbyBg"><div class="rays"></div><div class="sun"></div><div class="floor"></div></div>
 <div id="lobby">
-  <div id="profile" class="panel"><div class="av">😎</div><div><div class="pn stroke" id="pName">플레이어</div><div class="tr stroke">🏆 <span id="pTro">0</span></div></div></div>
-  <div id="onlineBtn" class="panel stroke"><i></i>온라인 <span id="oCnt">-</span>명</div>
-  <div id="lrank" class="panel stroke" style="display:none"></div>
-  <div id="patchBtn" class="panel stroke">📜 패치노트<b id="patchNew">N</b></div>
-  <div id="lbtns">
-    <div class="lb panel stroke" id="openB"><span class="ic">🧑‍🏫</span>브롤러</div>
-    <div class="lb panel stroke" id="openPass"><span class="ic">🎫</span>브롤 패스</div>
-    <div class="lb panel stroke" id="openFriendly"><span class="ic">🤝</span>친선전</div>
-    <div class="lb panel stroke" id="openRank"><span class="ic">🏆</span>순위</div>
-    <div class="lb panel stroke" id="openPlayers"><span class="ic">👥</span>플레이어</div>
-    <div class="lb panel stroke" id="openHelp"><span class="ic">❔</span>조작법</div>
-    <div class="lb panel stroke" id="openCtrlEdit"><span class="ic">🎮</span>조작 편집</div>
+  <!-- 홈 화면: 브롤스타즈 배치 (위: 프로필 · 트로피 · 랭크 / 재화 · 메뉴, 왼쪽: 버피 · 상점 · 브롤러, 오른쪽: 뉴스 · 친구 · 클럽 · 출석, 아래: 이벤트 · 패스 · 퀘스트 / 일일 승리 · 모드 · 플레이) -->
+  <div id="topL">
+    <div id="profile" class="panel"><div class="av">😎</div><div><div class="pn stroke" id="pName">플레이어</div><div class="tr stroke">🏆 <span id="pTro">0</span></div></div></div>
+    <div id="troBox" class="panel stroke" title="순위"><span class="tic">🏆</span><b id="troN">0</b><div class="tbar"><i id="troBar"></i></div></div>
+    <div id="rankedBtn" class="panel stroke lockd" title="랭크전"><span>🏅</span><small>랭크전</small></div>
   </div>
+  <div id="topR"><div id="ecoBar" class="stroke"></div><button id="menuBtn" class="panel stroke">☰</button></div>
+  <div id="lbtns">
+    <div class="lb panel stroke lockd" data-soon="버피"><span class="ic">🦴</span>버피</div>
+    <div class="lb panel stroke lockd" data-soon="상점"><span class="ic">🏪</span>상점</div>
+    <div class="lb panel stroke" id="openB"><span class="ic">🧑‍🏫</span>브롤러<b class="lbadge" id="bBadge"></b></div>
+  </div>
+  <div id="rbtns">
+    <div class="lb panel stroke" id="patchBtn"><span class="ic">📰</span>뉴스<b id="patchNew" class="lbadge">N</b></div>
+    <div class="lb panel stroke" id="openPlayers"><span class="ic">😄</span>친구<small id="onlineBtn"><i></i><span id="oCnt">-</span></small></div>
+    <div class="lb panel stroke lockd" data-soon="클럽"><span class="ic">🛡️</span>클럽</div>
+    <div class="lb panel stroke lockd" data-soon="출석 보상"><span class="ic">📅</span><small>출석</small></div>
+  </div>
+  <div id="lrank" class="panel stroke" style="display:none"></div>
   <div id="showName" class="stroke"><span class="rbadge" id="sRar">전설</span><span class="role" id="sRole" style="display:none"></span><span class="role" id="sTro" style="display:none;background:linear-gradient(#ffe36b,#ffb31f);color:#3a2400"></span><div class="nm2" id="sName">정보쌤</div><div class="tt" id="sTitle"></div><div id="sLoad"></div></div>
-  <div id="ecoBar" class="stroke"></div>
-  <div id="dailyBox" class="panel stroke" style="display:none"></div>
+  <div class="pslot" id="pslotL" title="친구와 같이 하기">＋</div><div class="pslot" id="pslotR" title="친구와 같이 하기">＋</div>
+  <div id="skinBtn" class="panel stroke lockd" data-soon="스킨">👕</div>
+  <div id="botL">
+    <div id="eventBtn" class="panel stroke lockd" data-soon="시즌 이벤트"><b>#호수중</b><small>시즌 이벤트</small></div>
+    <div id="openPass" class="panel stroke"><div class="pt1"><span class="tk">🎫</span><b id="ptTier">0</b></div><div class="pxp"><span>XP</span><div><i id="ptBar"></i></div><small id="ptXp">0/50</small></div></div>
+    <div id="questBtn" class="panel stroke"><span class="ic">📋</span>퀘스트<b class="lbadge" id="qBadge"></b><em id="qTime"></em></div>
+  </div>
+  <div id="botR">
+    <div id="dailyBox" class="panel stroke" style="display:none"></div>
+    <div id="playWrap">
+      <div id="modeBox" class="panel stroke"><small id="mNew"></small><b id="mName">⚔️ 난투</b><span id="mDesc"></span></div>
+      <button class="pbtn stroke" id="playBtn" style="color:#fff">플레이</button>
+    </div>
+  </div>
   <div id="status" class="stroke"></div>
   <div id="partyBox" class="panel stroke"></div>
-  <div id="playWrap">
-    <div id="modeBox" class="panel stroke"><b id="mName">⚔️ 난투</b><span id="mDesc"></span><small>▶ 눌러서 모드 변경</small></div>
-    <button class="pbtn stroke" id="playBtn" style="color:#fff">플레이</button>
-  </div>
+  <div id="oldBtns" style="display:none"><div id="openFriendly"></div><div id="openRank"></div><div id="openHelp"></div><div id="openCtrlEdit"></div></div>
 </div>
 <div id="passScreen"><header><button class="back" id="passBack">◀</button><h2 class="stroke">브롤 패스</h2></header><div id="passBox"></div></div>
 <div id="bscreen">
-  <header><button class="back" id="bBack">◀</button><h2 class="stroke">브롤러</h2><div class="cnt stroke" id="bCnt"></div><button id="bFame">🌟 명성</button><button id="bSort">희귀도순</button></header>
+  <header><button class="back" id="bBack">◀</button><h2 class="stroke">브롤러 <span id="bCnt"></span></h2><button id="bSort">희귀도순</button><button id="bFame">🌟 명성</button><input id="bSearchIn" placeholder="🔍 검색"><div id="bEco" class="stroke"></div><button class="back" id="bHome">🏠</button></header>
   <div id="bgrid"></div>
 </div>
 <div id="mscreen">
@@ -2826,8 +2958,8 @@ function updateLobby(dt, now) {
   animateTeacher(v, { x: 0, y: 0, hp: 1, dead: false, stun: false }, dt, now);
   v.model.root.rotation.y = Math.sin(now * 0.6) * 0.35;
   const portrait = lobbyCam.aspect < 1;
-  lobbyCam.position.set(0, portrait ? 3.6 : 3.2, portrait ? 21 : 14.5);
-  lobbyCam.lookAt(0, portrait ? 3.4 : 2.9, 0);
+  lobbyCam.position.set(0, portrait ? 1.9 : 3.2, portrait ? 21 : 14.5);
+  lobbyCam.lookAt(0, portrait ? 1.7 : 2.9, 0);
 }
 
 // 브롤러 카드용 초상화 (한 번만 렌더)
@@ -3927,9 +4059,10 @@ function openFame() {
 $('bFame').onclick = openFame;
 function refreshEco() {
   const e = myEco();
+  setTimeout(refreshHome, 0);
   { const pf = $('profile'); let fb = pf.querySelector('.fbadge'); if (!fb) { fb = document.createElement('div'); fb.className = 'fbadge'; pf.appendChild(fb); }
     fb.textContent = e && e.fameLv >= 0 ? EC().FAME_TIERS[Math.floor(e.fameLv / 3)].icon : ''; fb.title = e && e.fameLv >= 0 ? fameName(e.fameLv) : ''; }
-  $('ecoBar').innerHTML = e ? Object.entries(CUR).map(([k, [ic, nm, c]]) => `<span title="${nm}" style="--c:${c}">${ic}<b>${nf(e[k])}</b></span>`).join('') : '<span style="--c:#ccc">🔒 <b style="font-size:12px">로그인하면 재화를 모아요</b></span>';
+  $('ecoBar').innerHTML = e ? Object.entries(CUR).filter(([k]) => k !== 'bling' && k !== 'pp').map(([k, [ic, nm, c]]) => `<span title="${nm}" style="--c:${c}">${ic}<b>${nf(e[k])}</b></span>`).join('') : '<span style="--c:#ccc">🔒 <b style="font-size:12px">로그인하면 재화를 모아요</b></span>';
   const d = e && e.daily, D = EC().DAILY, DN = EC().DAY_NAME || {};
   if (!d || !D) { $('dailyBox').style.display = 'none'; return; }
   $('dailyBox').style.display = 'flex';
@@ -4096,105 +4229,113 @@ function tierOf(t) {
 const tierBadge = (t) => { const r = tierOf(t); return `<span class="tier${r.pr ? ' pr' : ''}" style="--tc:${r.color}">${r.icon} ${r.name}</span>`; };
 const tierBar = (t) => { const r = tierOf(t); return `<div class="tbar" style="--tc:${r.color}"><i style="width:${Math.min(100, ((t - r.base) / (r.next - r.base)) * 100)}%"></i></div><div style="font-size:11px;opacity:.85">다음 등급까지 🏆 ${r.next - t}</div>`; };
 let bSortMode = (() => { try { return localStorage.getItem('bSort') || 'rar'; } catch (e) { return 'rar'; } })();
+// 브롤러 화면 (브롤스타즈 배치): 가로로 넘기는 3줄 카드 — 가진 브롤러 → 잠금 해제할 브롤러 → 출시 예정 브롤러 → 명성
+let bSearch = '';
+function bcardHTML(id) {
+  const b = BR[id], r = rar(b), ob = ownB(id), E2 = EC(), t = btOf(id), tr = tierOf(t);
+  if (!ob) return `<div class="bc2 lockc" data-id="${id}"><img src="${portrait(id)}"><div class="nm stroke">${b.name}</div><div class="lk2 stroke">🔒 <span>💎 ${E2.BRAWLER_GEMS[b.rarity]}</span><span>🎟️ ${nf(E2.BRAWLER_CREDITS[b.rarity])}</span></div></div>`;
+  const g = b.gadgets.some((x, i) => ob.g.includes(i)), sp = (b.starPowers || []).some((x) => ob.sp.includes(x.id)), gr = ob.gear.length > 0;
+  return `<div class="bc2${id === selected ? ' sel' : ''}" data-id="${id}" style="--rc1:${r.c1};--rc2:${r.c2}"><div class="art"><img src="${portrait(id)}"></div><div class="nm stroke">${b.name}</div>
+    <div class="side"><span class="lv stroke">${ob.lv}</span><i class="${g ? 'on g' : ''}">🔧</i><i class="${gr ? 'on r' : ''}">⚙️</i><i class="${sp ? 'on s' : ''}">⭐</i></div>
+    <div class="rk"><span class="tb stroke" style="--tc:${tr.color}">${tr.icon}</span><b class="stroke">${t}</b><em><i style="width:${Math.min(100, (t - tr.base) / (tr.next - tr.base) * 100)}%"></i></em></div>${id === selected ? '<span class="ck2">✓</span>' : ''}</div>`;
+}
 function buildGrid() {
   let ids = Object.keys(BR);
   if (bSortMode === 'tro') ids = ids.slice().sort((a, b) => btOf(b) - btOf(a));
-  $('bSort').textContent = bSortMode === 'tro' ? '🏆 최대 트로피순' : '💎 기본순';
+  const q = bSearch.trim(); if (q) ids = ids.filter((i) => BR[i].name.includes(q));
+  $('bSort').textContent = bSortMode === 'tro' ? '최대 트로피순' : '희귀도순';
   $('bSort').onclick = () => { bSortMode = bSortMode === 'tro' ? 'rar' : 'tro'; try { localStorage.setItem('bSort', bSortMode); } catch (e) {} buildGrid(); };
-  $('bCnt').textContent = `${ids.filter((i) => !BR[i].wip && ownB(i)).length} / ${ids.filter((i) => !BR[i].wip).length}`;
-  const g = $('bgrid'); g.innerHTML = '';
-  for (const id of ids) {
-    const b = BR[id], r = rar(b);
-    const c = document.createElement('div');
-    c.className = 'bcard' + (id === selected ? ' sel' : '');
-    c.style.background = rg(r);
-    const ob = ownB(id);
-    c.innerHTML = `<img src="${portrait(id)}"><span class="rr">${r.label}</span><span class="ck">✓</span>${b.wip || !account || !ob ? '' : `<span class="btr" style="color:${tierOf(btOf(id)).color}">${tierOf(btOf(id)).icon}🏆${btOf(id)}</span>`}<div class="bn stroke">${b.name}</div>` + (b.wip ? '<div class="wipb">스킬 준비 중</div>' : ob ? `<span class="lvb">Lv${ob.lv}</span>` : `<div class="lk stroke"><b>🔒</b>🎟️ ${nf(EC().BRAWLER_CREDITS[b.rarity])}<br>💎 ${EC().BRAWLER_GEMS[b.rarity]}</div>`);
-    c.onclick = () => openDetail(id);
-    g.appendChild(c);
-  }
-  for (let i = 0; i < 4; i++) {   // 앞으로 추가될 브롤러 자리
-    const c = document.createElement('div'); c.className = 'bcard locked';
-    c.innerHTML = '<div class="q">?</div><div class="bn stroke" style="opacity:.6">개발 중</div>';
-    g.appendChild(c);
-  }
+  const all = Object.keys(BR).filter((i) => !BR[i].wip), own = ids.filter((i) => !BR[i].wip && ownB(i)), lock = ids.filter((i) => !BR[i].wip && !ownB(i)), soon = ids.filter((i) => BR[i].wip);
+  $('bCnt').textContent = `${all.filter((i) => ownB(i)).length}/${all.length}`;
+  const e = myEco();
+  $('bEco').innerHTML = e ? ['pp', 'coins', 'credits', 'gems'].map((k) => `<span style="--c:${CUR[k][2]}">${CUR[k][0]}<b>${nf(e[k])}</b></span>`).join('') : '';
+  const sec = (title, list, html) => list.length ? `<section><h3 class="stroke">${title}</h3><div class="bcol">${html}</div></section>` : '';
+  const fl = e ? e.fameLv : -1, FT = (EC().FAME_TIERS || [])[Math.max(0, Math.floor(fl / 3))];
+  $('bgrid').innerHTML = sec(`브롤러 ${own.length}/${all.length}`, own, own.map(bcardHTML).join(''))
+    + sec('잠금 해제할 브롤러', lock, lock.map(bcardHTML).join(''))
+    + sec('출시 예정 브롤러!', soon, soon.map((id) => `<div class="bc2 soonc" data-id="${id}"><img src="${portrait(id)}"><div class="nm stroke">${BR[id].name}</div><div class="lk2 stroke">🔒 ⏰ 개발 중</div></div>`).join(''))
+    + `<section><h3 class="stroke">&nbsp;</h3><div class="famec stroke" id="fameCard" style="${FT ? `--f1:${FT.c1};--f2:${FT.c2}` : ''}"><b>명성</b><div class="fglobe">${fl >= 0 ? FT.icon : '🌍'}</div><small>${fl >= 0 ? fameName(fl) : '모든 브롤러를 모아 전 세계에 명성을 떨치세요!'}</small></div></section>`;
+  $('bgrid').querySelectorAll('.bc2').forEach((c) => c.onclick = () => openDetail(c.dataset.id));
+  $('fameCard').onclick = openFame;
 }
+// 브롤러 상세 (브롤스타즈 배치): 왼쪽 이름·등급·설명 / 가운데 모델 / 오른쪽 가젯·기어·스타파워·기어·하이퍼차지 + 파워 상자 / 아래 선택·체험·♥
+let favB = (() => { try { return JSON.parse(localStorage.getItem('jb_fav') || '[]'); } catch (e) { return []; } })();
 function openDetail(id) {
-  const b = BR[id], r = rar(b);
-  if (b.wip) {
-    $('bdBox').innerHTML = `
-      <div class="pic" style="background:${rg(r)}"><img src="${portrait(id)}"></div>
-      <div class="info">
-        <span class="rbadge" style="background:${rg(r)}">${r.label}</span>${roleBadge(b)}
-        <div class="dn stroke">${b.name}</div><div class="dq">"${b.title}"</div>
-        <div class="dd">${b.desc}</div>
-        <div class="sk"><div class="si" style="background:#999">🔒</div><div><div class="sn">스킬 준비 중</div><div class="sd">기본공격 · 가젯 · 궁극기가 정해지면 플레이할 수 있어요.</div></div></div>
-        <div class="acts"><button class="btn gray" id="dClose">닫기</button></div>
-      </div>`;
-    $('bdetail').style.display = 'flex';
-    $('dClose').onclick = () => { $('bdetail').style.display = 'none'; };
-    return;
-  }
-  const sk = (ic, col, type, name, desc, pick) => `<div class="sk${pick ? ' pickable' + (pick.on ? ' on' : '') : ''}" ${pick ? `data-k="${pick.k}" data-v="${pick.v}"` : ''}><div class="si" style="background:${col}">${ic}</div><div><div class="st">${type}</div><div class="sn">${name}</div><div class="sd">${desc}</div></div><span class="ok">✓</span></div>`;
-  const lo = getLO(id), o = ownB(id), Ec = EC(), e = myEco(), lv = o ? o.lv : 1;
-  const coinsOk = (c) => e && e.coins >= c;
-  const nextC = o && lv < Ec.MAX_LV ? Ec.LEVEL_COST[lv + 1] : null;
-  // 레벨 · 해금 줄
-  const lvRow = !o ? `<div class="lvrow">🔒 아직 없는 브롤러 <button class="ebtn cr" id="uCr" ${e && e.credits >= Ec.BRAWLER_CREDITS[b.rarity] ? '' : 'disabled'}>🎟️ ${nf(Ec.BRAWLER_CREDITS[b.rarity])} 크레딧으로 열기</button><button class="ebtn gem" id="uGem" ${e && e.gems >= Ec.BRAWLER_GEMS[b.rarity] ? '' : 'disabled'}>💎 ${Ec.BRAWLER_GEMS[b.rarity]} 보석으로 열기</button>${account ? '' : '<small>로그인해야 열 수 있어요</small>'}</div>`
-    : `<div class="lvrow"><span class="lvn">⚡ 레벨 ${lv}</span><small>/ ${Ec.MAX_LV} · 체력·피해 +${Math.round((lvMulC(lv) - 1) * 100)}%</small>${nextC ? `<button class="ebtn" id="upBtn" ${e && e.pp >= nextC.pp && e.coins >= nextC.coins ? '' : 'disabled'}>레벨 ${lv + 1}로 · ⚡${nf(nextC.pp)} 🪙${nf(nextC.coins)}</button>` : '<b style="color:#ffd84a">최고 레벨!</b>'}</div>`;
-  const hp = Math.round(b.maxHp * lvMulC(lv));
-  const gOwned = (i) => o && o.g.includes(i), spOwned = (x) => o && o.sp.includes(x), gearOwned = (g) => o && o.gear.includes(g);
-  const buyBtn = (kind, v, cost, needLv) => !o ? '' : lv < needLv ? `<span class="buy"><button class="ebtn" disabled>🔒 ${needLv}레벨</button></span>` : `<span class="buy"><button class="ebtn buyb" data-kind="${kind}" data-v="${v}" ${coinsOk(cost) ? '' : 'disabled'}>🪙 ${nf(cost)}</button></span>`;
-  const slots = gearSlotsC(lv), myGears = lo.gears.filter(gearOwned).slice(0, slots);
+  const b = BR[id], r = rar(b), Ec = EC(), e = myEco(), o = ownB(id), lv = o ? o.lv : 1, lo = getLO(id);
+  const atk = b.attack || Object.values(b.forms || {})[0]?.attack || {}, sup = b.super || Object.values(b.forms || {})[0]?.super || {};
+  const t = btOf(id), tr = tierOf(t), nextC = o && lv < Ec.MAX_LV ? Ec.LEVEL_COST[lv + 1] : null;
+  const gOk = (i) => o && o.g.includes(i), spOk = (x) => o && o.sp.includes(x), grOk = (g) => o && o.gear.includes(g);
+  const slots = gearSlotsC(lv), myG = lo.gears.filter(grOk).slice(0, slots);
+  const curG = o && o.g.length ? (o.g.includes(lo.g) ? lo.g : o.g[0]) : -1, curSP = o && o.sp.length ? (o.sp.includes(lo.sp) ? lo.sp : o.sp[0]) : null;
+  const SP = b.starPowers || [], GE = META.gears;
+  const gearOf = (k) => GE.find((g) => g.id === myG[k]);
+  const ic = (kind, label, icon, cnt, on, lock) => `<div class="dslot${on ? ' on' : ''}${lock ? ' lk' : ''} ${kind}" data-s="${kind}"><small>${label}</small><i>${lock ? '🔒' : icon}</i><em>${cnt}</em></div>`;
+  const nG = o ? o.g.length : 0, nSP = o ? o.sp.length : 0, nGr = o ? o.gear.length : 0;
+  const slotRow = b.wip ? '' : ic('g', '가젯', curG >= 0 ? b.gadgets[curG].icon : '🔧', `${nG}/${b.gadgets.length}`, curG >= 0, lv < Ec.GADGET.lv)
+    + ic('r0', '기어', gearOf(0)?.icon || '⚙️', `${nGr}/${GE.length}`, !!gearOf(0), lv < Ec.GEAR_SLOT_LV[0])
+    + ic('sp', '스타 파워', curSP ? SP.find((x) => x.id === curSP)?.icon : '⭐', `${nSP}/${SP.length}`, !!curSP, lv < Ec.STARPOWER.lv)
+    + ic('r1', '기어', gearOf(1)?.icon || '⚙️', `${nGr}/${GE.length}`, !!gearOf(1), lv < Ec.GEAR_SLOT_LV[1])
+    + ic('hy', '하이퍼차지', '🔥', '0/1', false, true);
+  const ppHave = e ? e.pp : 0;
+  const power = b.wip ? '' : `<div class="dpow"><div class="ph"><span class="lvc stroke">${lv}</span><b class="stroke">파워</b>${nextC ? `<div class="ppb"><i style="width:${Math.min(100, ppHave / nextC.pp * 100)}%"></i><span class="stroke">⚡ ${nf(ppHave)}/${nf(nextC.pp)}</span></div>` : '<div class="ppb max"><span class="stroke">최대 레벨 ' + lv + '</span></div>'}</div>
+    <div class="pr"><span class="pi" style="background:#3ce07f">❤️</span><div><small>HP</small><b class="stroke">${nf(Math.round(b.maxHp * lvMulC(lv)))}</b></div></div>
+    <div class="pr"><span class="pi" style="background:#ff6a3a">💢</span><div><small>일반 공격</small><b class="stroke">${atk.dmg != null ? nf(Math.round(atk.dmg * lvMulC(lv))) : atk.name || ''}</b></div></div>
+    <div class="pr"><span class="pi" style="background:#ffcf3a">🔥</span><div><small>특수 공격</small><b class="stroke">${sup.name || ''}</b></div></div></div>`;
+  const bottom = b.wip ? '<div class="dsoon stroke">⏰ 출시 예정 — 스킬 준비 중</div>'
+    : !o ? `<div class="dunl"><button class="ebtn cr" id="uCr" ${e && e.credits >= Ec.BRAWLER_CREDITS[b.rarity] ? '' : 'disabled'}>🎟️ ${nf(Ec.BRAWLER_CREDITS[b.rarity])}</button><button class="ebtn gem" id="uGem" ${e && e.gems >= Ec.BRAWLER_GEMS[b.rarity] ? '' : 'disabled'}>💎 ${Ec.BRAWLER_GEMS[b.rarity]}</button></div>`
+    : `<button class="dsel stroke" id="dSel">${id === selected ? '✓ 선택됨' : '선택'}</button><button class="dtry stroke" id="dTry">체험</button><button class="dfav${favB.includes(id) ? ' on' : ''}" id="dFav">♥</button>`;
+  const upBtn = !o || b.wip ? '' : nextC ? `<button class="dup stroke" id="upBtn" ${e && e.pp >= nextC.pp && e.coins >= nextC.coins ? '' : 'disabled'}>레벨 업!<small>⚡${nf(nextC.pp)} · 🪙${nf(nextC.coins)}</small></button>` : '<div class="dmax stroke">최대 레벨!</div>';
+  $('bdBox').className = 'bsd';
   $('bdBox').innerHTML = `
-    <div class="pic" style="background:${rg(r)}"><img src="${portrait(id)}"></div>
-    <div class="info">
-      <span class="rbadge" style="background:${rg(r)}">${r.label}</span>${roleBadge(b)}
-      <div class="dn stroke">${b.name}</div><div class="dq">"${b.title}"</div>
-      ${account ? `<div class="dq" style="color:#ffd84a;font-weight:900">${tierBadge(btOf(id))} 🏆 트로피 ${btOf(id)}</div><div style="max-width:260px">${tierBar(btOf(id))}</div>` : ''}
-      ${lvRow}
-      <div class="dd">${b.desc}</div>
-      <div class="stats"><div>❤️ 체력 ${hp}</div><div>👟 속도 ${b.speed}</div><div>🔋 탄 ${b.attack.ammo}</div></div>
-      ${b.forms ? Object.values(b.forms).map((f) => `<div class="sec">${f.formName} — 체력 ${Math.round(f.maxHp * lvMulC(lv))}</div>` + sk('💢', '#ffd84a', '기본공격', f.attack.name, `${f.attack.desc} · 피해 ${Math.round(f.attack.dmg * lvMulC(lv))}`) + sk('🔥', '#ff7a2f', '궁극기', f.super.name, f.super.desc)).join('') : `
-      ${sk('💢', '#ffd84a', '기본공격', b.attack.name, b.attack.dmg != null ? `${b.attack.desc} · 피해 ${Math.round(b.attack.dmg * lvMulC(lv))}` : b.attack.desc)}
-      ${b.super ? sk('🔥', '#ff7a2f', '궁극기', b.super.name, b.super.desc + (b.super.dmg ? ` · 피해 ${Math.round(b.super.dmg * lvMulC(lv))}` : '')) : ''}`}
-      ${b.trait ? sk(b.trait.icon, '#8fd3ff', '특성', b.trait.name, b.trait.desc) : ''}
-      <div class="sec">🔧 가젯 — ${Ec.GADGET.lv}레벨부터 · 하나에 🪙${nf(Ec.GADGET.coins)} · 1개 장착 · ⏱️ 쿨타임 ${b.gadgetCd}초</div>
-      ${b.gadgets.map((g, i) => g.wip ? sk(g.icon, '#888', '가젯', g.name, g.desc) : gOwned(i) && lv >= Ec.GADGET.lv ? sk(g.icon, '#4fd2ff', '가젯', g.name, g.desc, { k: 'g', v: i, on: (o.g.includes(lo.g) ? lo.g : o.g[0]) === i }) : sk(g.icon, '#667', '가젯', g.name, g.desc).replace('<span class="ok">✓</span>', buyBtn('g', i, Ec.GADGET.coins, Ec.GADGET.lv)).replace('class="sk"', 'class="sk lockd"')).join('')}
-      <div class="sec">⭐ 스타파워 — ${Ec.STARPOWER.lv}레벨부터 · 하나에 🪙${nf(Ec.STARPOWER.coins)} · 1개 장착</div>
-      ${(b.starPowers || []).map((x) => x.wip ? sk(x.icon, '#888', '스타파워', x.name, x.desc) : spOwned(x.id) && lv >= Ec.STARPOWER.lv ? sk(x.icon, '#ffd84a', '스타파워', x.name, x.desc, { k: 'sp', v: x.id, on: (o.sp.includes(lo.sp) ? lo.sp : o.sp[0]) === x.id }) : sk(x.icon, '#667', '스타파워', x.name, x.desc).replace('<span class="ok">✓</span>', buyBtn('sp', x.id, Ec.STARPOWER.coins, Ec.STARPOWER.lv)).replace('class="sk"', 'class="sk lockd"')).join('')}
-      <div class="sec">⚙️ 기어 — ${Ec.GEAR_SLOT_LV[0]}레벨에 1칸 · ${Ec.GEAR_SLOT_LV[1]}레벨에 2칸 (지금 <span id="gCnt">${myGears.length}</span>/${slots}칸)</div>
-      <div class="gears">${META.gears.map((g) => { const own = gearOwned(g.id), cost = Ec.GEAR_COST[g.id] || 1000; return `<div class="gear${own && myGears.includes(g.id) ? ' on' : ''}${own ? '' : ' nope'}" data-gear="${g.id}" data-own="${own ? 1 : 0}"><i>${g.icon}</i><b>${g.name}</b><small>${g.desc}</small>${own ? '' : `<span class="gb">${!o ? '🔒' : lv < Ec.GEAR_SLOT_LV[0] ? `🔒 ${Ec.GEAR_SLOT_LV[0]}레벨` : `🪙 ${nf(cost)} 눌러서 사기`}</span>`}</div>`; }).join('')}</div>
-      <div class="acts">${o ? `<button class="btn" id="dSel">${id === selected ? '✓ 선택됨' : '선택'}</button>` : ''}<button class="btn gray" id="dClose">닫기</button></div>
-    </div>`;
-  $('bdetail').style.display = 'flex';
-  const reopen = () => openDetail(id);
-  if ($('uCr')) $('uCr').onclick = () => ecoDo('/api/eco/unlock', { b: id, pay: 'credits' }, () => { toast(`🎉 ${b.name} 해금!`); reopen(); });
-  if ($('uGem')) $('uGem').onclick = () => modal(`💎 보석 ${Ec.BRAWLER_GEMS[b.rarity]}개로 <b>${b.name}</b>을(를) 열까요?`, () => { ecoDo('/api/eco/unlock', { b: id, pay: 'gems' }, () => { toast(`🎉 ${b.name} 해금!`); reopen(); }); });
-  if ($('upBtn')) $('upBtn').onclick = () => ecoDo('/api/eco/upgrade', { b: id }, () => { toast(`⚡ ${b.name} 레벨 ${lv + 1}!`); reopen(); });
-  $('bdBox').querySelectorAll('.buyb').forEach((el) => el.onclick = (ev) => { ev.stopPropagation(); ecoDo('/api/eco/buy', { b: id, kind: el.dataset.kind, v: el.dataset.kind === 'g' ? +el.dataset.v : el.dataset.v }, () => { const L = getLO(id); if (el.dataset.kind === 'g') L.g = +el.dataset.v; else L.sp = el.dataset.v; setLO(id, L); reopen(); }); });
-  $('bdBox').querySelectorAll('.sk.pickable').forEach((el) => el.onclick = () => {
-    const L = getLO(id), k = el.dataset.k; L[k] = k === 'g' ? +el.dataset.v : el.dataset.v; setLO(id, L);
-    $('bdBox').querySelectorAll(`.sk.pickable[data-k="${k}"]`).forEach((q) => q.classList.toggle('on', q === el));
-    refreshLobby();
-  });
-  $('bdBox').querySelectorAll('.gear').forEach((el) => el.onclick = () => {
-    const g = el.dataset.gear;
-    if (el.dataset.own !== '1') {                                   // 안 가진 기어: 사기
-      if (!o || lv < Ec.GEAR_SLOT_LV[0]) return toast(`기어는 ${Ec.GEAR_SLOT_LV[0]}레벨부터 살 수 있어요`);
-      const cost = Ec.GEAR_COST[g] || 1000;
-      return modal(`🪙 ${nf(cost)} 코인으로 <b>${el.querySelector('b').textContent}</b>를 살까요?`, () => { ecoDo('/api/eco/buy', { b: id, kind: 'gear', v: g }, () => { const L = getLO(id); L.gears = [...L.gears.filter((x) => x !== g && gearOwned(x)), g].slice(-Math.max(1, gearSlotsC(lv))); setLO(id, L); reopen(); }); });
-    }
-    if (!slots) return toast(`기어 칸은 ${Ec.GEAR_SLOT_LV[0]}레벨에 열려요`);
-    const L = getLO(id); L.gears = L.gears.filter(gearOwned).slice(0, slots);
-    if (L.gears.includes(g)) L.gears = L.gears.filter((x) => x !== g);
-    else { L.gears.push(g); if (L.gears.length > slots) L.gears.shift(); }
-    setLO(id, L);
-    $('bdBox').querySelectorAll('.gear').forEach((q) => q.classList.toggle('on', L.gears.includes(q.dataset.gear)));
-    $('gCnt').textContent = L.gears.length; refreshLobby();
-  });
-  if ($('dSel')) $('dSel').onclick = () => { selected = id; LS.set('jb_brawler', id); syncPrefs(); $('bdetail').style.display = 'none'; $('bscreen').style.display = 'none'; buildGrid(); refreshLobby(); };
-  $('dClose').onclick = () => { $('bdetail').style.display = 'none'; };
+    <div class="dtop"><button class="back" id="dClose">◀</button><div class="deco stroke">${e ? ['pp', 'credits', 'coins', 'gems'].map((k) => `<span>${CUR[k][0]}${nf(e[k])}</span>`).join('') : ''}</div><button class="back" id="dHome">🏠</button></div>
+    <div class="dleft"><div class="dban stroke" style="--rc:${r.c1}"><span class="lvc">${lv}</span><div><b>${b.name}</b><small>${r.label}${b.role ? ` · ${(ROLES[b.role] || ["⭐"])[0]} ${b.role}` : ""}</small></div></div>
+      ${account && !b.wip ? `<div class="drank"><span class="tb" style="--tc:${tr.color}">${tr.icon}</span><div class="tbr stroke"><i style="width:${Math.min(100, (t - tr.base) / (tr.next - tr.base) * 100)}%"></i><span>🏆 ${t}/${tr.next}</span></div></div>` : ''}
+      <div class="dq2">"${b.title}"</div><div class="dd2">${b.desc}</div>
+      ${b.wip ? '' : '<button class="dinfo" id="dInfo">ℹ️ 스킬 정보</button>'}</div>
+    <div class="dmid"><img src="${portrait(id)}"></div>
+    <div class="dright"><div class="dslots">${slotRow}</div>${power}</div>
+    <div class="dbot">${bottom}</div>${upBtn}
+    <div id="dPop"></div>`;
+  $('bdetail').style.display = 'flex'; $('bdetail').classList.add('full');
+  const reopen = () => openDetail(id), close = () => { $('bdetail').style.display = 'none'; $('bdetail').classList.remove('full'); $('bdBox').className = 'box panel'; };
+  $('dClose').onclick = close; $('dHome').onclick = () => { close(); $('bscreen').style.display = 'none'; };
+  if ($('uCr')) $('uCr').onclick = () => modal(`🎟️ 크레딧 ${nf(Ec.BRAWLER_CREDITS[b.rarity])}개로 <b>${b.name}</b>을(를) 열까요?`, () => { ecoDo('/api/eco/unlock', { b: id, pay: 'credits' }, () => { toast(`🎉 ${b.name} 해금!`); reopen(); buildGrid(); }); });
+  if ($('uGem')) $('uGem').onclick = () => modal(`💎 보석 ${Ec.BRAWLER_GEMS[b.rarity]}개로 <b>${b.name}</b>을(를) 열까요?`, () => { ecoDo('/api/eco/unlock', { b: id, pay: 'gems' }, () => { toast(`🎉 ${b.name} 해금!`); reopen(); buildGrid(); }); });
+  if ($('upBtn')) $('upBtn').onclick = () => ecoDo('/api/eco/upgrade', { b: id }, () => { toast(`⚡ ${b.name} 레벨 ${lv + 1}!`); reopen(); buildGrid(); });
+  if ($('dSel')) $('dSel').onclick = () => { selected = id; LS.set('jb_brawler', id); syncPrefs(); close(); $('bscreen').style.display = 'none'; buildGrid(); refreshLobby(); };
+  if ($('dTry')) $('dTry').onclick = () => toast('🧪 체험 — 추후 업데이트 예정!');
+  if ($('dFav')) $('dFav').onclick = () => { favB = favB.includes(id) ? favB.filter((x) => x !== id) : [...favB, id]; try { localStorage.setItem('jb_fav', JSON.stringify(favB)); } catch (e) {} $('dFav').classList.toggle('on'); };
+  if ($('dInfo')) $('dInfo').onclick = () => {
+    const sk = (icn, type, x) => x && x.name ? `<div class="sk"><div class="si" style="background:#ffd84a">${icn}</div><div><div class="st">${type}</div><div class="sn">${x.name}</div><div class="sd">${x.desc || ''}${x.dmg ? ` · 피해 ${Math.round(x.dmg * lvMulC(lv))}` : ''}</div></div></div>` : '';
+    modal(`<h3 style="margin:0 0 8px">${b.name} 스킬</h3><div style="text-align:left;max-height:60vh;overflow:auto">${b.forms ? Object.values(b.forms).map((f) => `<b>${f.formName}</b>` + sk('💢', '기본공격', f.attack) + sk('🔥', '궁극기', f.super)).join('') : sk('💢', '기본공격', atk) + sk('🔥', '궁극기', sup)}${b.trait ? sk(b.trait.icon, '특성', b.trait) : ''}<div class="sd">⏱️ 가젯 쿨타임 ${b.gadgetCd}초</div></div>`);
+  };
+  // 슬롯 팝업
+  const pop = (kind, pick) => {
+    const P = $('dPop');
+    if (kind === 'hy') return toast('🔥 하이퍼차지 — 추후 업데이트 예정!');
+    if (!o) return toast('먼저 브롤러를 열어야 해요');
+    const needLv = kind === 'g' ? Ec.GADGET.lv : kind === 'sp' ? Ec.STARPOWER.lv : Ec.GEAR_SLOT_LV[+kind[1]];
+    if (lv < needLv) return toast(`🔒 파워 레벨 ${needLv}에 열려요`);
+    let opts, cur;
+    if (kind === 'g') { opts = b.gadgets.map((g, i) => ({ v: i, icon: g.icon, name: g.name, desc: g.desc, own: gOk(i), wip: g.wip, cost: Ec.GADGET.coins })); cur = pick ?? (curG >= 0 ? curG : 0); }
+    else if (kind === 'sp') { opts = SP.map((x) => ({ v: x.id, icon: x.icon, name: x.name, desc: x.desc, own: spOk(x.id), wip: x.wip, cost: Ec.STARPOWER.coins })); cur = pick ?? (curSP || opts[0]?.v); }
+    else { const k = +kind[1]; opts = GE.map((g) => ({ v: g.id, icon: g.icon, name: g.name, desc: g.desc, own: grOk(g.id), cost: Ec.GEAR_COST[g.id] || 1000, other: myG.includes(g.id) && myG[k] !== g.id })); cur = pick ?? (myG[k] || opts[0].v); }
+    const sel = opts.find((x) => x.v === cur) || opts[0];
+    const equipped = kind === 'g' ? curG === sel.v : kind === 'sp' ? curSP === sel.v : myG[+kind[1]] === sel.v;
+    P.innerHTML = `<div class="pbox"><button class="px" id="pX">✕</button><div class="pslots">${$('bdBox').querySelector('.dslots').innerHTML}</div>
+      <div class="pin"><div class="popts">${opts.map((x) => `<i class="po${x.v === sel.v ? ' cur' : ''}${x.own ? ' own' : ''}${x.wip ? ' wip' : ''}" data-v="${x.v}">${x.icon}${x.other ? '<em>✓</em>' : ''}</i>`).join('')}</div>
+      <b class="stroke">${sel.name}${kind[0] === 'r' ? ' — 초희귀 기어' : ''}</b><p>${sel.desc}</p>
+      ${sel.wip ? '<div class="pst">⏰ 준비 중</div>' : !sel.own ? `<button class="pbuy stroke" id="pBuy" ${e && e.coins >= sel.cost ? '' : 'disabled'}>🪙 ${nf(sel.cost)}</button>` : sel.other ? '<div class="pst">이 기어는 이미 다른 슬롯에서 사용 중입니다</div>' : equipped ? '<div class="pst ok">✓ 장착 중</div>' : '<button class="pbuy eq stroke" id="pEq">장착</button>'}</div></div>`;
+    P.style.display = 'flex';
+    $('pX').onclick = () => { P.style.display = 'none'; };
+    P.onclick = (ev) => { if (ev.target === P) P.style.display = 'none'; };
+    P.querySelectorAll('.pslots .dslot').forEach((d) => d.onclick = () => pop(d.dataset.s));
+    P.querySelectorAll('.po').forEach((x) => x.onclick = () => { const v = kind === 'g' ? +x.dataset.v : x.dataset.v; const op = opts.find((q) => String(q.v) === String(v)); if (op?.other) toast('이 기어는 이미 다른 슬롯에서 사용 중입니다'); pop(kind, v); });
+    const equip = () => { const L = getLO(id); if (kind === 'g') L.g = sel.v; else if (kind === 'sp') L.sp = sel.v; else { const k = +kind[1]; const G = L.gears.filter((x) => grOk(x) || x === sel.v).slice(0, slots); G[k] = sel.v; L.gears = G.filter(Boolean); } setLO(id, L); refreshLobby(); };
+    if ($('pEq')) $('pEq').onclick = () => { equip(); openDetail(id); pop(kind, sel.v); };
+    if ($('pBuy')) $('pBuy').onclick = () => modal(`🪙 ${nf(sel.cost)} 코인으로 <b>${sel.name}</b>을(를) 살까요?`, () => { ecoDo('/api/eco/buy', { b: id, kind: kind[0] === 'r' ? 'gear' : kind, v: sel.v }, () => { toast(`✅ ${sel.name} 획득!`); const o2 = ownB(id); if (kind[0] !== 'r' || !(o2 && false)) { const L = getLO(id); if (kind === 'g') L.g = sel.v; else if (kind === 'sp') L.sp = sel.v; else { const k = +kind[1]; const G = L.gears.filter((x) => ownB(id).gear.includes(x)).slice(0, slots); if (!G.includes(sel.v)) { G[k] = sel.v; } L.gears = G.filter(Boolean); } setLO(id, L); refreshLobby(); } openDetail(id); pop(kind, sel.v); buildGrid(); }); });
+  };
+  $('bdBox').querySelectorAll('.dright .dslot').forEach((d) => d.onclick = () => pop(d.dataset.s));
 }
 function modal(html, onOk) {
   $('mBox').innerHTML = html + `<div class="acts"><button class="btn" id="mOk">확인</button>${onOk ? '<button class="btn gray" id="mNo">취소</button>' : ''}</div>`;
@@ -4306,8 +4447,34 @@ const selMapOf = (m) => (META.modes[m] ? todayMapOf(m, META.modes[m].maps) : 'ra
 function untilMidnight() { const t = Date.now() + 9 * 3600e3, left = 86400e3 - (t % 86400e3), h = Math.floor(left / 3600e3), mi = Math.floor(left / 60e3) % 60; return h ? `${h}시간 ${mi}분` : `${mi}분`; }
 $('modeBox').onclick = () => { if (party && !amLeader()) { toast('모드는 방장이 골라요'); return; } buildModes(); $('mscreen').style.display = 'flex'; };
 $('mBack').onclick = () => { $('mscreen').style.display = 'none'; };
+// ── 홈 화면 버튼 ──
+document.querySelectorAll('#lobby .lockd').forEach((el) => el.addEventListener('click', () => toast(`🔒 ${el.dataset.soon || el.title || ''} — 추후 업데이트 예정!`)));
+$('troBox').onclick = () => $('openRank').click();
+$('pslotL').onclick = $('pslotR').onclick = () => $('openFriendly').click();
+$('questBtn').onclick = () => { passTab = 'q'; openPass(); };
+$('menuBtn').onclick = () => {
+  modal(`<h3 class="stroke">메뉴</h3><div class="menuG">${[['mHelp', '❔', '조작법'], ['mCtrl', '🎮', '조작 편집'], ['mRank', '🏆', '순위'], ['mFriendly', '🤝', '친선전'], ['mNews', '📰', '뉴스 (패치노트)'], ['mProf', '👤', '내 프로필']].map(([id, ic, t]) => `<button class="btn" id="${id}">${ic} ${t}</button>`).join('')}</div>`);
+  const go = (id, f) => { $(id).onclick = () => { $('modal').style.display = 'none'; f(); }; };
+  go('mHelp', () => $('openHelp').click()); go('mCtrl', () => $('openCtrlEdit').click()); go('mRank', () => $('openRank').click());
+  go('mFriendly', () => $('openFriendly').click()); go('mNews', () => $('patchBtn').click()); go('mProf', () => $('profile').click());
+};
+function refreshHome() {
+  const e = myEco(), E2 = EC();
+  $('troN').textContent = nf(account ? trophies : 0); $('troBar').style.width = ((account ? trophies : 0) % 1000) / 10 + '%';
+  $('mNew').textContent = `🗺️ 새 맵: ${untilMidnightKST()}`;
+  if (e && E2.PASS_XP) {
+    let acc = 0, t = 0, prev = 0, next = 0; for (let i = 1; i <= 60; i++) { const n = acc + E2.PASS_XP[i]; if (e.bp.xp >= n) { t = i; acc = n; } else { prev = acc; next = n; break; } }
+    $('ptTier').textContent = t; const need = next - prev || E2.PASS_TAIL_XP;
+    $('ptBar').style.width = Math.min(100, (e.bp.xp - (next ? prev : acc)) / need * 100) + '%'; $('ptXp').textContent = `${nf(e.bp.xp - (next ? prev : acc))}/${nf(need)}`;
+    const left = e.q ? [...e.q.daily, ...e.q.seasonQ].filter((x) => !x.done).length : 0;
+    $('qBadge').textContent = left; $('qBadge').style.display = left ? 'block' : 'none'; $('qTime').textContent = untilMidnightKST();
+    const up = Object.entries(e.own).filter(([, o]) => o.lv < E2.MAX_LV && e.pp >= E2.LEVEL_COST[o.lv + 1].pp && e.coins >= E2.LEVEL_COST[o.lv + 1].coins).length;
+    $('bBadge').textContent = up; $('bBadge').style.display = up ? 'block' : 'none';
+  } else { $('ptTier').textContent = '-'; $('ptXp').textContent = '로그인'; $('qBadge').style.display = $('bBadge').style.display = 'none'; $('qTime').textContent = ''; }
+}
 $('openB').onclick = () => { buildGrid(); $('bscreen').style.display = 'flex'; };
-$('bBack').onclick = () => { $('bscreen').style.display = 'none'; };
+$('bBack').onclick = $('bHome').onclick = () => { $('bscreen').style.display = 'none'; };
+$('bSearchIn').oninput = () => { bSearch = $('bSearchIn').value; buildGrid(); };
 $('openHelp').onclick = () => modal(`<h3 class="stroke">조작법</h3><div id="help">
   <b>이동</b> 왼쪽 화면 드래그 · PC는 WASD<br>
   <b>기본공격</b> 공격 버튼 탭 또는 드래그 후 놓기 · PC는 Space/좌클릭<br>
@@ -4499,7 +4666,7 @@ function showInvite(d) {
   $('invNo').onclick = () => { el.style.display = 'none'; };
 }
 // 접속자 목록
-$('onlineBtn').onclick = () => openOnline();
+$('onlineBtn').onclick = (ev) => { ev.stopPropagation(); openOnline(); };
 $('openFriendly').onclick = () => openFriendly();
 // 가입한 전체 플레이어 목록 (트로피 순)
 const agoText = (t) => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전'; };
@@ -4527,7 +4694,7 @@ function refreshRank() {
     let h = `<div class="bh">🏆 순위</div>` + (list.length ? list.slice(0, n).map(row).join('') : '<div class="more">아직 아무도 없어요</div>');
     if (myI >= n) h += `<div class="more">⋮</div>` + row(list[myI], myI);
     h += `<div class="more" data-all="1">👥 전체 보기</div>`;
-    $('lrank').innerHTML = h; $('lrank').style.display = 'block';
+    $('lrank').innerHTML = h;   // 홈엔 순위표 안 띄움 (🏆 트로피 칸 → 순위)
     $('lrank').querySelectorAll('.r').forEach((r) => r.onclick = (e) => { e.stopPropagation(); openProfile(r.dataset.n); });
   });
 }
