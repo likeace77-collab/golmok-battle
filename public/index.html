@@ -36,7 +36,8 @@ header button{font-size:14px;padding:4px 10px}
 #stage.on{opacity:1;pointer-events:auto}
 #coin{position:absolute;inset:0;z-index:5;background:var(--ink);color:#fff4d6;display:grid;place-content:center;justify-items:center;gap:26px;text-align:center}#coinC{width:118px;height:118px;border-radius:50%;border:5px solid var(--ink);box-shadow:inset 0 0 0 7px #fff4d6;display:grid;place-items:center;font:30px/1 "Black Han Sans","Apple SD Gothic Neo",sans-serif;color:#fff}#coinT{font:27px/1.25 "Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:400;min-height:68px;padding:0 14px;overflow-wrap:anywhere}#coinT small{display:block;font:600 16px/1.4 "IBM Plex Sans KR",sans-serif}
 #wrap #fin{z-index:6;pointer-events:none}#shout{position:absolute;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none;font-family:"Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:900;white-space:nowrap;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
-#splash{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;cursor:pointer;overflow:hidden}#spT{font:clamp(76px,27vw,230px)/1 "Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:900;-webkit-text-stroke:.12em var(--ink);paint-order:stroke fill;color:#fff}#spT.long{font-size:clamp(56px,17vw,170px)}#spS{font:600 20px/1.3 "IBM Plex Sans KR",sans-serif;background:var(--ink);color:#fff4d6;padding:8px 16px;border-radius:10px}
+#splash{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;pointer-events:none}#spT{font-family:"Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:900;line-height:1.05;white-space:nowrap;-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill}#spS{font:600 17px/1.3 "IBM Plex Sans KR",sans-serif;background:var(--ink);color:#fff4d6;padding:6px 14px;border-radius:9px}
+#dlg.end{background:none;place-items:end center;pointer-events:none}#dlg.end>div{pointer-events:auto;padding:14px 16px}#dlg.end h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(min-width:900px){#dlg.end{place-items:center end;padding-right:max(16px,calc(50vw - 465px))}#dlg.end>div{width:280px}}
 #skip{position:absolute;right:8px;bottom:8px;z-index:4;font-size:14px}
 #side{background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:10px 12px;display:grid;gap:8px;align-content:start}
 #info{min-height:72px;font-size:15px}#info h3{font-size:20px;margin-bottom:2px}
@@ -83,6 +84,7 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
   <div id="cam"><canvas id="cBoard"></canvas><canvas id="cUnit"></canvas><canvas id="cFx"></canvas></div>
   <div id="stage"><canvas id="sUnit"></canvas><canvas id="sFx"></canvas><button id="skip">건너뛰기</button></div>
   <canvas id="fin" hidden></canvas><div id="shout" hidden></div>
+  <div id="splash" role="status" hidden><b id="spT"></b><span id="spS"></span></div>
   <div id="coin" hidden><div id="coinC"></div><b id="coinT" role="status"></b></div>
 </div>
 <aside id="side"><div id="info"></div><button id="bUlt" class="go">궁극기</button><button id="cancel">선택 취소</button><div class="seg"><button id="bDraw">무승부 요청</button><button id="bResign">기권</button></div><ul id="log"></ul></aside>
@@ -122,7 +124,6 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
 <p>궁극기는 시작 전에 하나를 고르고, 한 판에 한 번 쓸 수 있어요. 쓰면 차례가 넘어갑니다. 판 도중에 바꾼 궁극기는 다음 판부터 적용돼요. <b>Phone DASH</b>(폰): 앞으로 돌진하며 1.75배로 때리고, 쓰러뜨리면 계속 전진해 끝에서 변신해요. <b>Royal SMASH</b>(킹): 주위 8칸의 적을 모두 때리고 버틴 적을 한 칸 밀어내요. 뒤가 막히면 안 밀려요. <b>ts queen</b>(퀸): 퀸이 2번째 킹이 돼요. 남은 체력 비율은 그대로예요.</p>
 <p>체크는 경고만 뜹니다. 체크를 무시해도 되고, <b>킹이 모두 쓰러지면 패배</b>예요. 싸울수록 별이 붙고, 별 하나마다 공격력 6%와 크리 3%p가 올라요. 양쪽이 50수씩 공격도 폰 이동도 없으면 무승부입니다. 무승부는 요청할 수도 있고, 상대가 답하지 않고 수를 두면 거절로 봅니다.</p></details>
 </div><div id="start"><button id="resume" hidden>계속하기</button><button id="quit" hidden>기권</button><button id="new" class="go">게임 시작</button></div></section>
-<div id="splash" role="status" hidden><b id="spT"></b><span id="spS"></span></div>
 <div id="bar" role="status" hidden><span id="barT"></span><button id="barY" class="go">수락</button><button id="barN">거절</button></div>
 <div id="dlg" role="dialog" aria-modal="true" hidden></div>
 
@@ -492,37 +493,41 @@ async function shout(t,col,ms=750){const e=$('shout'),g=gen;e.textContent=t;e.st
  await tw(170,t=>set(mix(3.2,1,t),mix(-16,-6,t),Math.min(1,t*2)),E.in);if(g!=gen)return;SFX.crit();await tw(120,t=>set(1+.13*Math.sin(t*3.14),-6,1));await tw(ms);await tw(170,t=>set(1+.5*t,-6,1-t));if(g==gen)e.hidden=true}
 const SKIN='#f2c39a';
 function limb(c,x,y,a,z,col,flipY,open){const F=(d,f,l=4)=>{const p=PT(d);c.fillStyle=f;c.fill(p);if(l){c.strokeStyle=INK;c.lineWidth=l;c.lineJoin=c.lineCap='round';c.stroke(p)}};c.save();c.translate(x,y);c.rotate(a);c.scale(z,flipY?-z:z);
- F('M-330-30H-52V30H-330z',col);F('M-62-34H-38V34H-62z','#fff8e8');
+ F('M-900-30H-52V30H-900z',col);F('M-62-34H-38V34H-62z','#fff8e8');
  if(open){F('M-40-24H12Q44-24 64-15Q70-5 62 5Q42 24 8 26H-40z',SKIN);F('M-14-20Q2-50 24-46Q34-38 14-18z',SKIN);c.beginPath();for(const y of[-6,5,15]){c.moveTo(28,y-2);c.lineTo(58-Math.abs(y)*.5,y-4)}c.lineWidth=2.5;c.stroke()}
  else{F('M-40-26Q-10-38 22-34Q40-30 40 0Q40 30 22 34Q-10 38-40 26z',SKIN);for(const y of[-24,-8,8,24]){c.beginPath();c.ellipse(30,y,14,9,0,0,7);c.fillStyle=SKIN;c.fill();c.lineWidth=3.5;c.strokeStyle=INK;c.stroke()}F('M-12 30Q-16 12 4 10Q26 8 28 20Q26 32 6 36z',SKIN)}c.restore()}
-/** 무승부 제안: 제안한 쪽 손이 쑥 나온다. 게임 진행은 막지 않는다 */
-async function offerScene(s,mineSide){if(scene||stage.on||!$('coin').hidden)return;const L=s==mineSide,col=PAL[s].a;let x=0;const fn=c=>limb(c,L?-90+x*250:490-x*250,205+Math.sin(now/90)*8*x,L?-.05:Math.PI+.05,1.05,col,!L,true);setScene(fn);SFX.pick();
- await tw(330,t=>x=t,E.out);if(scene==fn)finFx.text(200,120,'무승부?','#fff',44);await tw(850);await tw(260,t=>x=1-t,E.in);if(scene==fn)setScene(null)}
+/* 무승부 제안: 제안한 쪽 손이 답을 받을 때까지 판 옆에 남아 있다. 터치를 막지 않아 그대로 둘 수 있다 */
+let hand=null;
+const drawHand=(c,o)=>{if(stage.on)return;c.save();c.globalAlpha=o.al;limb(c,o.L?-95+o.x*255:495-o.x*255,205+(o.y||0)+Math.sin(now/170)*5,(o.L?-.05:Math.PI+.05)+(o.r||0),1.05,PAL[o.s].a,!o.L,true);c.restore()};
+async function offerScene(s,mineSide){if(hand||!$('coin').hidden)return;const o=hand={s,L:s==mineSide,x:0,al:1};setScene(c=>drawHand(c,o));SFX.pick();
+ await tw(330,t=>o.x=t,E.out);if(hand!=o)return;finFx.text(200,120,'무승부?','#fff',44);await tw(900);if(hand!=o)return;await tw(300,t=>{if(hand==o){o.x=mix(1,.62,t);o.al=mix(1,.88,t)}},E.io)}
+/** 거절: 상대 발이 날아와 손을 걷어찬다 */
+async function kickScene(){const o=hand;if(!o)return;hand=null;const D=o.L?-1:1,x0=o.x,hx=()=>o.L?-95+o.x*255+60:495-o.x*255-60;let k=0,on=true;
+ const fn=c=>{drawHand(c,o);if(!on||stage.on)return;const tx=hx0+(-D)*52,x=mix(tx-D*330,tx,k),y=mix(400,218,k);c.save();c.translate(x,y);c.scale(D,1);c.rotate(-.42*k+.25*(1-k));const F=(d,f)=>{const p=PT(d);c.fillStyle=f;c.fill(p);c.strokeStyle=INK;c.lineWidth=4;c.lineJoin='round';c.stroke(p)};
+  F('M-330-32H-44V32H-330z',PAL[1-o.s].a);F('M-56-26H-32V26H-56z','#fff8e8');F('M-40-34H-8Q4-30 14-14Q48-10 54 10V26H-40z',INK);F('M-42 24H56V37H-42z','#fff8e8');c.restore()};
+ o.x=Math.max(x0,.62);o.al=1;const hx0=hx();setScene(fn);SFX.dash();await tw(210,t=>k=t,E.in);if(scene!=fn)return;SFX.heavy();SFX.hit();finFx.burst(hx0,205,34,[GOLD,'#fff',SKIN,PAL[o.s].a],1.2);finFx.ring(hx0,205,120,'#fff');finFx.text(200,120,'뻥!','#ff5a4a',58);
+ const x1=o.x;await Promise.all([tw(520,t=>{o.x=x1-1.7*t;o.y=-260*Math.sin(t*2.2);o.r=(o.L?-1:1)*2.6*t},E.out),tw(420,t=>k=t<.35?1:1-(t-.35)/.65)]);on=false;await tw(260);if(scene==fn)setScene(null)}
 /** 무승부 합의: 두 손이 만나 악수 */
-async function shakeScene(){let x=0,b=0;const bg=c=>{c.fillStyle='#2450e0';c.fillRect(0,0,400,400);c.fillStyle='#4f76f5';for(let i=0;i<12;i++){const a=i*6.283/12+now/4000;c.beginPath();c.moveTo(200,205);c.lineTo(200+Math.cos(a)*400,205+Math.sin(a)*400);c.lineTo(200+Math.cos(a+.26)*400,205+Math.sin(a+.26)*400);c.fill()}};
- setScene(c=>{bg(c);limb(c,-160+x*330,205+b,-.04,1.15,PAL[0].a,false,true);limb(c,560-x*330,205+b,Math.PI+.04,1.15,PAL[1].a,true,true)});SFX.dash();await tw(300,t=>x=t,E.in);SFX.hit();finFx.ring(200,205,150,GOLD);finFx.burst(200,195,26,[GOLD,'#fff','#a6ff00'],1);await tw(950,t=>b=Math.sin(t*22)*17*(1-t*.5));await tw(200)}
-/** 기권: 자기 주먹으로 자기 킹을 때려 찌그러뜨린다. s = 기권한 진영 */
-async function punchScene(s){const W=300,H=300,b=document.createElement('canvas');b.width=W*2;b.height=H*2;const g=b.getContext('2d');g.scale(2,2);g.translate(150,286);g.scale(2.3,2.3);art(g,'k',s,{arm:-1.9});const back=document.createElement('canvas');back.width=back.height=800;const q=back.getContext('2d');q.scale(2,2);arena(q,400,400,300);
- const K={sy:1,lean:0,d:[]};let fist=null,shake=0;const base=336;
- setScene(c=>{shake*=.86;c.save();if(!calm)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);c.drawImage(back,-8,-8,416,416);c.fillStyle='#150e2666';c.beginPath();c.ellipse(200,base,80*(1.6-K.sy*.6),13,0,0,7);c.fill();
-  const hh=H*K.sy,ww=W*(1+(1-K.sy)*.62),N=130;for(let i=0;i<N;i++){const v=i/N;let o=K.lean*(1-v)*60,p=1;for(const d of K.d){const e=Math.exp(-(((v-d.v)/.1)**2));o+=d.a*e;p-=.2*e}c.drawImage(b,0,v*H*2,W*2,H*2/N+1,200-ww*p/2+o,base+6-hh+v*hh*.98,ww*p,hh/N+1)}
-  if(fist)limb(c,fist.x,fist.y,fist.a,1.25,PAL[s].a,fist.f,false);c.restore()});
- await tw(260);const punch=async(x,y,from,d,sy,big)=>{const dx=x-from[0],dy=y-from[1],a=Math.atan2(dy,dx);fist={x:from[0],y:from[1],a,f:dx<0};await tw(big?230:150,t=>{fist.x=from[0]+dx*t;fist.y=from[1]+dy*t},E.in);big?(SFX.crit(),SFX.heavy()):SFX.hit();stopMs=big?130:65;shake=big?30:15;
-  if(d)K.d.push(d);const s0=K.sy,l0=K.lean,l1=big?0:(dx>0?.35:-.35);finFx.burst(x,y,big?46:18,[GOLD,'#fff',PAL[s].m,PAL[s].a],big?1.4:1);finFx.ring(x,y,big?190:80,'#fff');finFx.text(x,y-46,big?'콰직!':'퍽!',big?'#ff5a4a':'#fff',big?58:36);
-  await tw(130,t=>{K.sy=mix(s0,sy,t);K.lean=mix(l0,l1,t)},E.out);await tw(120,t=>{fist.x=x-dx*.8*t;fist.y=y-dy*.8*t},E.out);fist=null};
- await punch(148,170,[-120,300],{v:.42,a:34},.93);await punch(252,215,[520,320],{v:.6,a:-38},.86);await punch(152,205,[-120,280],{v:.3,a:30},.78);await punch(250,240,[520,300],{v:.75,a:-30},.7);
- await tw(160);await punch(200,250,[200,-150],null,.2,true);await tw(620)}
-const cap=t=>t.length>3;
-/** 승부 결과를 화면 가득 크게 */
-async function splash(t,sub,col){const e=$('splash'),b=$('spT'),g=gen;b.textContent=t;b.className=cap(t)?'long':'';$('spS').textContent=sub;e.style.background=col;e.hidden=false;const set=(z,o)=>{b.style.transform=`scale(${z}) rotate(-4deg)`;e.style.opacity=o};$('spS').style.opacity=0;
- await tw(230,t=>set(mix(2.8,1,t),Math.min(1,t*3)),E.in);SFX.heavy();await tw(150,t=>set(1+.1*Math.sin(t*3.14),1));$('spS').style.opacity=1;await tw(1250);if(g==gen)e.hidden=true}
-$('splash').onclick=()=>fast=true;
+async function shakeScene(){let x=0,b=0;
+ setScene(c=>{limb(c,-160+x*330,205+b,-.04,1.15,PAL[0].a,false,true);limb(c,560-x*330,205+b,Math.PI+.04,1.15,PAL[1].a,true,true)});SFX.dash();await tw(300,t=>x=t,E.in);SFX.hit();finFx.ring(200,205,150,GOLD);finFx.burst(200,195,26,[GOLD,'#fff','#a6ff00'],1);await tw(950,t=>b=Math.sin(t*22)*17*(1-t*.5));await tw(200)}
+/** 기권: 판 위 자기 킹을 주먹이 위에서 아래로 내리쳐 찌그러뜨린다. s = 기권한 진영 */
+let squash=null;
+async function punchScene(s){const i=kingAt(S.b,s);if(i<0)return;const q=pos(i),x=q.x*50+25,floor=q.y*50+44,k=squash={id:S.b[i].id,sy:1,z:0};let y=-90;setScene(c=>limb(c,x,y,Math.PI/2,.6,PAL[s].a,false,false));
+ const top=()=>floor-44*k.sy-20;await tw(200);
+ for(const[n,sy]of[.84,.7,.57,.45,.24].entries()){const big=n==4,up=Math.max(-90,top()-(big?150:75)),y0=y;await tw(big?260:120,t=>y=mix(y0,up,t),E.out);const s0=k.sy;await tw(big?120:85,t=>y=mix(up,top(),t),E.in);
+  big?(SFX.crit(),SFX.heavy()):SFX.hit();stopMs=big?120:55;finFx.burst(x,floor-40*s0,big?40:13,[GOLD,'#fff',PAL[s].m,PAL[s].a],big?1.1:.7);finFx.ring(x,floor,big?120:46,'#fff',.35);finFx.text(x<60?70:x>340?330:x,Math.max(46,floor-64),big?'콰직!':'퍽!',big?'#ff5a4a':'#fff',big?46:28);
+  await tw(big?110:70,t=>{k.sy=mix(s0,sy,t);k.z=1-t;y=top()},E.out)}
+ await tw(260);const y1=y;await tw(260,t=>y=mix(y1,-110,t),E.in);await tw(200)}
+/** 승부 결과: 두던 판 위에 글자만 크게. 다음 판을 시작할 때까지 남아 있다 */
+async function splash(t,sub,col){const e=$('splash'),b=$('spT'),s=$('spS');b.textContent=t;b.style.color=col;b.style.fontSize=$('wrap').clientWidth/(t.replace(' ','').length+.55+(t.includes(' ')?.3:0))+'px';s.textContent=sub;s.style.opacity=0;e.hidden=false;const set=(z,o)=>{b.style.transform=`scale(${z}) rotate(-5deg)`;b.style.opacity=o};
+ await tw(210,t=>set(mix(3,1,t),Math.min(1,t*3)),E.in);SFX.heavy();await tw(150,t=>set(1+.1*Math.sin(t*3.14),1));s.style.opacity=1;await tw(750)}
+let ending=false;$('wrap').addEventListener('click',()=>{if(ending)fast=true});
 /** 끝 장면: (기권이면 주먹, 합의면 악수) → 큰 결과 → 결과창 */
-async function endShow(){const g=gen,w=S.over,why=S.mode=='net'&&NET.why||S.why,duo=S.mode=='duo',win=w==S.me;
+async function endShow(){hand=null;ending=true;const g=gen,w=S.over,why=S.mode=='net'&&NET.why||S.why,duo=S.mode=='duo',win=w==S.me;
  try{if(why=='resign')await punchScene(1-w);if(why=='agree')await shakeScene();if(g!=gen)return;
   const by={...WHY,agree:'서로 합의했어요',left:'상대 접속 끊김',afk:'시간 초과',resign:`${SIDE[1-w]} 기권`}[why]||(w==2?'50수 규칙':'킹 KO');fast=false;w==2||duo||win?SFX.win():SFX.lose();
-  await splash(w==2?'무승부':duo?SIDE[w]+' 승리':win?'승리':'패배',by,w==2?'#2450e0':duo||win?'#ff9d1a':'#7a1030')}catch(e){console.error('끝 장면 오류',e)}
- if(g!=gen)return;fast=false;setScene(null);$('splash').hidden=true;finish()}
+  await splash(w==2?'무승부':duo?SIDE[w]+' 승리':win?'승리':'패배',by,w==2?'#fff':duo||win?GOLD:'#ff5a4a')}catch(e){console.error('끝 장면 오류',e)}
+ if(g!=gen)return;ending=fast=false;setScene(null);finish();$('dlg').className='end'}
 
 /* ═════════ 10. 판 그리기 ═════════ */
 let U=80,sel=-1,opts=[],cur=-1,arrow=null,mover=null,hop=null,slides=null;
@@ -538,6 +543,8 @@ function drawUnits(){const c=fit($('cUnit')),px=Math.round(U*1.06);c.clearRect(0
  const L=S.b.map((p,i)=>({p,i,...pos(i)})).filter(q=>q.p).sort((a,b)=>(mover?.id==a.p.id)-(mover?.id==b.p.id)||a.y-b.y);
  for(let{p,i,x,y}of L){let lift=0;const mv=mover?.id==p.id?mover:hop?.id==p.id?hop:slides?.[p.id]||null;if(mv){x=mv.x;y=mv.y;lift=mv.lift||0}else if(i==sel)lift=.07+.03*Math.sin(now/160);
   const lv=S.rule=='std'?0:LV(p.xp),mx=(x+.5)*U,by=(y+.87)*U;if(lv){c.lineWidth=U*.05;for(let k=0;k<lv;k++){c.strokeStyle=k%2?'#fff':GOLD;const r=U*(.33+.055*k)+Math.sin(now/200+k)*U*.015;c.beginPath();c.ellipse(mx,by,r,r*.36,0,now/400+k,now/400+k+4.6);c.stroke()}}
+  if(squash?.id==p.id){ // 주먹에 맞은 킹: 아래로 눌리면서 주름지고 옆으로 퍼진다
+   const im=sprite(p.k,p.s,px,p.v),sy=squash.sy,w=px*(1+(1-sy)*.75),base=(y+.88)*U,H=px*.92,N=46,cr=(1-sy)*U*.13;for(let n=0;n<N;n++){const v=n/N;c.drawImage(im,0,v*H,px,H/N+1,mx-w/2+Math.sin(v*19+squash.z*3)*cr*(1-v*.5),base-H*sy*(1-v),w,H*sy/N+1)}continue}
   c.drawImage(sprite(p.k,p.s,px,p.v),x*U-(px-U)/2,(y-lift)*U-(px-U)*.7);
   if(S.rule=='std')continue;const w=U*.72,h=U*.085,f=Math.max(0,p.hp/stat(p).hp);c.fillStyle=INK;c.fillRect(mx-w/2-1,(y+.885)*U,w+2,h+2);c.fillStyle=f<.3?'#ff3355':f<1?'#ffd23b':PAL[p.s].f;c.fillRect(mx-w/2,(y+.885)*U+1,w*f,h);for(let k=0;k<lv;k++)star5(c,(x+.87)*U-k*U*.17,(y+.13)*U,U*.1)}}
 function drawMarks(){const c=fit($('cFx')),k=c.canvas.width;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,k,k);
@@ -598,10 +605,10 @@ function confirmUlt(id,f){const g=gen,ply=S.ply,u=ULT[id],n=id=='smash'?around(f
  $('uNo').onclick=()=>$('dlg').hidden=true;$('dlg').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;if(g!=gen||phase!='INPUT'||S.ply!=ply)return;
   if(S.mode=='net'){pick(-1);phase='WAIT';ui();if(!send({t:'ult',f,id,promo:b.dataset.k,ply})){phase='INPUT';ui();bar('연결이 끊겨 보내지 못했어요.')}}else performUlt(f,id,b.dataset.k)})}
 $('bUlt').onclick=askUlt;
-function next(){if(S.mode=='net')return netNext();if(S.over!=null){phase='OVER';ui();return after(350,endShow)}
+function next(){if(S.mode=='net')return netNext();if(hand&&S.over==null){bar();kickScene()}if(S.over!=null){phase='OVER';ui();return after(350,endShow)}
  if(human()){phase='INPUT';return ui()}
  phase='AI';ui();after(320,async()=>{const g=gen,m=think();if(!m)return;if(m.ult)return performUlt(m.f,m.ult,'q');arrow={f:m.f,t:m.to,p:0,atk:m.t>=0};await tw(330,t=>arrow&&(arrow.p=t),E.out);await tw(330);if(g!=gen)return;arrow=null;perform(m)})}
-function dialog(h){$('dlg').innerHTML=`<div>${h}</div>`;$('dlg').hidden=false;$('dlg').querySelector('button').focus()}
+function dialog(h){$('dlg').className='';$('dlg').innerHTML=`<div>${h}</div>`;$('dlg').hidden=false;$('dlg').querySelector('button').focus()}
 const askPromo=()=>new Promise(res=>{dialog(`<h2>승진!</h2><div class="seg">${['q','r','b','n'].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div>`);$('dlg').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;res(b.dataset.k)})});
 /* ── 기권과 무승부 요청 ── */
 let barId=0;
@@ -614,17 +621,17 @@ function askResign(){if(!S||S.over!=null)return;const who=S.mode=='duo'?S.turn:S
 function askDraw(){if(!S||S.over!=null)return;
  if(S.mode=='net'){send({t:'draw'})||bar('연결이 끊겨 보내지 못했어요.');return}
  if(phase!='INPUT')return;const g=gen,s=S.turn;
- offerScene(s,S.mode=='duo'?0:S.me);if(S.mode=='duo')return bar(`${SIDE[s]}이 무승부를 요청했어요. ${SIDE[1-s]}은 받아들일까요?`,()=>g==gen&&S.over==null&&endNow(2,'agree'),()=>bar('무승부를 거절했어요.'));
+ offerScene(s,S.mode=='duo'?0:S.me);if(S.mode=='duo')return bar(`${SIDE[s]}이 무승부를 요청했어요. ${SIDE[1-s]}은 받아들일까요?`,()=>g==gen&&S.over==null&&endNow(2,'agree'),()=>{bar('무승부를 거절했어요.');kickScene()});
  if(S.ply-(S.asked??-99)<6)return bar('무승부는 세 번씩 더 둔 뒤에 다시 요청할 수 있어요.');S.asked=S.ply;save();
  const v=S.rule=='std'?stdEval(S.b,1-S.me)/100:evalB(S.b,1-S.me); // 봇은 자기가 불리하거나, 비슷한 채로 오래 끌었을 때만 받아들인다
- if(v<-1.5||S.quiet>=30&&v<2)endNow(2,'agree');else after(1100,()=>bar('봇이 무승부를 거절했어요.'))}
+ const yes=v<-1.5||S.quiet>=30&&v<2,ply=S.ply;after(1500,()=>{if(!hand)return;if(yes&&phase=='INPUT'&&S.ply==ply)endNow(2,'agree');else{kickScene();bar('봇이 무승부를 거절했어요.')}})}
 /** 서버가 알려 준 무승부 요청 상태를 화면에 반영 */
-function showOffer(by){NET.offer=by??null;if(by!=null&&by!==S?.me)bar(`${NET.names[by]}님이 무승부를 요청했어요.`,()=>send({t:'draw'}),()=>send({t:'nodraw'}));else if(!$('barY').hidden)bar();ui()}
+function showOffer(by){NET.offer=by??null;if(by!=null&&by!==S?.me)bar(`${NET.names[by]}님이 무승부를 요청했어요.`,()=>send({t:'draw'}),()=>send({t:'nodraw'}));else if(!$('barY').hidden)bar();by!=null?offerScene(by,S.me):kickScene();ui()}
 $('bResign').onclick=askResign;$('bDraw').onclick=askDraw;
 const WHY={mate:'체크메이트',stale:'스테일메이트',bare:'기물 부족',fifty:'50수 규칙',rep:'같은 모양 세 번'};
 function finish(){if(S.mode=='net')return netFinish();const w=S.over,mine=S.mode=='duo'||w==S.me;dialog(`<h2>${w==2?'무승부':S.mode=='duo'?SIDE[w]+' 승리!':mine?(S.rule=='std'?'승리!':'운빨 대승리!'):S.rule=='std'?'패배':'망겜이네…'}</h2><p style="margin:0">${S.rule=='std'&&WHY[S.why]?`${WHY[S.why]}! 총 ${S.ply}수.`:w==2?S.why=='agree'?`합의로 비겼어요. 총 ${S.ply}수.`:'50수 동안 아무 일도 없었거나 둘 수가 없어요.':S.why=='resign'?`${SIDE[1-w]}이 기권했어요. 총 ${S.ply}수.`:`${SIDE[1-w]} 킹이 쓰러졌어요. 총 ${S.ply}수.`}</p><button class="go" id="again">다시 하기</button><button id="toLobby">${S.rule=='std'?'로비로':'스탯 바꾸기'}</button>`);$('again').onclick=()=>{O.rule=S.rule||'rpg';begin()};$('toLobby').onclick=()=>{$('dlg').hidden=true;openLobby()}}
 /** 진행 중이던 연출을 모두 버리고 깨끗한 상태로 시작 */
-function reset(){gen++;tweens=[];mover=hop=arrow=slides=aim=null;sel=-1;opts=[];cur=-1;bfx.clear();endStage();bar();$('coin').hidden=true;setScene(null);$('shout').hidden=$('splash').hidden=true;$('dlg').hidden=true}
+function reset(){gen++;tweens=[];mover=hop=arrow=slides=aim=null;sel=-1;opts=[];cur=-1;bfx.clear();endStage();bar();$('coin').hidden=true;hand=squash=null;ending=false;setScene(null);$('shout').hidden=$('splash').hidden=true;$('dlg').hidden=true}
 function begin(){if(O.mode=='net')return;reset();O.side=Math.random()<.5?0:1;CFG={...makeCfg(),rule:O.rule}; /* 동전: side는 나(둘이서면 1P)의 진영 */S=newGame();S.me=+O.side;S.mode=O.mode;$('lobby').hidden=true;save();coinToss()}
 
 /* ═════════ 12. 입력 ═════════ 탭-탭과 끌어 놓기를 모두 지원 */
@@ -725,7 +732,7 @@ function recv(d){
  if(d.t=='sync'){reset();NET.q=[];NET.pend=false;NET.why=d.why;CFG=d.cfg;S={...d.S,me:d.me,mode:'net'};NET.end=performance.now()+d.left;$('lobby').hidden=true;d.coin?coinToss():next();return showOffer(d.offer)}
  if(d.t=='note')return bar(d.m);
  if('draw play end'.includes(d.t)&&S?.mode!='net')return; // 방을 나간 뒤 늦게 온 소식은 무시
- if(d.t=='draw'){showOffer(d.by);if(d.by!=null)offerScene(d.by,S.me);if(d.no!=null&&d.no!==S.me)bar('상대가 무승부를 거절했어요.');else if(d.by===S.me)bar('무승부를 요청했어요. 상대가 답할 때까지 계속 둘 수 있어요.');return}
+ if(d.t=='draw'){showOffer(d.by);if(d.no!=null&&d.no!==S.me)bar('상대가 무승부를 거절했어요.');else if(d.by===S.me)bar('무승부를 요청했어요. 상대가 답할 때까지 계속 둘 수 있어요.');return}
  if(d.t=='play'){if((d.offer??null)!==(NET.offer??null))showOffer(d.offer);NET.end=performance.now()+d.left;NET.q.push(d);if(phase=='PROMO'){$('dlg').hidden=true;phase='NET'}if(phase=='NET'||phase=='WAIT'||phase=='INPUT')netNext();return}
  if(d.t=='end'){NET.offer=null;NET.why=d.why;NET.q=[];reset();S.over=d.over;return netNext()}}
 /** 선공 동전 던지기. 결과는 서버가 이미 정했고 여기서는 보여 주기만 한다. 끝날 때까지 입력은 잠긴다 */
