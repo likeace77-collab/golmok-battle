@@ -21,8 +21,8 @@ function newCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c; do c = Array.f
 const send = (p, o) => p?.ws?.readyState === 1 && p.ws.send(JSON.stringify(o));
 
 class Room {
-  constructor() { this.code = newCode(); this.p = []; this.R = rules(); this.S = null; this.first = crypto.randomInt(2); rooms.set(this.code, this); }
-  // p[i]의 진영. 판마다 흑백을 바꾼다
+  constructor() { this.code = newCode(); this.p = []; this.R = rules(); this.S = null; this.first = 0; rooms.set(this.code, this); }
+  // p[i]의 진영. 판마다 동전으로 정한다 (first = 선공인 자리)
   side(i) { return i ^ this.first; }
   seat(s) { return this.p[s ^ this.first]; }
   add(ws, u, build, ult) { const p = { ws, u, name: u.name, build, ult, token: id(12), vote: false, afk: 0 }; this.p.push(p); this.bind(ws, p); if (this.p.length === 2) this.start(); else this.info(); }
@@ -32,14 +32,14 @@ class Room {
     for (const p of this.p) send(p, { t: 'room', code: this.code, token: p.token, names: by(q => q?.name || '대기 중'), on: by(q => !!q && q.ws?.readyState === 1), votes: by(q => !!q?.vote), recs: by(q => q && !q.u.guest ? [q.u.w, q.u.l] : null), guest: this.p.some(q => q.u.guest) });
   }
   start() {
-    this.first ^= 1; this.why = null; this.offer = null; this.asked = [-99, -99];
+    this.first = crypto.randomInt(2); this.why = null; this.offer = null; this.asked = [-99, -99];
     this.cfg = { ults: [0, 1].map(s => this.seat(s).ult), crit: 1.8, queen: true, stats: [0, 1].map(s => this.R.toStats(this.seat(s).build)) };
     this.R.set(null, this.cfg); this.S = this.R.newGame(); this.R.set(this.S, this.cfg);
     for (const p of this.p) { p.vote = false; p.afk = 0; }
-    this.arm(0); this.info(); this.p.forEach(p => this.sync(p));
+    this.arm(4500); this.info(); this.p.forEach(p => this.sync(p, true)); // 동전 연출 시간만큼 첫 수 시간을 더 준다
   }
   left() { return Math.max(0, this.deadline - Date.now()); }
-  sync(p) { send(p, { t: 'sync', S: this.S, cfg: this.cfg, me: this.side(this.p.indexOf(p)), left: this.left(), why: this.why, offer: this.offer }); }
+  sync(p, coin) { send(p, { t: 'sync', coin, S: this.S, cfg: this.cfg, me: this.side(this.p.indexOf(p)), left: this.left(), why: this.why, offer: this.offer }); }
   arm(extra) {
     clearTimeout(this.timer); if (this.S.over != null) return;
     this.deadline = Date.now() + TURN + extra;

@@ -34,6 +34,7 @@ header button{font-size:14px;padding:4px 10px}
 #cam{transition:transform .3s cubic-bezier(.5,0,.3,1)}
 #stage{opacity:0;pointer-events:none;transition:opacity .16s;z-index:3}
 #stage.on{opacity:1;pointer-events:auto}
+#coin{position:absolute;inset:0;z-index:5;background:var(--ink);color:#fff4d6;display:grid;place-content:center;justify-items:center;gap:26px;text-align:center}#coinC{width:118px;height:118px;border-radius:50%;border:5px solid var(--ink);box-shadow:inset 0 0 0 7px #fff4d6;display:grid;place-items:center;font:30px/1 "Black Han Sans","Apple SD Gothic Neo",sans-serif;color:#fff}#coinT{font:27px/1.25 "Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:400;min-height:68px;padding:0 14px;overflow-wrap:anywhere}#coinT small{display:block;font:600 16px/1.4 "IBM Plex Sans KR",sans-serif}
 #skip{position:absolute;right:8px;bottom:8px;z-index:4;font-size:14px}
 #side{background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:10px 12px;display:grid;gap:8px;align-content:start}
 #info{min-height:72px;font-size:15px}#info h3{font-size:20px;margin-bottom:2px}
@@ -78,6 +79,7 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
   <!-- 레이어: 판 → 기물 → 이펙트 → 전투 무대 → 전투 이펙트 -->
   <div id="cam"><canvas id="cBoard"></canvas><canvas id="cUnit"></canvas><canvas id="cFx"></canvas></div>
   <div id="stage"><canvas id="sUnit"></canvas><canvas id="sFx"></canvas><button id="skip">건너뛰기</button></div>
+  <div id="coin" hidden><div id="coinC"></div><b id="coinT" role="status"></b></div>
 </div>
 <aside id="side"><div id="info"></div><button id="bUlt" class="go">궁극기</button><button id="cancel">선택 취소</button><div class="seg"><button id="bDraw">무승부 요청</button><button id="bResign">기권</button></div><ul id="log"></ul></aside>
 </main>
@@ -109,7 +111,7 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
 <label class="ck" data-in="bot duo"><input type="checkbox" id="qb">퀸이 바로 옆 칸의 적을 때리면 피해 2배</label>
 <label class="ck"><input type="checkbox" id="sn">효과음 켜기</label></div>
 <details><summary>규칙 보기</summary>
-<p>한 군대는 220포인트를 나눠 씁니다. 한 능력에는 25점까지만 넣을 수 있고, 같은 1점이라도 폰(8개)은 조금, 하나뿐인 퀸은 많이 올라요. 온라인은 로그인하거나 게스트로 할 수 있어요. 게스트가 낀 판은 전적에 안 들어가요. 두 사람 모두 220점을 남김없이 써야 해요. 온라인에서는 크리 배율 1.8, 퀸 근접 2배로 고정이고, 60초 안에 두지 않으면 아무 수나 자동으로 둡니다.</p>
+<p>한 군대는 220포인트를 나눠 씁니다. 한 능력에는 25점까지만 넣을 수 있고, 같은 1점이라도 폰(8개)은 조금, 하나뿐인 퀸은 많이 올라요. 온라인은 로그인하거나 게스트로 할 수 있어요. 게스트가 낀 판은 전적에 안 들어가요. 두 사람 모두 220점을 남김없이 써야 해요. 온라인 선공(백)은 매 판 동전 던지기로 정해요. 온라인에서는 크리 배율 1.8, 퀸 근접 2배로 고정이고, 60초 안에 두지 않으면 아무 수나 자동으로 둡니다.</p>
 <p>이동, 캐슬링, 앙파상, 승진은 체스와 같아요. 공격하면 명중, 회피, 크리티컬 순서로 주사위를 굴립니다. 적이 KO되면 그 칸을 차지하고, 살아남으면 제자리에 남아요.</p>
 <p>살아남은 적은 공격자가 자기 공격 범위 안에 있으면 반격해요. 그래서 비숍은 멀리서 쏘면 반격을 잘 안 받습니다.</p>
 <p>궁극기는 시작 전에 하나를 고르고, 한 판에 한 번 쓸 수 있어요. 쓰면 차례가 넘어갑니다. 판 도중에 바꾼 궁극기는 다음 판부터 적용돼요. <b>Phone DASH</b>(폰): 앞으로 돌진하며 1.75배로 때리고, 쓰러뜨리면 계속 전진해 끝에서 변신해요. <b>Royal SMASH</b>(킹): 주위 8칸의 적을 모두 때리고 버틴 적을 한 칸 밀어내요. 뒤가 막히면 안 밀려요. <b>ts queen</b>(퀸): 퀸이 2번째 킹이 돼요. 남은 체력 비율은 그대로예요.</p>
@@ -468,7 +470,7 @@ function drawMarks(){const c=fit($('cFx')),k=c.canvas.width;c.setTransform(1,0,0
 let phase='LOBBY',gen=0;
 const human=()=>S.mode=='duo'||S.turn==S.me,after=(ms,fn)=>{const g=gen;setTimeout(()=>g==gen&&fn(),ms)};
 function ui(){if(!S)return;const p=sel>=0?S.b[sel]:null,chk=S.b.some((q,i)=>q&&q.k=='k'&&q.s==S.turn&&attacked(S.b,i,1-S.turn));
- $('msg').textContent=aim?ULT[aim.id].aim:S.over!=null?'게임 끝':phase=='AI'?'봇이 수를 굴리는 중':S.mode=='net'?`${S.turn==S.me?'내 차례':NET.names[S.turn]+' 차례'} (${SIDE[S.turn]})${NET.on[1-S.me]?'':' · 상대 연결 끊김'}${chk?' · 체크!':''}`:`${SIDE[S.turn]} 차례${S.mode=='bot'?human()?' (나)':' (봇)':''}${chk?' · 체크! 킹이 위험해요':''}`;$('dots').hidden=phase!='AI'&&phase!='NET'&&phase!='WAIT';
+ $('msg').textContent=!$('coin').hidden?'동전으로 선공을 정하는 중':aim?ULT[aim.id].aim:S.over!=null?'게임 끝':phase=='AI'?'봇이 수를 굴리는 중':S.mode=='net'?`${S.turn==S.me?'내 차례':NET.names[S.turn]+' 차례'} (${SIDE[S.turn]})${NET.on[1-S.me]?'':' · 상대 연결 끊김'}${chk?' · 체크!':''}`:`${SIDE[S.turn]} 차례${S.mode=='bot'?human()?' (나)':' (봇)':''}${chk?' · 체크! 킹이 위험해요':''}`;$('dots').hidden=phase!='AI'&&phase!='NET'&&phase!='WAIT';
  $('info').innerHTML=p?`<h3>${SIDE[p.s]} ${p.v?'2번째 킹':NAME[p.k]} ${'★'.repeat(LV(p.xp))}</h3>체력 ${p.hp}/${stat(p).hp} · 공격 ${Math.round(atkOf(p))}<br>명중 ${stat(p).acc}% · 회피 ${stat(p).eva}% · 크리 ${critOf(p)}%`:'<h3>기물을 골라 보세요</h3>파란 점은 이동, 빨간 표적은 공격이에요. 숫자는 맞을 확률입니다.'+(S.mode=='duo'?'':`<br>상대 궁극기: ${ULT[S.pick?.[1-S.me]||'dash'].name} ${S.ult?.[1-S.me]?'(사용함)':'(남아 있음)'}`);
  $('cancel').disabled=sel<0&&!aim;const us=S.mode=='duo'||S.turn==S.me?S.turn:S.me,used=S.ult?.[us];const uid=S.pick?.[us]||'dash',un=ULT[uid].name;$('bUlt').disabled=phase!='INPUT'||!!used||!spots(uid).length;$('bUlt').textContent=used?`${un} 사용함`:`궁극기: ${un}`;const can=S.over==null&&(S.mode=='net'?phase!='PROMO':phase=='INPUT');$('bResign').disabled=!can;$('bDraw').disabled=!can||S.mode=='net'&&NET.offer===S.me;$('bDraw').textContent=S.mode=='net'&&NET.offer===S.me?'답 기다리는 중':'무승부 요청';$('log').innerHTML=S.log.map(l=>`<li>${l}</li>`).join('');$('bSnd').textContent=O.sound?'소리 켬':'소리 끔';$('bSpd').textContent=+O.speed?`연출 ${O.speed}x`:'연출 스킵'}
 function pick(i){aim=null;sel=i;opts=i>=0&&S.b[i]&&S.b[i].s==S.turn&&human()&&phase=='INPUT'?moves(S.b,i,S.ep):[];ui()}
@@ -535,7 +537,7 @@ function showOffer(by){NET.offer=by??null;if(by!=null&&by!==S?.me)bar(`${NET.nam
 $('bResign').onclick=askResign;$('bDraw').onclick=askDraw;
 function finish(){if(S.mode=='net')return netFinish();const w=S.over,mine=S.mode=='duo'||w==S.me;w==2||mine?SFX.win():SFX.lose();dialog(`<h2>${w==2?'무승부':S.mode=='duo'?SIDE[w]+' 승리!':mine?'운빨 대승리!':'망겜이네…'}</h2><p style="margin:0">${w==2?S.why=='agree'?`합의로 비겼어요. 총 ${S.ply}수.`:'50수 동안 아무 일도 없었거나 둘 수가 없어요.':S.why=='resign'?`${SIDE[1-w]}이 기권했어요. 총 ${S.ply}수.`:`${SIDE[1-w]} 킹이 쓰러졌어요. 총 ${S.ply}수.`}</p><button class="go" id="again">다시 하기</button><button id="toLobby">스탯 바꾸기</button>`);$('again').onclick=begin;$('toLobby').onclick=()=>{$('dlg').hidden=true;openLobby()}}
 /** 진행 중이던 연출을 모두 버리고 깨끗한 상태로 시작 */
-function reset(){gen++;tweens=[];mover=hop=arrow=slides=aim=null;sel=-1;opts=[];cur=-1;bfx.clear();endStage();bar();$('dlg').hidden=true}
+function reset(){gen++;tweens=[];mover=hop=arrow=slides=aim=null;sel=-1;opts=[];cur=-1;bfx.clear();endStage();bar();$('coin').hidden=true;$('dlg').hidden=true}
 function begin(){if(O.mode=='net')return;reset();CFG=makeCfg();S=newGame();S.me=+O.side;S.mode=O.mode;$('lobby').hidden=true;save();next()}
 
 /* ═════════ 12. 입력 ═════════ 탭-탭과 끌어 놓기를 모두 지원 */
@@ -633,12 +635,17 @@ function recv(d){
  if(d.t=='me'){if(ME){ME.w=d.me.w;ME.l=d.me.l;ME.d=d.me.d;accPanel()}return}
  if(d.t=='err'){NET.want=null;if(d.gone){seat(null);NET.code=null;if(S?.mode=='net'){reset();S=null;phase='LOBBY'}openLobby()}say(d.m);NET.pend=false;if(phase=='WAIT'){phase='INPUT';ui()}return}
  if(d.t=='room'){const turned=NET.on.join();NET.want=null;NET.code=d.code;NET.token=d.token;NET.names=d.names;NET.on=d.on;NET.votes=d.votes;NET.recs=d.recs;NET.guest=d.guest;seat({code:d.code,token:d.token});if(O.mode!='net'){O.mode='net';save()}panel();if(turned!=d.on.join()||S)ui();return}
- if(d.t=='sync'){reset();NET.q=[];NET.pend=false;NET.why=d.why;CFG=d.cfg;S={...d.S,me:d.me,mode:'net'};NET.end=performance.now()+d.left;$('lobby').hidden=true;next();return showOffer(d.offer)}
+ if(d.t=='sync'){reset();NET.q=[];NET.pend=false;NET.why=d.why;CFG=d.cfg;S={...d.S,me:d.me,mode:'net'};NET.end=performance.now()+d.left;$('lobby').hidden=true;d.coin?coinToss():next();return showOffer(d.offer)}
  if(d.t=='note')return bar(d.m);
  if('draw play end'.includes(d.t)&&S?.mode!='net')return; // 방을 나간 뒤 늦게 온 소식은 무시
  if(d.t=='draw'){showOffer(d.by);if(d.no!=null&&d.no!==S.me)bar('상대가 무승부를 거절했어요.');else if(d.by===S.me)bar('무승부를 요청했어요. 상대가 답할 때까지 계속 둘 수 있어요.');return}
  if(d.t=='play'){if((d.offer??null)!==(NET.offer??null))showOffer(d.offer);NET.end=performance.now()+d.left;NET.q.push(d);if(phase=='PROMO'){$('dlg').hidden=true;phase='NET'}if(phase=='NET'||phase=='WAIT'||phase=='INPUT')netNext();return}
  if(d.t=='end'){NET.offer=null;NET.why=d.why;NET.q=[];reset();S.over=d.over;return netNext()}}
+/** 선공 동전 던지기. 결과는 서버가 이미 정했고 여기서는 보여 주기만 한다. 끝날 때까지 입력은 잠긴다 */
+async function coinToss(){const g=gen,me=S.me==0,el=$('coinC'),face=on=>{el.textContent=on?'나':'상대';el.style.background=on?'#2450e0':'#e0203f'};phase='BUSY';$('coinT').textContent='누가 먼저 둘까?';$('coin').hidden=false;ui();
+ if(!calm){SFX.ring();const N=me?10:11;let last=-1;await tw(+O.speed?1700:900,t=>{const a=E.out(t)*N*Math.PI,h=Math.floor(a/Math.PI+.5);face(h%2==0);el.style.transform=`translateY(${-120*Math.sin(t*Math.PI)}px) scaleY(${Math.max(.06,Math.abs(Math.cos(a)))})`;if(h!=last){last=h;tone(1500+h*30,1700,.04,.05)}})}
+ if(g!=gen)return;el.style.transform='';face(me);SFX.star();$('coinT').innerHTML=me?'내가 먼저!<small>백으로 시작해요</small>':`${esc(NET.names[0])} 먼저!<small>나는 흑으로 시작해요</small>`;
+ await tw(+O.speed?1500:900);if(g!=gen)return;$('coin').hidden=true;next()}
 /** 대기열에 밀린 수가 여럿이면(탭을 떠났다 온 경우) 마지막 수만 연출한다 */
 function netNext(){const d=NET.q.shift();if(d){NET.pend=false;if(NET.q.length){S={...d.S,me:S.me,mode:'net'};sel=-1;opts=[];return netNext()}return void(d.ult?performUlt(d.m.f,d.ult.id,d.promo,d):perform(d.m,d))}
  if(S.over!=null){phase='OVER';ui();return after(500,finish)}phase=S.turn==S.me?'INPUT':'NET';ui()}
