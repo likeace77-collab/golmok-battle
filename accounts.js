@@ -9,7 +9,7 @@ const headers = { Authorization: `Bearer ${GIST_TOKEN}`, Accept: 'application/vn
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const RETRY = +process.env.RETRY_MS || 30000;
 
-module.exports = function accounts(validBuild) {
+module.exports = function accounts(validBuild, validUlt) {
   let db = { users: {}, sessions: {} }, ready = false, error = '', dirty = false, busy = false, timer = null, due = 0;
 
   async function load() {
@@ -44,8 +44,8 @@ module.exports = function accounts(validBuild) {
   function touch(ms) { dirty = true; const t = Date.now() + ms; if (timer && due <= t) return; clearTimeout(timer); due = t; timer = setTimeout(flush, ms); }
 
   const key = n => 'u:' + n.normalize('NFC').toLowerCase();
-  const cleanPresets = a => Array.from({ length: SLOTS }, (_, i) => { const p = Array.isArray(a) ? a[i] : null; return p && validBuild(p.build) ? { name: String(p.name || '').replace(/[\p{C}<>&"']/gu, '').trim().slice(0, 12) || `프리셋 ${i + 1}`, build: p.build } : null; });
-  const view = u => ({ name: u.name, w: u.w, l: u.l, d: u.d, build: u.build, presets: u.presets });
+  const cleanPresets = a => Array.from({ length: SLOTS }, (_, i) => { const p = Array.isArray(a) ? a[i] : null; return p && validBuild(p.build) ? { name: String(p.name || '').replace(/[\p{C}<>&"']/gu, '').trim().slice(0, 12) || `프리셋 ${i + 1}`, build: p.build, ...(validUlt(p.ult) ? { ult: p.ult } : {}) } : null; });
+  const view = u => ({ name: u.name, w: u.w, l: u.l, d: u.d, build: u.build, ult: u.ult, presets: u.presets });
   const fails = new Map(); setInterval(() => fails.clear(), 600000).unref();
   const bump = k => { const n = (fails.get(k) || 0) + 1; fails.set(k, n); return n; };
   const bad = (code, m) => Object.assign(new Error(m), { code });
@@ -64,7 +64,7 @@ module.exports = function accounts(validBuild) {
       if (bump('new:' + ip) > 10) throw bad(429, '가입을 너무 많이 시도했어요. 10분 뒤 다시 해 주세요.');
       const salt = crypto.randomBytes(16).toString('hex'), hash = (await scrypt(pw, salt, 32)).toString('hex');
       if (db.users[k]) throw bad(409, '이미 있는 닉네임이에요.');
-      db.users[k] = { name, salt, hash, w: 0, l: 0, d: 0, build: validBuild(d.build) ? d.build : null, presets: cleanPresets(d.presets), at: Date.now() };
+      db.users[k] = { name, salt, hash, w: 0, l: 0, d: 0, build: validBuild(d.build) ? d.build : null, ult: validUlt(d.ult) ? d.ult : 'dash', presets: cleanPresets(d.presets), at: Date.now() };
       const t = session(k); touch(300); return { token: t, me: view(db.users[k]) };
     }
     if (route === 'login') {
@@ -78,7 +78,7 @@ module.exports = function accounts(validBuild) {
     const u = user(token); if (!u) throw bad(401, '다시 로그인해 주세요.');
     if (route === 'me') return { me: view(u) };
     if (route === 'logout') { delete db.sessions[sha(token)]; touch(5000); return {}; }
-    if (route === 'save') { if (validBuild(d.build)) u.build = d.build; if (Array.isArray(d.presets)) u.presets = cleanPresets(d.presets); touch(8000); return { me: view(u) }; }
+    if (route === 'save') { if (validBuild(d.build)) u.build = d.build; if (validUlt(d.ult)) u.ult = d.ult; if (Array.isArray(d.presets)) u.presets = cleanPresets(d.presets); touch(8000); return { me: view(u) }; }
     throw bad(404, 'not found');
   }
   load();

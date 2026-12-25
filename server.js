@@ -6,7 +6,7 @@ const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8
 // 규칙은 index.html의 RULES 구간을 그대로 쓴다. 클라이언트와 서버 규칙이 어긋날 일이 없다.
 const code = [...html.matchAll(/\/\*RULES-BEGIN[\s\S]*?\*\/([\s\S]*?)\/\*RULES-END\*\//g)].map(m => m[1]).join('\n');
 const rules = new Function(code + `
-return {newGame,moves,allMoves,resolve,commit,canUlt,resolveUlt,commitUlt,validBuild,spent,TOTAL,toStats,Y,
+return {newGame,moves,allMoves,resolve,commit,canUlt,resolveUlt,commitUlt,validBuild,validUlt,spent,TOTAL,toStats,Y,
   set(s,c){S=s;CFG=c}}`);
 
 const TURN = +process.env.TURN_MS || 60000, GRACE = 12000, GONE = +process.env.GONE_MS || 60000;
@@ -21,7 +21,7 @@ class Room {
   // p[i]의 진영. 판마다 흑백을 바꾼다
   side(i) { return i ^ this.first; }
   seat(s) { return this.p[s ^ this.first]; }
-  add(ws, u, build) { const p = { ws, u, name: u.name, build, token: id(12), vote: false, afk: 0 }; this.p.push(p); this.bind(ws, p); if (this.p.length === 2) this.start(); else this.info(); }
+  add(ws, u, build, ult) { const p = { ws, u, name: u.name, build, ult, token: id(12), vote: false, afk: 0 }; this.p.push(p); this.bind(ws, p); if (this.p.length === 2) this.start(); else this.info(); }
   bind(ws, p) { ws.room = this; ws.p = p; p.ws = ws; clearTimeout(p.bye); }
   info() {
     const by = f => [0, 1].map(s => f(this.seat(s)));
@@ -29,7 +29,7 @@ class Room {
   }
   start() {
     this.first ^= 1; this.why = null; this.offer = null; this.asked = [-99, -99];
-    this.cfg = { crit: 1.8, queen: true, stats: [0, 1].map(s => this.R.toStats(this.seat(s).build)) };
+    this.cfg = { ults: [0, 1].map(s => this.seat(s).ult), crit: 1.8, queen: true, stats: [0, 1].map(s => this.R.toStats(this.seat(s).build)) };
     this.R.set(null, this.cfg); this.S = this.R.newGame(); this.R.set(this.S, this.cfg);
     for (const p of this.p) { p.vote = false; p.afk = 0; }
     this.arm(0); this.info(); this.p.forEach(p => this.sync(p));
@@ -89,7 +89,7 @@ function handle(ws, d) {
     if (d.t === 'join') { r = rooms.get(String(d.code).toUpperCase()); if (!r) return err(ws, '그런 방이 없어요. 코드를 확인해 주세요.'); if (r.p.length !== 1) return err(ws, '이미 두 명이 있는 방이에요.'); if (r.p[0].u === u) return err(ws, '내가 만든 방에는 들어갈 수 없어요. 친구 계정으로 들어와야 해요.'); if (quick === r) quick = null; }
     else if (d.t === 'quick' && quick && quick.p[0]?.ws.readyState === 1 && quick.p[0].u !== u) { r = quick; quick = null; }
     else { r = new Room(); if (d.t === 'quick') quick = r; }
-    return r.add(ws, u, d.build);
+    return r.add(ws, u, d.build, ultOf(d));
   }
   if (d.t === 'rejoin') {
     const r = rooms.get(d.code), q = r?.p.find(q => q.token === d.token); if (!q) return err(ws, '이전 방이 사라졌어요.', true);
@@ -120,10 +120,11 @@ function handle(ws, d) {
   }
   if (d.t === 'again' && S.over != null) {
     if (!full(d.build)) return err(ws, SUM);
-    p.build = d.build; p.vote = true; if (room.p.every(q => q.vote)) room.start(); else room.info();
+    p.build = d.build; p.ult = ultOf(d); p.vote = true; if (room.p.every(q => q.vote)) room.start(); else room.info();
   }
 }
-const RULE = rules(), acc = require('./accounts')(RULE.validBuild);
+const RULE = rules(), acc = require('./accounts')(RULE.validBuild, RULE.validUlt);
+const ultOf = d => RULE.validUlt(d.ult) ? d.ult : 'dash';
 // 온라인은 두 사람 모두 총점을 남김없이 써야 한다
 const full = b => RULE.validBuild(b) && RULE.spent(b) === RULE.TOTAL, SUM = `스탯 합계를 ${RULE.TOTAL}점에 딱 맞춰 주세요.`;
 
