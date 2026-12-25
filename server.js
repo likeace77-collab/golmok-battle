@@ -6,7 +6,7 @@ const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8
 // 규칙은 index.html의 RULES 구간을 그대로 쓴다. 클라이언트와 서버 규칙이 어긋날 일이 없다.
 const code = [...html.matchAll(/\/\*RULES-BEGIN[\s\S]*?\*\/([\s\S]*?)\/\*RULES-END\*\//g)].map(m => m[1]).join('\n');
 const rules = new Function(code + `
-return {newGame,moves,allMoves,resolve,commit,validBuild,spent,TOTAL,toStats,Y,
+return {newGame,moves,allMoves,resolve,commit,canUlt,resolveUlt,commitUlt,validBuild,spent,TOTAL,toStats,Y,
   set(s,c){S=s;CFG=c}}`);
 
 const TURN = +process.env.TURN_MS || 60000, GRACE = 12000, GONE = +process.env.GONE_MS || 60000;
@@ -50,6 +50,12 @@ class Room {
     if (this.offer === 1 - S.turn) this.offer = null; // 답하지 않고 수를 두면 거절로 본다
     R.commit(m, res, promo); if (S.over != null) this.record(); this.arm(res ? GRACE : 1500);
     for (const p of this.p) send(p, { t: 'play', m, R: res, promo, S, left: this.left(), offer: this.offer });
+  }
+  // 궁극기: 맞은 적 수만큼 연출이 길어지므로 다음 사람 시간을 더 준다
+  ult(f, promo) {
+    const { R, S } = this, U = R.resolveUlt(S, f); if (this.offer === 1 - S.turn) this.offer = null;
+    R.commitUlt(f, U, promo); if (S.over != null) this.record(); this.arm(6000 + U.hits.length * 3500 + (U.hits.some(h => h.c) ? 4000 : 0));
+    for (const p of this.p) send(p, { t: 'play', m: { f, to: U.end, t: -1 }, ult: U, promo, S, left: this.left(), offer: this.offer });
   }
   end(over, why) { if (!this.S || this.S.over != null) return; clearTimeout(this.timer); this.S.over = over; this.why = why; this.record(); for (const p of this.p) send(p, { t: 'end', over, why }); }
   // 전적. 네 수도 두기 전에 끝난 판과 게스트가 낀 판은 세지 않는다
@@ -102,6 +108,10 @@ function handle(ws, d) {
     room.offer = me; room.asked[me] = S.ply; for (const q of room.p) send(q, { t: 'draw', by: me }); return;
   }
   if (d.t === 'nodraw' && room.offer === 1 - me) { room.offer = null; for (const q of room.p) send(q, { t: 'draw', by: null, no: me }); return; }
+  if (d.t === 'ult') {
+    if (S.turn !== me || d.ply !== S.ply || !Number.isInteger(d.f) || !room.R.canUlt(S, d.f)) return room.sync(p);
+    p.afk = 0; return room.ult(d.f, ['q', 'n', 'r', 'b'].includes(d.promo) ? d.promo : 'q');
+  }
   if (d.t === 'move') {
     if (S.over != null || S.turn !== me || d.ply !== S.ply) return room.sync(p);
     const m = Number.isInteger(d.f) && S.b[d.f]?.s === me && room.R.moves(S.b, d.f, S.ep).find(m => m.to === d.to);
