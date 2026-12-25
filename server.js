@@ -10,18 +10,18 @@ const files = Object.fromEntries(Object.entries({ 'manifest.webmanifest': 'appli
 // 규칙은 index.html의 RULES 구간을 그대로 쓴다. 클라이언트와 서버 규칙이 어긋날 일이 없다.
 const code = [...html.matchAll(/\/\*RULES-BEGIN[\s\S]*?\*\/([\s\S]*?)\/\*RULES-END\*\//g)].map(m => m[1]).join('\n');
 const rules = new Function(code + `
-return {newGame,moves,allMoves,resolve,commit,canUlt,resolveUlt,commitUlt,validBuild,validUlt,spent,TOTAL,toStats,Y,
+return {newGame,moves,allMoves,resolve,commit,legal,legalAll,RULES,canUlt,resolveUlt,commitUlt,validBuild,validUlt,PRESET,spent,TOTAL,toStats,Y,
   set(s,c){S=s;CFG=c}}`);
 
 const TURN = +process.env.TURN_MS || 60000, GRACE = 12000, GONE = +process.env.GONE_MS || 60000;
 const rooms = new Map();
-let quick = null;
+const quick = { rpg: null, std: null }; // 빠른 대전 대기 방, 모드별로 따로
 const id = n => crypto.randomBytes(n).toString('hex');
 function newCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c; do c = Array.from({ length: 4 }, () => A[crypto.randomInt(A.length)]).join(''); while (rooms.has(c)); return c; }
 const send = (p, o) => p?.ws?.readyState === 1 && p.ws.send(JSON.stringify(o));
 
 class Room {
-  constructor() { this.code = newCode(); this.p = []; this.R = rules(); this.S = null; this.first = 0; rooms.set(this.code, this); }
+  constructor(rule) { this.rule = rule; this.code = newCode(); this.p = []; this.R = rules(); this.S = null; this.first = 0; rooms.set(this.code, this); }
   // p[i]의 진영. 판마다 동전으로 정한다 (first = 선공인 자리)
   side(i) { return i ^ this.first; }
   seat(s) { return this.p[s ^ this.first]; }
@@ -29,11 +29,11 @@ class Room {
   bind(ws, p) { ws.room = this; ws.p = p; p.ws = ws; clearTimeout(p.bye); }
   info() {
     const by = f => [0, 1].map(s => f(this.seat(s)));
-    for (const p of this.p) send(p, { t: 'room', code: this.code, token: p.token, names: by(q => q?.name || '대기 중'), on: by(q => !!q && q.ws?.readyState === 1), votes: by(q => !!q?.vote), recs: by(q => q && !q.u.guest ? [q.u.w, q.u.l] : null), guest: this.p.some(q => q.u.guest) });
+    for (const p of this.p) send(p, { t: 'room', code: this.code, rule: this.rule, token: p.token, names: by(q => q?.name || '대기 중'), on: by(q => !!q && q.ws?.readyState === 1), votes: by(q => !!q?.vote), recs: by(q => { const r = q && !q.u.guest && acc.record(q.u, this.rule); return r ? [r.w, r.l] : null; }), guest: this.p.some(q => q.u.guest) });
   }
   start() {
     this.first = crypto.randomInt(2); this.why = null; this.offer = null; this.asked = [-99, -99];
-    this.cfg = { ults: [0, 1].map(s => this.seat(s).ult), crit: 1.8, queen: true, stats: [0, 1].map(s => this.R.toStats(this.seat(s).build)) };
+    this.cfg = { rule: this.rule, ults: [0, 1].map(s => this.seat(s).ult), crit: 1.8, queen: true, stats: [0, 1].map(s => this.R.toStats(this.seat(s).build)) };
     this.R.set(null, this.cfg); this.S = this.R.newGame(); this.R.set(this.S, this.cfg);
     for (const p of this.p) { p.vote = false; p.afk = 0; }
     this.arm(4500); this.info(); this.p.forEach(p => this.sync(p, true)); // 동전 연출 시간만큼 첫 수 시간을 더 준다
@@ -45,11 +45,11 @@ class Room {
     this.deadline = Date.now() + TURN + extra;
     this.timer = setTimeout(() => {
       const p = this.seat(this.S.turn); if (++p.afk >= 3) return this.end(1 - this.S.turn, 'afk');
-      const L = this.R.allMoves(this.S.b, this.S.turn, this.S.ep); this.play(L[crypto.randomInt(L.length)], 'q');
+      const L = this.R.legalAll(this.S); this.play(L[crypto.randomInt(L.length)], 'q');
     }, TURN + extra);
   }
   play(m, want) {
-    const { R, S } = this, a = S.b[m.f], foe = m.t >= 0 ? S.b[m.t] : null, res = foe ? R.resolve(S.b, m) : null;
+    const { R, S } = this, a = S.b[m.f], foe = m.t >= 0 ? S.b[m.t] : null, res = foe && this.rule !== 'std' ? R.resolve(S.b, m) : null;
     const promo = a.k === 'p' && R.Y(m.to) === (a.s ? 7 : 0) && (!res || res.dhp <= 0) && !(foe?.k === 'k' && S.b.filter(q => q && q.k === 'k' && q.s === foe.s).length === 1) ? want : null;
     if (this.offer === 1 - S.turn) this.offer = null; // 답하지 않고 수를 두면 거절로 본다
     R.commit(m, res, promo); if (S.over != null) this.record(); this.arm(res ? GRACE : 1500);
@@ -65,14 +65,14 @@ class Room {
   // 전적. 네 수도 두기 전에 끝난 판과 게스트가 낀 판은 세지 않는다
   record() {
     if (this.S.ply < 4 || this.p.some(p => p.u.guest)) return;
-    this.p.forEach((p, i) => { acc.result(p.u, this.S.over === 2 ? 'd' : this.S.over === this.side(i) ? 'w' : 'l'); send(p, { t: 'me', me: acc.view(p.u) }); }); this.info();
+    this.p.forEach((p, i) => { acc.result(p.u, this.S.over === 2 ? 'd' : this.S.over === this.side(i) ? 'w' : 'l', this.rule); send(p, { t: 'me', me: acc.view(p.u) }); }); this.info();
   }
   // 연결이 끊기면 잠시 자리를 남겨 두고, 돌아오지 않으면 상대 승리
   drop(p) { this.info(); clearTimeout(p.bye); p.bye = setTimeout(() => this.quit(p), GONE); }
   quit(p) {
     const i = this.p.indexOf(p); if (i < 0) return; clearTimeout(p.bye);
     this.end(1 - this.side(i), 'left');
-    const other = this.p[1 - i]; clearTimeout(this.timer); rooms.delete(this.code); if (quick === this) quick = null; this.p = [];
+    const other = this.p[1 - i]; clearTimeout(this.timer); rooms.delete(this.code); if (quick[this.rule] === this) quick[this.rule] = null; this.p = [];
     if (p.ws) p.ws.room = null;
     if (other) { clearTimeout(other.bye); other.ws.room = null; send(other, { t: 'err', gone: true, m: '상대가 방을 나갔어요. 새 방을 만들어 주세요.' }); }
   }
@@ -87,13 +87,14 @@ function handle(ws, d) {
     const guest = d.guest ? { guest: true, name: /^게스트\d{4}$/.test(d.guest) ? d.guest : '게스트' + crypto.randomInt(1000, 10000) } : null;
     if (!guest && !acc.ready) return err(ws, '계정 저장소에 연결하는 중이에요. 잠시 뒤 다시 해 주세요.');
     const u = guest || acc.user(d.auth); if (!u) return err(ws, '로그인이 풀렸어요. 다시 로그인하거나 게스트로 들어와 주세요.');
-    if (!full(d.build)) return err(ws, SUM);
+    const rule = Object.hasOwn(RULE.RULES, d.rule ?? 'rpg') ? d.rule ?? 'rpg' : 'rpg', bad = r => r !== 'std' && !full(d.build);
+    if (d.t !== 'join' && bad(rule)) return err(ws, SUM);
     if (rooms.size > 2000) return err(ws, '방이 가득 찼어요. 잠시 뒤 다시 해 주세요.');
     let r;
-    if (d.t === 'join') { r = rooms.get(String(d.code).toUpperCase()); if (!r) return err(ws, '그런 방이 없어요. 코드를 확인해 주세요.'); if (r.p.length !== 1) return err(ws, '이미 두 명이 있는 방이에요.'); if (r.p[0].u === u) return err(ws, '내가 만든 방에는 들어갈 수 없어요. 친구 계정으로 들어와야 해요.'); if (quick === r) quick = null; }
-    else if (d.t === 'quick' && quick && quick.p[0]?.ws.readyState === 1 && quick.p[0].u !== u) { r = quick; quick = null; }
-    else { r = new Room(); if (d.t === 'quick') quick = r; }
-    return r.add(ws, u, d.build, ultOf(d));
+    if (d.t === 'join') { r = rooms.get(String(d.code).toUpperCase()); if (!r) return err(ws, '그런 방이 없어요. 코드를 확인해 주세요.'); if (r.p.length !== 1) return err(ws, '이미 두 명이 있는 방이에요.'); if (r.p[0].u === u) return err(ws, '내가 만든 방에는 들어갈 수 없어요. 친구 계정으로 들어와야 해요.'); if (bad(r.rule)) return err(ws, 'RPG 체스 방이에요. ' + SUM); if (quick[r.rule] === r) quick[r.rule] = null; }
+    else if (d.t === 'quick' && quick[rule]?.p[0]?.ws.readyState === 1 && quick[rule].p[0].u !== u) { r = quick[rule]; quick[rule] = null; }
+    else { r = new Room(rule); if (d.t === 'quick') quick[rule] = r; }
+    return r.add(ws, u, RULE.validBuild(d.build) ? d.build : RULE.PRESET.bal, ultOf(d));
   }
   if (d.t === 'rejoin') {
     const r = rooms.get(d.code), q = r?.p.find(q => q.token === d.token); if (!q) return err(ws, '이전 방이 사라졌어요.', true);
@@ -118,13 +119,13 @@ function handle(ws, d) {
   }
   if (d.t === 'move') {
     if (S.over != null || S.turn !== me || d.ply !== S.ply) return room.sync(p);
-    const m = Number.isInteger(d.f) && S.b[d.f]?.s === me && room.R.moves(S.b, d.f, S.ep).find(m => m.to === d.to);
+    const m = Number.isInteger(d.f) && S.b[d.f]?.s === me && room.R.legal(S, d.f).find(m => m.to === d.to);
     if (!m) return room.sync(p);
     p.afk = 0; return room.play(m, 'qrbn'.includes(d.promo || '-') ? d.promo : 'q');
   }
   if (d.t === 'again' && S.over != null) {
-    if (!full(d.build)) return err(ws, SUM);
-    p.build = d.build; p.ult = ultOf(d); p.vote = true; if (room.p.every(q => q.vote)) room.start(); else room.info();
+    if (room.rule !== 'std') { if (!full(d.build)) return err(ws, SUM); p.build = d.build; }
+    p.ult = ultOf(d); p.vote = true; if (room.p.every(q => q.vote)) room.start(); else room.info();
   }
 }
 const RULE = rules(), acc = require('./accounts')(RULE.validBuild, RULE.validUlt);
