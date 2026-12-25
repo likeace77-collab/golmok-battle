@@ -62,6 +62,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--red);margin:0}
 #start{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:var(--ink);display:flex;gap:8px;justify-content:center}
 #start button{flex:1;max-width:360px;font-size:18px;min-height:50px}
 details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}details p{margin:0 0 8px}
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(calc(100% - 24px),460px);z-index:6;background:var(--ink);color:var(--card);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;font-weight:600}#barT{flex:1}#bar button{color:var(--ink)}#bar button.go{color:#fff}
 #dlg{position:fixed;inset:0;background:#1c1530cc;z-index:7;display:grid;place-items:center;padding:16px}
 #dlg>div{background:var(--card);border:4px solid var(--ink);border-radius:16px;padding:20px;width:min(100%,380px);display:grid;gap:12px}#dlg h2{font-size:32px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -75,7 +76,7 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
   <div id="cam"><canvas id="cBoard"></canvas><canvas id="cUnit"></canvas><canvas id="cFx"></canvas></div>
   <div id="stage"><canvas id="sUnit"></canvas><canvas id="sFx"></canvas><button id="skip">건너뛰기</button></div>
 </div>
-<aside id="side"><div id="info"></div><button id="cancel">선택 취소</button><ul id="log"></ul></aside>
+<aside id="side"><div id="info"></div><button id="cancel">선택 취소</button><div class="seg"><button id="bDraw">무승부 요청</button><button id="bResign">기권</button></div><ul id="log"></ul></aside>
 </main>
 
 <section id="lobby"><canvas id="hero" aria-hidden="true"></canvas><div id="pane">
@@ -107,8 +108,9 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
 <p>한 군대는 220포인트를 나눠 씁니다. 한 능력에는 25점까지만 넣을 수 있고, 같은 1점이라도 폰(8개)은 조금, 하나뿐인 퀸은 많이 올라요. 온라인은 로그인이 필요하고, 두 사람 모두 220점을 남김없이 써야 해요. 온라인에서는 크리 배율 1.8, 퀸 근접 2배로 고정이고, 60초 안에 두지 않으면 아무 수나 자동으로 둡니다.</p>
 <p>이동, 캐슬링, 앙파상, 승진은 체스와 같아요. 공격하면 명중, 회피, 크리티컬 순서로 주사위를 굴립니다. 적이 KO되면 그 칸을 차지하고, 살아남으면 제자리에 남아요.</p>
 <p>살아남은 적은 공격자가 자기 공격 범위 안에 있으면 반격해요. 그래서 비숍은 멀리서 쏘면 반격을 잘 안 받습니다.</p>
-<p>체크는 경고만 뜹니다. 체크를 무시해도 되고, <b>킹의 체력이 0이 되면 패배</b>예요. 싸울수록 별이 붙고, 별 하나마다 공격력 6%와 크리 3%p가 올라요. 양쪽이 50수씩 공격도 폰 이동도 없으면 무승부입니다.</p></details>
+<p>체크는 경고만 뜹니다. 체크를 무시해도 되고, <b>킹의 체력이 0이 되면 패배</b>예요. 싸울수록 별이 붙고, 별 하나마다 공격력 6%와 크리 3%p가 올라요. 양쪽이 50수씩 공격도 폰 이동도 없으면 무승부입니다. 무승부는 요청할 수도 있고, 상대가 답하지 않고 수를 두면 거절로 봅니다.</p></details>
 </div><div id="start"><button id="resume" hidden>계속하기</button><button id="quit" hidden>기권</button><button id="new" class="go">게임 시작</button></div></section>
+<div id="bar" role="status" hidden><span id="barT"></span><button id="barY" class="go">수락</button><button id="barN">거절</button></div>
 <div id="dlg" role="dialog" aria-modal="true" hidden></div>
 
 <script>
@@ -388,7 +390,7 @@ const human=()=>S.mode=='duo'||S.turn==S.me,after=(ms,fn)=>{const g=gen;setTimeo
 function ui(){if(!S)return;const p=sel>=0?S.b[sel]:null,k=S.b.findIndex(q=>q&&q.k=='k'&&q.s==S.turn);
  $('msg').textContent=S.over!=null?'게임 끝':phase=='AI'?'봇이 수를 굴리는 중':S.mode=='net'?`${S.turn==S.me?'내 차례':NET.names[S.turn]+' 차례'} (${SIDE[S.turn]})${NET.on[1-S.me]?'':' · 상대 연결 끊김'}${k>=0&&attacked(S.b,k,1-S.turn)?' · 체크!':''}`:`${SIDE[S.turn]} 차례${S.mode=='bot'?human()?' (나)':' (봇)':''}${k>=0&&attacked(S.b,k,1-S.turn)?' · 체크! 킹이 위험해요':''}`;$('dots').hidden=phase!='AI'&&phase!='NET'&&phase!='WAIT';
  $('info').innerHTML=p?`<h3>${SIDE[p.s]} ${NAME[p.k]} ${'★'.repeat(LV(p.xp))}</h3>체력 ${p.hp}/${stat(p).hp} · 공격 ${Math.round(atkOf(p))}<br>명중 ${stat(p).acc}% · 회피 ${stat(p).eva}% · 크리 ${critOf(p)}%`:'<h3>기물을 골라 보세요</h3>파란 점은 이동, 빨간 표적은 공격이에요. 숫자는 맞을 확률입니다.';
- $('cancel').disabled=sel<0;$('log').innerHTML=S.log.map(l=>`<li>${l}</li>`).join('');$('bSnd').textContent=O.sound?'소리 켬':'소리 끔';$('bSpd').textContent=+O.speed?`연출 ${O.speed}x`:'연출 스킵'}
+ $('cancel').disabled=sel<0;const can=S.over==null&&(S.mode=='net'?phase!='PROMO':phase=='INPUT');$('bResign').disabled=!can;$('bDraw').disabled=!can||S.mode=='net'&&NET.offer===S.me;$('bDraw').textContent=S.mode=='net'&&NET.offer===S.me?'답 기다리는 중':'무승부 요청';$('log').innerHTML=S.log.map(l=>`<li>${l}</li>`).join('');$('bSnd').textContent=O.sound?'소리 켬':'소리 끔';$('bSpd').textContent=+O.speed?`연출 ${O.speed}x`:'연출 스킵'}
 function pick(i){sel=i;opts=i>=0&&S.b[i]&&S.b[i].s==S.turn&&human()&&phase=='INPUT'?moves(S.b,i,S.ep):[];ui()}
 function tap(i){if(phase!='INPUT')return;const m=opts.find(m=>m.to==i);if(m)return void(S.mode=='net'?netMove(m):perform(m));if(S.b[i]&&i!=sel){SFX.pick();pick(i)}else pick(-1)}
 async function glide(p,m){const a=pos(m.f),b=pos(m.to),n=p.k=='n';mover={id:p.id,x:a.x,y:a.y};let h=null;if(m.cas){const r=S.b[m.cas[0]];h=[pos(m.cas[0]),pos(m.cas[1])];hop={id:r.id,...h[0]}}
@@ -411,9 +413,27 @@ function next(){if(S.mode=='net')return netNext();if(S.over!=null){phase='OVER';
  phase='AI';ui();after(320,async()=>{const g=gen,m=think();if(!m)return;arrow={f:m.f,t:m.to,p:0,atk:m.t>=0};await tw(330,t=>arrow&&(arrow.p=t),E.out);await tw(330);if(g!=gen)return;arrow=null;perform(m)})}
 function dialog(h){$('dlg').innerHTML=`<div>${h}</div>`;$('dlg').hidden=false;$('dlg').querySelector('button').focus()}
 const askPromo=()=>new Promise(res=>{dialog(`<h2>승진!</h2><div class="seg">${['q','r','b','n'].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div>`);$('dlg').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;res(b.dataset.k)})});
-function finish(){if(S.mode=='net')return netFinish();const w=S.over,mine=S.mode=='duo'||w==S.me;w==2||mine?SFX.win():SFX.lose();dialog(`<h2>${w==2?'무승부':S.mode=='duo'?SIDE[w]+' 승리!':mine?'운빨 대승리!':'망겜이네…'}</h2><p style="margin:0">${w==2?'50수 동안 아무 일도 없었거나 둘 수가 없어요.':`${SIDE[1-w]} 킹이 쓰러졌어요. 총 ${S.ply}수.`}</p><button class="go" id="again">다시 하기</button><button id="toLobby">스탯 바꾸기</button>`);$('again').onclick=begin;$('toLobby').onclick=()=>{$('dlg').hidden=true;openLobby()}}
+/* ── 기권과 무승부 요청 ── */
+let barId=0;
+/** 아래쪽 알림. yes가 있으면 수락/거절 버튼이 나오고, 없으면 잠시 뒤 사라진다 */
+function bar(t,yes,no){clearTimeout(barId);$('bar').hidden=!t;$('barT').textContent=t||'';$('barY').hidden=$('barN').hidden=!yes;$('barY').onclick=()=>{bar();yes()};$('barN').onclick=()=>{bar();no?.()};if(t&&!yes)barId=setTimeout(()=>bar(),3200)}
+/** 연출을 정리하고 판을 끝낸다 (오프라인) */
+function endNow(over,why){reset();S.over=over;S.why=why;save();next()}
+function askResign(){if(!S||S.over!=null)return;const who=S.mode=='duo'?S.turn:S.me,g=gen;dialog(`<h2>기권할까요?</h2><p style="margin:0">${S.mode=='duo'?SIDE[who]+'이 지는 것으로':'진 것으로'} 끝나요.</p><button id="rNo">계속 두기</button><button id="rYes" class="go">기권</button>`);
+ $('rNo').onclick=()=>$('dlg').hidden=true;$('rYes').onclick=()=>{$('dlg').hidden=true;if(S.over!=null)return;if(S.mode=='net')send({t:'resign'})||bar('연결이 끊겨 보내지 못했어요.');else if(g==gen)endNow(1-who,'resign')}}
+function askDraw(){if(!S||S.over!=null)return;
+ if(S.mode=='net'){send({t:'draw'})||bar('연결이 끊겨 보내지 못했어요.');return}
+ if(phase!='INPUT')return;const g=gen,s=S.turn;
+ if(S.mode=='duo')return bar(`${SIDE[s]}이 무승부를 요청했어요. ${SIDE[1-s]}은 받아들일까요?`,()=>g==gen&&S.over==null&&endNow(2,'agree'),()=>bar('무승부를 거절했어요.'));
+ if(S.ply-(S.asked??-99)<6)return bar('무승부는 세 번씩 더 둔 뒤에 다시 요청할 수 있어요.');S.asked=S.ply;save();
+ const v=evalB(S.b,1-S.me); // 봇은 자기가 불리하거나, 비슷한 채로 오래 끌었을 때만 받아들인다
+ if(v<-1.5||S.quiet>=30&&v<2)endNow(2,'agree');else bar('봇이 무승부를 거절했어요.')}
+/** 서버가 알려 준 무승부 요청 상태를 화면에 반영 */
+function showOffer(by){NET.offer=by??null;if(by!=null&&by!==S?.me)bar(`${NET.names[by]}님이 무승부를 요청했어요.`,()=>send({t:'draw'}),()=>send({t:'nodraw'}));else if(!$('barY').hidden)bar();ui()}
+$('bResign').onclick=askResign;$('bDraw').onclick=askDraw;
+function finish(){if(S.mode=='net')return netFinish();const w=S.over,mine=S.mode=='duo'||w==S.me;w==2||mine?SFX.win():SFX.lose();dialog(`<h2>${w==2?'무승부':S.mode=='duo'?SIDE[w]+' 승리!':mine?'운빨 대승리!':'망겜이네…'}</h2><p style="margin:0">${w==2?S.why=='agree'?`합의로 비겼어요. 총 ${S.ply}수.`:'50수 동안 아무 일도 없었거나 둘 수가 없어요.':S.why=='resign'?`${SIDE[1-w]}이 기권했어요. 총 ${S.ply}수.`:`${SIDE[1-w]} 킹이 쓰러졌어요. 총 ${S.ply}수.`}</p><button class="go" id="again">다시 하기</button><button id="toLobby">스탯 바꾸기</button>`);$('again').onclick=begin;$('toLobby').onclick=()=>{$('dlg').hidden=true;openLobby()}}
 /** 진행 중이던 연출을 모두 버리고 깨끗한 상태로 시작 */
-function reset(){gen++;tweens=[];mover=hop=arrow=null;sel=-1;opts=[];cur=-1;bfx.clear();endStage();$('dlg').hidden=true}
+function reset(){gen++;tweens=[];mover=hop=arrow=null;sel=-1;opts=[];cur=-1;bfx.clear();endStage();bar();$('dlg').hidden=true}
 function begin(){if(O.mode=='net')return;reset();CFG=makeCfg();S=newGame();S.me=+O.side;S.mode=O.mode;$('lobby').hidden=true;save();next()}
 
 /* ═════════ 12. 입력 ═════════ 탭-탭과 끌어 놓기를 모두 지원 */
@@ -504,16 +524,18 @@ function recv(d){
  if(d.t=='me'){if(ME){ME.w=d.me.w;ME.l=d.me.l;ME.d=d.me.d;accPanel()}return}
  if(d.t=='err'){NET.want=null;if(d.gone){seat(null);NET.code=null;if(S?.mode=='net'){reset();S=null;phase='LOBBY'}openLobby()}say(d.m);NET.pend=false;if(phase=='WAIT'){phase='INPUT';ui()}return}
  if(d.t=='room'){const turned=NET.on.join();NET.want=null;NET.code=d.code;NET.token=d.token;NET.names=d.names;NET.on=d.on;NET.votes=d.votes;NET.recs=d.recs;seat({code:d.code,token:d.token});if(O.mode!='net'){O.mode='net';save()}panel();if(turned!=d.on.join()||S)ui();return}
- if(d.t=='sync'){reset();NET.q=[];NET.pend=false;NET.why=d.why;CFG=d.cfg;S={...d.S,me:d.me,mode:'net'};NET.end=performance.now()+d.left;$('lobby').hidden=true;return next()}
- if(d.t=='play'){NET.end=performance.now()+d.left;NET.q.push(d);if(phase=='PROMO'){$('dlg').hidden=true;phase='NET'}if(phase=='NET'||phase=='WAIT'||phase=='INPUT')netNext();return}
- if(d.t=='end'){NET.why=d.why;NET.q=[];reset();S.over=d.over;return netNext()}}
+ if(d.t=='sync'){reset();NET.q=[];NET.pend=false;NET.why=d.why;CFG=d.cfg;S={...d.S,me:d.me,mode:'net'};NET.end=performance.now()+d.left;$('lobby').hidden=true;next();return showOffer(d.offer)}
+ if(d.t=='note')return bar(d.m);
+ if(d.t=='draw'){showOffer(d.by);if(d.no!=null&&d.no!==S.me)bar('상대가 무승부를 거절했어요.');else if(d.by===S.me)bar('무승부를 요청했어요. 상대가 답할 때까지 계속 둘 수 있어요.');return}
+ if(d.t=='play'){if((d.offer??null)!==(NET.offer??null))showOffer(d.offer);NET.end=performance.now()+d.left;NET.q.push(d);if(phase=='PROMO'){$('dlg').hidden=true;phase='NET'}if(phase=='NET'||phase=='WAIT'||phase=='INPUT')netNext();return}
+ if(d.t=='end'){NET.offer=null;NET.why=d.why;NET.q=[];reset();S.over=d.over;return netNext()}}
 /** 대기열에 밀린 수가 여럿이면(탭을 떠났다 온 경우) 마지막 수만 연출한다 */
 function netNext(){const d=NET.q.shift();if(d){NET.pend=false;if(NET.q.length){S={...d.S,me:S.me,mode:'net'};sel=-1;opts=[];return netNext()}return void perform(d.m,d)}
  if(S.over!=null){phase='OVER';ui();return after(500,finish)}phase=S.turn==S.me?'INPUT':'NET';ui()}
 async function netMove(m){let promo=null;const p=S.b[m.f],ply=S.ply;if(p.k=='p'&&Y(m.to)==(p.s?7:0)){phase='PROMO';promo=await askPromo();if(phase!='PROMO'||S.ply!=ply)return}
  pick(-1);phase='WAIT';ui();if(!send({t:'move',f:m.f,to:m.to,promo,ply})){phase='INPUT';ui()}}
 function again(){const left=TOTAL-spent(O.builds[0]);if(left){$('dlg').hidden=true;openLobby();$('pt').scrollIntoView();$('pMsg').textContent=`포인트 ${left}점이 남았어요. 다 나눠야 다음 판을 할 수 있어요.`;return}send({t:'again',build:O.builds[0]});$('dlg').hidden=true;$('lobby').hidden=true;$('msg').textContent='상대가 준비하기를 기다리는 중'}
-function netFinish(){const win=S.over==S.me;S.over==2||win?SFX.win():SFX.lose();const w={resign:'기권',left:'접속 끊김',afk:'시간 초과 3번'}[NET.why];
+function netFinish(){const win=S.over==S.me;S.over==2||win?SFX.win():SFX.lose();const w={agree:'합의 무승부',resign:'기권',left:'접속 끊김',afk:'시간 초과 3번'}[NET.why];
  dialog(`<h2>${S.over==2?'무승부':win?'운빨 대승리!':'망겜이네…'}</h2><p style="margin:0">${[S.me,1-S.me].map(i=>esc(NET.names[i])+(NET.recs?.[i]?` (${NET.recs[i][0]}승 ${NET.recs[i][1]}패)`:'')).join(' vs ')}${w?` · ${w}`:''} · 총 ${S.ply}수</p><button class="go" id="again">한 판 더</button><button id="toLobby">스탯 바꾸기</button><button id="out">방 나가기</button>`);
  $('again').onclick=again;$('toLobby').onclick=()=>{$('dlg').hidden=true;openLobby()};$('out').onclick=()=>{$('dlg').hidden=true;leave();openLobby()}}
 function netPanel(){$('netForm').hidden=!!NET.code;$('netRoom').hidden=!NET.code;$('rc').textContent=NET.code||'';if(NET.code)say(!S||S.mode!='net'?'친구를 기다리는 중. 들어오면 바로 시작해요. 스탯은 방을 만들 때 것으로 확정됐어요.':S.over!=null?(NET.votes?.[1-S.me]?'상대는 준비됐어요.':'다음 판 스탯을 고르세요.'):'대전 중. 지금 바꾼 스탯은 다음 판부터 적용돼요.')}
@@ -521,7 +543,7 @@ function netBoot(){const q=new URLSearchParams(location.search).get('room'),s=se
 $('mk').onclick=()=>{audio();enter(hello('create'))};$('qk').onclick=()=>{audio();enter(hello('quick'))};
 $('join').onclick=()=>{audio();const c=$('code').value.trim().toUpperCase();c.length==4?enter({...hello('join'),code:c}):say('방 코드는 네 글자예요.')};
 $('lv').onclick=leave;$('cp').onclick=async()=>{const u=base()+'/?room='+NET.code;try{await navigator.clipboard.writeText(u);say('링크를 복사했어요. 친구에게 보내세요.')}catch{say(u)}};
-$('quit').onclick=()=>{send({t:'resign'});$('lobby').hidden=true};
+$('quit').onclick=()=>{$('lobby').hidden=true;askResign()};
 setInterval(()=>{const on=S&&S.mode=='net'&&S.over==null&&phase!='BUSY';$('clk').textContent=on?Math.max(0,Math.min(60,Math.ceil((NET.end-performance.now())/1000)))+'초':''},250);
 
 /* ═════════ 15. 메인 루프 ═════════ */

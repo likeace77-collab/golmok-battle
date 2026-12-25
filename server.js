@@ -28,14 +28,14 @@ class Room {
     for (const p of this.p) send(p, { t: 'room', code: this.code, token: p.token, names: by(q => q?.name || '대기 중'), on: by(q => !!q && q.ws?.readyState === 1), votes: by(q => !!q?.vote), recs: by(q => q && [q.u.w, q.u.l]) });
   }
   start() {
-    this.first ^= 1; this.why = null;
+    this.first ^= 1; this.why = null; this.offer = null; this.asked = [-99, -99];
     this.cfg = { crit: 1.8, queen: true, stats: [0, 1].map(s => this.R.toStats(this.seat(s).build)) };
     this.R.set(null, this.cfg); this.S = this.R.newGame(); this.R.set(this.S, this.cfg);
     for (const p of this.p) { p.vote = false; p.afk = 0; }
     this.arm(0); this.info(); this.p.forEach(p => this.sync(p));
   }
   left() { return Math.max(0, this.deadline - Date.now()); }
-  sync(p) { send(p, { t: 'sync', S: this.S, cfg: this.cfg, me: this.side(this.p.indexOf(p)), left: this.left(), why: this.why }); }
+  sync(p) { send(p, { t: 'sync', S: this.S, cfg: this.cfg, me: this.side(this.p.indexOf(p)), left: this.left(), why: this.why, offer: this.offer }); }
   arm(extra) {
     clearTimeout(this.timer); if (this.S.over != null) return;
     this.deadline = Date.now() + TURN + extra;
@@ -47,8 +47,9 @@ class Room {
   play(m, want) {
     const { R, S } = this, a = S.b[m.f], foe = m.t >= 0 ? S.b[m.t] : null, res = foe ? R.resolve(S.b, m) : null;
     const promo = a.k === 'p' && R.Y(m.to) === (a.s ? 7 : 0) && (!res || res.dhp <= 0) && foe?.k !== 'k' ? want : null;
+    if (this.offer === 1 - S.turn) this.offer = null; // 답하지 않고 수를 두면 거절로 본다
     R.commit(m, res, promo); if (S.over != null) this.record(); this.arm(res ? GRACE : 1500);
-    for (const p of this.p) send(p, { t: 'play', m, R: res, promo, S, left: this.left() });
+    for (const p of this.p) send(p, { t: 'play', m, R: res, promo, S, left: this.left(), offer: this.offer });
   }
   end(over, why) { if (!this.S || this.S.over != null) return; clearTimeout(this.timer); this.S.over = over; this.why = why; this.record(); for (const p of this.p) send(p, { t: 'end', over, why }); }
   // 전적. 두 수도 안 두고 끝난 판은 세지 않는다
@@ -92,6 +93,13 @@ function handle(ws, d) {
   if (d.t === 'leave') return room.quit(p);
   if (!S) return;
   if (d.t === 'resign') return room.end(1 - me, 'resign');
+  if (d.t === 'draw' && S.over == null) { // 무승부 요청. 상대가 이미 요청했으면 바로 합의
+    if (room.offer === 1 - me) return room.end(2, 'agree');
+    if (room.offer === me) return;
+    if (S.ply - room.asked[me] < 6) return send(p, { t: 'note', m: '무승부는 세 번씩 더 둔 뒤에 다시 요청할 수 있어요.' });
+    room.offer = me; room.asked[me] = S.ply; for (const q of room.p) send(q, { t: 'draw', by: me }); return;
+  }
+  if (d.t === 'nodraw' && room.offer === 1 - me) { room.offer = null; for (const q of room.p) send(q, { t: 'draw', by: null, no: me }); return; }
   if (d.t === 'move') {
     if (S.over != null || S.turn !== me || d.ply !== S.ply) return room.sync(p);
     const m = Number.isInteger(d.f) && S.b[d.f]?.s === me && room.R.moves(S.b, d.f, S.ep).find(m => m.to === d.to);
