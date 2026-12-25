@@ -64,7 +64,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--red);margin:0}
 details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}details p{margin:0 0 8px}
 #bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(calc(100% - 24px),460px);z-index:6;background:var(--ink);color:var(--card);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;font-weight:600}#barT{flex:1}#bar button{color:var(--ink)}#bar button.go{color:#fff}
 #dlg{position:fixed;inset:0;background:#1c1530cc;z-index:7;display:grid;place-items:center;padding:16px}
-#dlg>div{background:var(--card);border:4px solid var(--ink);border-radius:16px;padding:20px;width:min(100%,380px);display:grid;gap:12px}#dlg h2{font-size:32px}
+#dlg>div{background:var(--card);border:4px solid var(--ink);border-radius:16px;padding:20px;width:min(100%,380px);display:grid;gap:12px}#dlg h2{font-size:32px}#dlg .ul{text-align:left;padding:10px 12px}#dlg .ul b{font-size:18px}#dlg small{display:block;font-size:14px;font-weight:400;margin-top:3px}#dlg{overflow:auto}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -108,8 +108,8 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
 <p>한 군대는 220포인트를 나눠 씁니다. 한 능력에는 25점까지만 넣을 수 있고, 같은 1점이라도 폰(8개)은 조금, 하나뿐인 퀸은 많이 올라요. 온라인은 로그인하거나 게스트로 할 수 있어요. 게스트가 낀 판은 전적에 안 들어가요. 두 사람 모두 220점을 남김없이 써야 해요. 온라인에서는 크리 배율 1.8, 퀸 근접 2배로 고정이고, 60초 안에 두지 않으면 아무 수나 자동으로 둡니다.</p>
 <p>이동, 캐슬링, 앙파상, 승진은 체스와 같아요. 공격하면 명중, 회피, 크리티컬 순서로 주사위를 굴립니다. 적이 KO되면 그 칸을 차지하고, 살아남으면 제자리에 남아요.</p>
 <p>살아남은 적은 공격자가 자기 공격 범위 안에 있으면 반격해요. 그래서 비숍은 멀리서 쏘면 반격을 잘 안 받습니다.</p>
-<p>궁극기는 기물 종류와 상관없이 한 사람이 한 판에 한 번 쓸 수 있어요. 폰의 Phone DASH는 앞으로 끝까지 돌진하며 막는 적을 2배 피해로 때립니다. 쓰러뜨리면 그 자리로 들어가 다음 적을 때리고, 버틴 적이나 아군 앞에서 멈춰요. 끝에 닿으면 퀸, 나이트, 룩, 비숍 중 하나로 변신해요.</p>
-<p>체크는 경고만 뜹니다. 체크를 무시해도 되고, <b>킹의 체력이 0이 되면 패배</b>예요. 싸울수록 별이 붙고, 별 하나마다 공격력 6%와 크리 3%p가 올라요. 양쪽이 50수씩 공격도 폰 이동도 없으면 무승부입니다. 무승부는 요청할 수도 있고, 상대가 답하지 않고 수를 두면 거절로 봅니다.</p></details>
+<p>궁극기는 한 사람이 한 판에 하나만, 한 번 쓸 수 있고 차례를 씁니다. <b>Phone DASH</b>(폰): 앞으로 돌진하며 1.75배로 때리고, 쓰러뜨리면 계속 전진해 끝에서 변신해요. <b>Royal SMASH</b>(킹): 주위 8칸의 적을 모두 때리고 버틴 적을 한 칸 밀어내요. 뒤가 막히면 안 밀려요. <b>ts queen</b>(퀸): 퀸이 2번째 킹이 돼요. 남은 체력 비율은 그대로예요.</p>
+<p>체크는 경고만 뜹니다. 체크를 무시해도 되고, <b>킹이 모두 쓰러지면 패배</b>예요. 싸울수록 별이 붙고, 별 하나마다 공격력 6%와 크리 3%p가 올라요. 양쪽이 50수씩 공격도 폰 이동도 없으면 무승부입니다. 무승부는 요청할 수도 있고, 상대가 답하지 않고 수를 두면 거절로 봅니다.</p></details>
 </div><div id="start"><button id="resume" hidden>계속하기</button><button id="quit" hidden>기권</button><button id="new" class="go">게임 시작</button></div></section>
 <div id="bar" role="status" hidden><span id="barT"></span><button id="barY" class="go">수락</button><button id="barN">거절</button></div>
 <div id="dlg" role="dialog" aria-modal="true" hidden></div>
@@ -182,8 +182,8 @@ function commit(m,R,promo){const b=S.b,a=b[m.f],P=NAME[a.k];let stay=false,txt='
  if(R){const d=b[m.t],v=R.list[0],c=R.list[1];S.quiet=0;a.hp=Math.min(stat(a).hp,R.ahp);d.hp=Math.min(stat(d).hp,R.dhp);
   const say=r=>r.out=='miss'?'빗나감':r.out=='dodge'?'회피당함':(r.crit?'크리티컬 ':'')+r.dmg;
   txt=`${SIDE[a.s]} ${P} → ${NAME[d.k]}: ${say(v)}${R.dhp?'':' KO!'}${c?` / 반격 ${say(c)}${R.ahp?'':' KO!'}`:''}`;
-  a.xp++;d.xp++;if(!R.dhp){a.xp+=3;b[m.t]=null;if(d.k=='k')S.over=a.s}else stay=true;
-  if(!R.ahp){d.xp+=3;b[m.f]=null;if(a.k=='k')S.over=d.s}}
+  a.xp++;d.xp++;if(!R.dhp){a.xp+=3;b[m.t]=null;if(!hasKing(b,d.s))S.over=a.s}else stay=true;
+  if(!R.ahp){d.xp+=3;b[m.f]=null;if(!hasKing(b,a.s))S.over=d.s}}
  if(!stay){b[m.f]=null;b[m.to]=a;a.mv=true;if(a.k=='p')S.quiet=0;
   if(m.cas){const r=b[m.cas[0]];b[m.cas[0]]=null;b[m.cas[1]]=r;r.mv=true;txt=`${SIDE[a.s]} 캐슬링`}
   if(promo){a.k=promo;a.hp=stat(a).hp;txt+=`${txt?', ':''}${SIDE[a.s]} 폰이 ${NAME[promo]}${promo=='n'?'':'으'}로 승진`}}
@@ -194,27 +194,43 @@ function endPly(ep,last,txt){S.ep=ep;S.last=last;if(txt){S.log.unshift(txt);S.lo
 
 
 /* ── 궁극기 ── 기물 종류와 상관없이 한 사람이 한 판에 한 번. 새 궁극기는 이 표와 resolveUlt에 추가한다 */
-const ULT={p:{name:'Phone DASH',pow:2,desc:'앞으로 끝까지 돌진하며 막는 적을 때려요. 쓰러뜨리면 그 자리로 들어가 다음 적을 또 때리고, 끝에 닿으면 변신해요.'}};
-const inB=i=>i>=0&&i<64;
-function canUlt(st,i){const p=st.b[i];if(!p||!ULT[p.k]||p.s!=st.turn||st.over!=null||st.ult?.[p.s])return false;const j=i+(p.s?8:-8);return inB(j)&&(!st.b[j]||st.b[j].s!=p.s)}
-/** Phone DASH 판정. 적을 KO하는 동안 계속 전진하고, 버틴 적 앞이나 아군 앞에서 멈춘다. 버틴 적은 평소 규칙대로 반격할 수 있다 */
-function resolveUlt(st,i){const b=st.b.slice(),a={...b[i]},f=a.s?8:-8,U={hits:[],end:i,ahp:a.hp,xp:a.xp,reached:false};b[i]=null;let c=i;
+const ULT={
+ dash:{k:'p',name:'Phone DASH',pow:1.75,desc:'앞으로 끝까지 돌진하며 막는 적을 1.75배로 때려요. 쓰러뜨리면 그 자리로 들어가 다음 적을 또 때리고, 끝에 닿으면 변신해요.',aim:'돌진할 폰을 고르세요'},
+ smash:{k:'k',name:'Royal SMASH',pow:1,desc:'주위 8칸의 적을 모두 때려요. 버틴 적은 빗나갔더라도 바깥으로 한 칸 밀려나고, 반격하지 못해요.',aim:'내려칠 킹을 고르세요'},
+ ts:{k:'q',name:'ts queen',desc:'퀸이 남자가 되어 2번째 킹이 돼요. 이제 두 킹이 모두 쓰러져야 져요.',aim:'변신할 퀸을 고르세요'}};
+const inB=i=>i>=0&&i<64,around=i=>DIRS.k.filter(([x,y])=>IN(X(i)+x,Y(i)+y)).map(([x,y])=>({dx:x,dy:y,j:i+x+y*8}));
+const hasKing=(b,s)=>b.some(p=>p&&p.k=='k'&&p.s==s);
+function canUlt(st,i,id){const p=st.b[i],u=Object.hasOwn(ULT,id)&&ULT[id];if(!p||!u||p.k!=u.k||p.s!=st.turn||st.over!=null||st.ult?.[p.s])return false;
+ if(id=='dash'){const j=i+(p.s?8:-8);return inB(j)&&(!st.b[j]||st.b[j].s!=p.s)}
+ if(id=='smash')return around(i).some(({j})=>st.b[j]&&st.b[j].s!=p.s);return true}
+/** 궁극기 판정. 결과만 만들고 상태는 commitUlt가 바꾼다 */
+function resolveUlt(st,i,id){const b=st.b.slice(),a={...b[i]},pow=ULT[id].pow,U={id,hits:[],end:i,ahp:a.hp,xp:a.xp,reached:false};
+ if(id=='ts')return U;
+ if(id=='smash'){for(const{dx,dy,j}of around(i)){const d=b[j];if(!d||d.s==a.s)continue;const s=roll(a,d,true,false);s.dmg=Math.round(s.dmg*pow);
+   const h={t:j,dx,dy,s,dhp:Math.max(0,d.hp-s.dmg),to:j},x=X(j)+dx,y=Y(j)+dy,n=x+y*8;s.left=h.dhp;a.xp+=h.dhp?1:4;
+   // 판 밖이나 다른 기물에 막히면 안 밀린다. 폰은 승진 줄로는 밀리지 않는다
+   if(h.dhp&&IN(x,y)&&!b[n]&&!(d.k=='p'&&y==(d.s?7:0)))h.to=n;U.hits.push(h)}U.xp=a.xp;return U}
+ // Phone DASH: 적을 KO하는 동안 계속 전진하고, 버틴 적 앞이나 아군 앞에서 멈춘다. 버틴 적은 평소 규칙대로 반격할 수 있다
+ const f=a.s?8:-8;b[i]=null;let c=i;
  for(let j=i+f;inB(j);j+=f){const d=b[j];if(!d){c=j;continue}if(d.s==a.s)break;
-  const s=roll(a,d,true,false);s.dmg=Math.round(s.dmg*ULT.p.pow);const h={from:c,t:j,s,c:null,dhp:Math.max(0,d.hp-s.dmg)};s.left=h.dhp;U.hits.push(h);a.xp++;
-  if(!h.dhp){a.xp+=3;b[j]=null;c=j;if(d.k=='k')break;continue}
+  const s=roll(a,d,true,false);s.dmg=Math.round(s.dmg*pow);const h={from:c,t:j,s,c:null,dhp:Math.max(0,d.hp-s.dmg)};s.left=h.dhp;U.hits.push(h);a.xp++;
+  if(!h.dhp){a.xp+=3;b[j]=null;c=j;if(!hasKing(b,d.s))break;continue}
   b[c]=a;if(threat(b,j,c)){const r=roll(d,a,true,true);a.hp=Math.max(0,a.hp-r.dmg);r.left=a.hp;h.c=r}break}
  U.end=c;U.ahp=a.hp;U.xp=a.xp;U.reached=a.hp>0&&Y(c)==(a.s?7:0);return U}
 function commitUlt(i,U,promo){const b=S.b,a=b[i],L=[];S.ult??=[false,false];S.ult[a.s]=true;b[i]=null;
- for(const h of U.hits){const d=b[h.t],s=h.s;L.push(`${NAME[d.k]} ${s.out=='miss'?'빗나감':s.out=='dodge'?'회피당함':h.dhp?'-'+s.dmg:'KO'}`);d.hp=h.dhp;d.xp++;if(!h.dhp){b[h.t]=null;if(d.k=='k')S.over=a.s}else if(!U.ahp)d.xp+=3}
- a.hp=U.ahp;a.xp=U.xp;a.mv=true;if(a.hp>0)b[U.end]=a;else L.push('반격에 쓰러짐');
+ for(const h of U.hits){const d=b[h.t],s=h.s;L.push(`${NAME[d.k]} ${s.out=='miss'?'빗나감':s.out=='dodge'?'회피당함':h.dhp?'-'+s.dmg:'KO'}`);d.hp=h.dhp;d.xp++;if(!h.dhp)b[h.t]=null;else if(!U.ahp)d.xp+=3}
+ for(const h of U.hits)if(h.dhp&&h.to!=null&&h.to!=h.t){b[h.to]=b[h.t];b[h.t]=null;b[h.to].mv=true}
+ a.hp=U.ahp;a.xp=U.xp;if(U.id=='dash')a.mv=true;if(a.hp>0)b[U.end]=a;else L.push('반격에 쓰러짐');
+ if(!hasKing(b,1-a.s))S.over=a.s;
+ if(U.id=='ts'){const r=a.hp/stat(a).hp;a.k='k';a.v=1;a.mv=true;a.hp=Math.max(1,Math.round(stat(a).hp*r));L.push('2번째 킹 탄생')}
  if(U.reached&&S.over==null){a.k='qrbn'.includes(promo||'-')?promo:'q';a.hp=stat(a).hp;L.push(`${NAME[a.k]}${a.k=='n'?'':'으'}로 변신`)}
- S.quiet=0;endPly(null,[i,U.end],`${SIDE[a.s]} Phone DASH! ${L.join(', ')||'돌진'}`)}
+ S.quiet=0;endPly(null,[i,U.end],`${SIDE[a.s]} ${ULT[U.id].name}! ${L.join(', ')||'돌진'}`)}
 /*RULES-END*/
 /* ═════════ 4. 봇 ═════════ 확률을 기댓값으로 바꿔 알파베타 탐색 */
 const VAL={p:1,n:3.2,b:3.3,r:5,q:9,k:40},worth=p=>VAL[p.k]*(.4+.6*p.hp/stat(p).hp);
 function odds(a,d,adj){const h=stat(a).acc/100*(1-stat(d).eva/100),c=critOf(a)/100,A=atkOf(a)*(a.k=='q'&&adj&&CFG.queen?2:1);return{pk:h*(A>=d.hp?1:A*CFG.crit>=d.hp?c:0),ex:h*A*(1+c*(CFG.crit-1))}}
 function sim(b,m){const n=b.slice(),a=b[m.f];let g=0,na=a,stay=false;
- if(m.t>=0){const d=b[m.t],adj=cheb(m.f,m.t)==1,o=odds(a,d,adj);if(d.k=='k'&&o.pk>.5)return{end:100*o.pk};
+ if(m.t>=0){const d=b[m.t],adj=cheb(m.f,m.t)==1,o=odds(a,d,adj);if(d.k=='k'&&o.pk>.5&&!b.some((p,i)=>p&&p.k=='k'&&p.s==d.s&&i!=m.t))return{end:100*o.pk};
   if(o.pk>=.5){g=-(1-o.pk)*worth(d)*.8;n[m.t]=null}
   else{stay=true;g=o.pk*worth(d)*.8;n[m.t]={...d,hp:Math.max(1,d.hp-o.ex)};
    if(threat(b,m.t,m.f)){const c=odds(d,a,adj);g-=c.pk*(1-o.pk)*worth(a)*.8;na={...a,hp:Math.max(1,a.hp-c.ex*(1-o.pk))}}}}
@@ -228,9 +244,13 @@ function search(b,s,ep,d,al,be){if(d<=0||performance.now()>deadline)return evalB
 function think(){const D=+O.diff,noise=[0,2.2,.35,.06][D];deadline=performance.now()+800;let best=null,bv=-1e9;
  for(const m of allMoves(S.b,S.turn,S.ep).sort((p,q)=>(q.t>=0)-(p.t>=0))){const r=sim(S.b,m),v=(r.end??(r.g-search(r.b,1-S.turn,r.ep,D-1,-1e6,1e6)))+Math.random()*noise;if(v>bv){bv=v;best=m}}
  // 궁극기: 기대 이득이 평범한 수보다 확실히 클 때만 쓴다
- const base0=evalB(S.b,S.turn);for(let i=0;i<64;i++)if(canUlt(S,i)){const v=base0+ultGain(i);if(v>bv+(D==1?1.5:3)){bv=v;best={ult:true,f:i}}}
+ const base0=evalB(S.b,S.turn);for(const id in ULT)for(let i=0;i<64;i++)if(canUlt(S,i,id)){const v=base0+ultGain(i,id);if(v>bv+(D==1?1.5:3)){bv=v;best={ult:id,f:i}}}
  return best}
-function ultGain(i){const a=S.b[i],f=a.s?8:-8;let p=1,g=0,j=i+f;for(;inB(j);j+=f){const d=S.b[j];if(!d)continue;if(d.s==a.s)return g-p*.8;const o=odds({...a},{...d,hp:d.hp/ULT.p.pow},true);g+=p*(o.pk*(d.k=='k'?100:worth(d))+(1-o.pk)*Math.min(.5,o.ex*ULT.p.pow/stat(d).hp)*(d.k=='k'?6:worth(d))*.5);if(d.k=='k')return g;g-=p*(1-o.pk)*.8;p*=o.pk}return g+p*(VAL.q-VAL.p)}
+function ultGain(i,id){const a=S.b[i];
+ if(id=='ts'){const k=S.b.findIndex(p=>p&&p.k=='k'&&p.s==a.s),r=S.b[k].hp/stat(S.b[k]).hp;return r<.45&&attacked(S.b,k,1-a.s)&&a.hp/stat(a).hp>.4?8:-9}
+ const part=(d,o,pow)=>o.pk*(d.k=='k'?100:worth(d))+(1-o.pk)*Math.min(.5,o.ex*pow/stat(d).hp)*(d.k=='k'?6:worth(d))*.5,pow=ULT[id].pow,od=d=>odds(a,{...d,hp:d.hp/pow},true);
+ if(id=='smash')return around(i).reduce((g,{j})=>{const d=S.b[j];return d&&d.s!=a.s?g+part(d,od(d),pow)+.4:g},attacked(S.b,i,1-a.s)?1:0);
+ const f=a.s?8:-8;let p=1,g=0;for(let j=i+f;inB(j);j+=f){const d=S.b[j];if(!d)continue;if(d.s==a.s)return g-p*.8;const o=od(d);g+=p*part(d,o,pow);if(d.k=='k')return g;g-=p*(1-o.pk)*.8;p*=o.pk}return g+p*(VAL.q-VAL.p)}
 
 /* ═════════ 5. 소리 (Web Audio 합성) ═════════ */
 let ac=null,nb=null;
@@ -281,13 +301,13 @@ function art(c,k,s,o={}){const C=PAL[s],arm=o.arm??REST[k],th=o.thrust||0,w=o.wa
  if(k=='q'){F('M-29 0Q-24-26-9-35L-11-53H11L9-35Q24-26 29 0Q0 7-29 0z',C.m);F('M0-30Q18-24 20 3Q29 2 29 0Q24-26 9-35z',C.a,0);F('M-29 0Q-24-26-9-35L-11-53H11L9-35Q24-26 29 0Q0 7-29 0z','#0000');F('M-15-70Q-22-46-13-40Q-4-52 8-74z',C.a);O_(1,-62,13,'#f2c39a');O_(5,-62,2.2,INK,0);O_(11,-62,2.2,INK,0);F('M-14-70Q0-80 15-68L19-88 9-79 1-95-7-79-18-88z',GOLD);O_(1,-95,3.5,C.a,2);
   wp(12,-42,()=>{F('M-6-2H26V2H-6z',GOLD,2);F('M36-12L39-4 47 0 39 4 36 12 33 4 25 0 33-4z','#fff',2.5)});
   for(let i=0;i<2+lv;i++){const a=t/600+i*6.283/(2+lv);O_(Math.cos(a)*34,-44+Math.sin(a)*13,5,C.f,2)}}
- if(k=='k'){F('M-18-54Q-38-20-34 0H14L16-54z',C.a);leg(-8,0,12);leg(10,3.1,12);F('M-20-8L-18-52H19L21-8z',C.m);F('M8-52H19L21-8H11z',C.s,0);F('M-20-24H21V-17H-20z',GOLD,2.5);F('M-20-8L-18-52H19L21-8z','#0000');O_(1,-62,14,'#f2c39a');F('M-11-62Q-8-40 5-38Q17-42 16-60Q4-52-11-62z',s?'#d8d2ea':'#b0703a');O_(5,-64,2.2,INK,0);O_(12,-64,2.2,INK,0);
+ if(k=='k'){F('M-18-54Q-38-20-34 0H14L16-54z',o.v?'#ff8fc7':C.a);leg(-8,0,12);leg(10,3.1,12);F('M-20-8L-18-52H19L21-8z',C.m);F('M8-52H19L21-8H11z',C.s,0);F('M-20-24H21V-17H-20z',GOLD,2.5);F('M-20-8L-18-52H19L21-8z','#0000');O_(1,-62,14,'#f2c39a');if(o.v){F('M-13-68Q-22-52-12-46Q-6-56 4-72z','#ff8fc7');F('M0-56Q5-61 9-57Q13-61 18-56Q13-51 9-54Q5-51 0-56z',INK,1)}else F('M-11-62Q-8-40 5-38Q17-42 16-60Q4-52-11-62z',s?'#d8d2ea':'#b0703a');O_(5,-64,2.2,INK,0);O_(12,-64,2.2,INK,0);
   F('M-16-70L-20-90-9-81-3-92 2-82 8-92 13-81 23-90 18-70z',GOLD);F('M-1-104H5V-99H9V-95H5V-88H-1V-95H-5V-99H-1z',GOLD,2);
   wp(18,-36,()=>{F('M-16-3H46V3H-16z',WOOD,2.5);F('M38-20L64-15V15L38 20z',C.w);F('M38-7H64V7H38z',GOLD,0);F('M38-20L64-15V15L38 20z','#0000')})}
  c.restore()}
 /** 판 위 기물은 미리 그려 둔 스프라이트를 쓴다 */
 const sprites=new Map();
-function sprite(k,s,px){const id=k+s+px;let c=sprites.get(id);if(!c){c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.scale(px/124,px/124);g.translate(s?68:56,113);g.scale(s?-1:1,1);art(g,k,s);sprites.set(id,c)}return c}
+function sprite(k,s,px,v=0){const id=k+s+px+'.'+v;let c=sprites.get(id);if(!c){c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.scale(px/124,px/124);g.translate(s?68:56,113);g.scale(s?-1:1,1);art(g,k,s,{v});sprites.set(id,c)}return c}
 function star5(c,x,y,r){c.beginPath();for(let i=0;i<10;i++){const a=-1.571+i*.6283,q=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fillStyle=GOLD;c.fill();c.strokeStyle=INK;c.lineWidth=r*.28;c.stroke()}
 
 /* ═════════ 8. 이펙트 레이어 (판과 무대가 같은 클래스를 쓴다) ═════════ */
@@ -311,14 +331,14 @@ class Actor{constructor(p){this.p={...p};this.max=stat(p).hp;this.hp=this.show=p
  to(s){if(this.state=='KO')return false;if(this.state!=s&&!FLOW[this.state].includes(s))this.state='IDLE';this.state=s;return true}
  ghost(){this.ghosts.push({x:this.x,y:this.y,arm:this.arm,thrust:this.thrust,lean:this.lean,l:0})}
  get cx(){return this.x}get cy(){return GY+this.y-62}}
-const GY=312,SC=1.35,stage={on:false,A:null,B:null,shake:0,cam:{x:200,y:200,z:1},roll:null,white:0,bg:null};
+const GY=312,SC=1.35,stage={on:false,A:null,B:null,X:[],shake:0,cam:{x:200,y:200,z:1},roll:null,white:0,bg:null};
 const buf=document.createElement('canvas');
-function drawActor(c,a,dpr){const pose=(o,al)=>{c.save();c.globalAlpha=al;c.translate(o.x,GY+o.y);c.scale(a.dir*SC,SC);art(c,a.p.k,a.p.s,{...o,sx:a.sx,sy:a.sy,walk:a.walk,t:now,lv:a.lv});c.restore()};
- c.fillStyle='#150e2655';c.beginPath();c.ellipse(a.x,GY+2,44*(1+a.y/400),9,0,0,7);c.fill();
+function drawActor(c,a,dpr){const pose=(o,al)=>{c.save();c.globalAlpha=al;c.translate(o.x,GY+o.y);c.scale(a.dir*SC*(a.sc||1),SC*(a.sc||1));art(c,a.p.k,a.p.s,{...o,sx:a.sx,sy:a.sy,walk:a.walk,t:now,lv:a.lv,v:a.p.v});c.restore()};const Z=SC*(a.sc||1);
+ c.fillStyle='#150e2655';c.beginPath();{const w=a.sc||1,fy=GY+2+(a.mini?a.y:Math.max(0,a.y));c.ellipse(a.x,fy,44*w*(1+Math.min(0,a.y)/400),9*w,0,0,7);c.fill();if(a.mini&&a.state!='KO'){c.fillStyle=INK;c.fillRect(a.x-29,fy+5,58,8);c.fillStyle='#fff';c.fillRect(a.x-28,fy+6,56*Math.max(0,a.show/a.max),6);c.fillStyle='#ffc61a';c.fillRect(a.x-28,fy+6,56*Math.max(0,a.hp/a.max),6)}}
  if(a.lv&&a.state!='KO')for(let i=0;i<a.lv;i++){c.strokeStyle=i%2?'#fff':GOLD;c.globalAlpha=.75;c.lineWidth=3;const r=46+i*9+Math.sin(now/180+i)*4;c.beginPath();c.ellipse(a.x,GY+2,r,r*.24,0,now/300+i,now/300+i+4.4);c.stroke()}
  c.globalAlpha=1;for(const g of a.ghosts)pose(g,.42*(1-g.l/260));
  pose(a,a.alpha);
- if(a.flash>0){const g=buf.getContext('2d'),W=c.canvas.width;if(buf.width!=W)buf.width=buf.height=W;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,W);g.setTransform(c.getTransform());g.translate(a.x,GY+a.y);g.scale(a.dir*SC,SC);art(g,a.p.k,a.p.s,{...a,t:now});g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,W,W);c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=Math.min(1,a.flash);c.drawImage(buf,0,0);c.restore()}}
+ if(a.flash>0){const g=buf.getContext('2d'),W=c.canvas.width;if(buf.width!=W)buf.width=buf.height=W;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,W);g.setTransform(c.getTransform());g.translate(a.x,GY+a.y);g.scale(a.dir*Z,Z);art(g,a.p.k,a.p.s,{...a,t:now,v:a.p.v});g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,W,W);c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=Math.min(1,a.flash);c.drawImage(buf,0,0);c.restore()}}
 function die(c,x,y,r,rot,n,col){c.save();c.translate(x,y);c.rotate(rot);c.fillStyle=col;c.strokeStyle=INK;c.lineWidth=5;c.beginPath();c.roundRect(-r,-r,2*r,2*r,r*.3);c.fill();c.stroke();c.fillStyle=INK;
  const D={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],5:[[-1,-1],[1,1],[0,0],[-1,1],[1,-1]],6:[[-1,-1],[1,1],[-1,1],[1,-1],[-1,0],[1,0]]}[n];for(const[a,b]of D){c.beginPath();c.arc(a*r*.5,b*r*.5,r*.17,0,7);c.fill()}c.restore()}
 function arena(c,w,h,gy){const g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,'#e0203f');g.addColorStop(1,'#ff8a2b');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#ffc61a55';const mx=w/2;for(let i=0;i<14;i++){const a=i*6.283/14;c.beginPath();c.moveTo(mx,gy-30);c.lineTo(mx+Math.cos(a)*w*1.5,gy-30+Math.sin(a)*w*1.5);c.lineTo(mx+Math.cos(a+.22)*w*1.5,gy-30+Math.sin(a+.22)*w*1.5);c.fill()}
@@ -332,7 +352,7 @@ function drawStage(cu,cf){const k=cu.canvas.width/400,z=stage.cam,sh=calm?0:stag
  const M=c=>{c.setTransform(k*z.z,0,0,k*z.z,k*(200-zx*z.z+ox),k*(200-zy*z.z+oy))};
  cu.setTransform(1,0,0,1,0,0);cu.fillStyle='#e0203f';cu.fillRect(0,0,cu.canvas.width,cu.canvas.width);M(cu);cu.drawImage(stage.bg,-8,-8,416,416);
  if(stage.lines){cu.fillStyle='#ffffffaa';for(let i=0;i<18;i++){const w=60+i%5*34,x=(i*97+now*1.5*(1+i%3*.3))%520-60;cu.fillRect(stage.A.dir>0?400-x-w/2:x-w/2,70+(i*53)%230,w,3+i%3)}}
- const o=[stage.A,stage.B].filter(Boolean).sort((a,b)=>(a.state=='IDLE'?0:1)-(b.state=='IDLE'?0:1));for(const a of o)drawActor(cu,a);
+ const o=[stage.A,stage.B,...stage.X].filter(Boolean).sort((a,b)=>stage.X.length?a.y-b.y:(a.state=='IDLE'?0:1)-(b.state=='IDLE'?0:1));for(const a of o)drawActor(cu,a);
  cf.setTransform(1,0,0,1,0,0);cf.clearRect(0,0,cf.canvas.width,cf.canvas.width);M(cf);sfx.draw(cf);cf.setTransform(k,0,0,k,0,0);
  if(stage.white>0&&!calm){cf.globalAlpha=stage.white*.65;cf.fillStyle='#fff';cf.fillRect(0,0,400,400);cf.globalAlpha=1}
  hud(cf,stage.A);if(stage.B)hud(cf,stage.B);if(stage.cut)cutIn(cf,stage.cut);if(stage.roll){cf.fillStyle=INK;cf.beginPath();cf.roundRect(12,358,250,30,8);cf.fill();cf.fillStyle='#fff4d6';cf.font='600 14px sans-serif';cf.textAlign='left';cf.fillText(stage.roll,22,378)}}
@@ -383,26 +403,39 @@ async function battle(m,R){const a=S.b[m.f],d=S.b[m.t],P=[pos(m.f),pos(m.t)];
  $('cam').style.transformOrigin=`${(P[0].x+P[1].x+1)/16*100}% ${(P[0].y+P[1].y+1)/16*100}%`;$('cam').style.transform='scale(2.1)';await tw(280);
  const A=new Actor(a),D=new Actor(d);Object.assign(stage,{A,B:D,on:true,shake:0,white:0,roll:null,cam:{x:200,y:200,z:1.25}});sfx.clear();$('stage').classList.add('on');camTo(200,200,1,260);await tw(320);
  await strike(A,D,R.list[0]);if(R.list[1]){await tw(120);await strike(D,A,R.list[1])}await tw(260)}
-/** 궁극기 컷인: 띠가 열리고 폰과 울리는 휴대폰이 미끄러져 들어온다 */
+/** 궁극기 컷인: 띠가 열리고 기물과 기술 이름이 미끄러져 들어온다 */
 function cutIn(c,q){const t=q.t,o=Math.min(1,t*6,(1-t)*8),d=q.s?-1:1,X0=x=>d>0?x:400-x,sl=mix(-70,16,E.out(Math.min(1,t*2.4)))+t*14;c.save();c.fillStyle='#150e2699';c.fillRect(0,0,400,400);c.translate(0,200);c.scale(1,Math.max(.001,o));c.fillStyle=PAL[q.s].a;c.beginPath();c.moveTo(0,-78);c.lineTo(400,-98);c.lineTo(400,78);c.lineTo(0,98);c.fill();
  c.fillStyle='#ffffff30';for(let i=0;i<9;i++)c.fillRect((i*83+now*.9)%500-80,-80+i*18,90,5);
- c.save();c.translate(X0(70+sl),62);c.scale(d*1.55,1.55);art(c,'p',q.s,{arm:0,thrust:6,lean:.12,t:now,walk:now/40});c.restore();
- c.save();c.translate(X0(172+sl*.5),-38);c.rotate(Math.sin(now/22)*.16);c.fillStyle=INK;c.beginPath();c.roundRect(-15,-26,30,52,6);c.fill();c.fillStyle='#fff4d6';c.fillRect(-11,-20,22,36);c.fillStyle=GOLD;c.beginPath();c.arc(0,-2,6,0,7);c.fill();c.restore();c.strokeStyle='#fff';c.lineWidth=4;for(const r of[30,42])for(const a of[-.5,2.64]){c.beginPath();c.arc(X0(172+sl*.5),-38,r+Math.sin(now/40)*2,a,a+1);c.stroke()}
- c.textAlign='center';c.lineJoin='round';c.font='38px "Black Han Sans","Apple SD Gothic Neo",sans-serif';c.strokeStyle=INK;c.lineWidth=10;c.strokeText('Phone DASH',X0(272),42);c.fillStyle='#fff';c.fillText('Phone DASH',X0(272),42);c.restore()}
+ c.save();c.translate(X0(70+sl),62);c.scale(d*1.55,1.55);art(c,q.k,q.s,q.k=='p'?{arm:0,thrust:6,lean:.12,t:now,walk:now/40}:{arm:q.k=='k'?-1.5+Math.sin(now/90)*.12:-1.2,t:now});c.restore();
+ if(q.k=='p'){c.save();c.translate(X0(172+sl*.5),-38);c.rotate(Math.sin(now/22)*.16);c.fillStyle=INK;c.beginPath();c.roundRect(-15,-26,30,52,6);c.fill();c.fillStyle='#fff4d6';c.fillRect(-11,-20,22,36);c.fillStyle=GOLD;c.beginPath();c.arc(0,-2,6,0,7);c.fill();c.restore();c.strokeStyle='#fff';c.lineWidth=4;for(const r of[30,42])for(const a of[-.5,2.64]){c.beginPath();c.arc(X0(172+sl*.5),-38,r+Math.sin(now/40)*2,a,a+1);c.stroke()}}
+ else for(let i=0;i<5;i++)star5(c,X0(190+i*42),-46+Math.sin(now/120+i)*9,8+i%2*4);
+ c.textAlign='center';c.lineJoin='round';c.font='38px "Black Han Sans","Apple SD Gothic Neo",sans-serif';c.strokeStyle=INK;c.lineWidth=10;const nm=ULT[q.id].name;c.strokeText(nm,X0(272),42,240);c.fillStyle='#fff';c.fillText(nm,X0(272),42,240);c.restore()}
 /** Phone DASH 연출: 컷인 → 적마다 돌진 찌르기 → KO면 뚫고 지나가 다음 적 → 버티면 반격 */
-async function ultStage(i,U){const p=S.b[i],P=pos(i);$('cam').style.transformOrigin=`${(P.x+.5)/8*100}% ${(P.y+.5)/8*100}%`;$('cam').style.transform='scale(2.4)';SFX.ring();await tw(260);
- const A=new Actor(p),dir=A.dir,off=A.home-dir*190;Object.assign(stage,{A,B:null,on:true,shake:0,white:0,roll:null,lines:false,cam:{x:200,y:200,z:1}});sfx.clear();$('stage').classList.add('on');
- stage.cut={s:p.s,t:0};await tw(1150,t=>stage.cut.t=t);stage.cut=null;stage.lines=true;let g=0;const run=(x,ms,e)=>{const x0=A.x;return tw(ms,t=>{A.x=mix(x0,x,t);A.walk=now/45;A.arm=0;A.lean=.16;if(now-g>30){g=now;A.ghost()}sfx.spark(A.x-dir*24,GY-4,'#cdbff5',8,-25)},e)};
+async function ultStage(i,U){const p=S.b[i],P=pos(i);$('cam').style.transformOrigin=`${(P.x+.5)/8*100}% ${(P.y+.5)/8*100}%`;$('cam').style.transform='scale(2.4)';U.id=='dash'?SFX.ring():SFX.charge();await tw(260);
+ const A=new Actor(p);Object.assign(stage,{A,B:null,X:[],on:true,shake:0,white:0,roll:null,lines:false,cam:{x:200,y:200,z:1}});if(U.id!='dash'){A.home=A.x=200;A.y=18}sfx.clear();$('stage').classList.add('on');
+ stage.cut={s:p.s,k:p.k,id:U.id,t:0};if(U.id=='smash')smashFoes(i,U);await tw(1150,t=>stage.cut.t=t);stage.cut=null;await(U.id=='dash'?dashStage(U,A,p):U.id=='smash'?smashStage(U,A):tsStage(A,p));await tw(160)}
+/** Royal SMASH: 실제 판에서의 방향 그대로 적을 둘러 세운다 */
+function smashFoes(i,U){const m=flip()?-1:1;stage.X=U.hits.map(h=>{const D=new Actor(S.b[h.t]),dx=h.dx*m,dy=h.dy*m;D.sc=.66;D.mini=true;D.dir=dx>0?-1:dx<0?1:D.dir;D.home=D.x=200+dx*(dy?104:128);D.y=18+dy*36;D.h=h;D.dx=dx;D.dy=dy;return D})}
+async function smashStage(U,A){const y0=A.y;A.to('ATTACK');SFX.charge();camTo(200,250,1.12,420);await tw(420,t=>{A.y=y0-150*t;A.arm=mix(REST.k,-2.75,t);A.lean=-.2*t;sfx.spark(200+(Math.random()-.5)*90,GY+20,GOLD,6,-90)},E.out);await tw(130);
+ SFX.dash();await tw(130,t=>{A.y=mix(y0-150,y0,t);A.arm=mix(-2.75,.5,t);A.lean=mix(-.2,.24,t);A.ghost()},E.in);
+ SFX.crit();stage.white=1;stage.shake=24;stopMs=110;for(const[r,c]of[[150,GOLD],[230,'#fff'],[300,GOLD]])sfx.ring(200,GY+18,r,c,.3,620);sfx.burst(200,GY+10,46,['#8f7fd0','#53409a',GOLD,'#fff'],1.3);
+ await Promise.all(stage.X.map(async(D,n)=>{await tw(1+n*55);await react(A,D,D.h.s);if(D.state=='KO')return;const x=D.x,y=D.y,go=D.h.to!=D.h.t,k=go?1:.3;if(go)sfx.text(D.x,D.cy-20,'밀침',"#cdf0ff",20);await tw(260,t=>{const q=go?t:Math.sin(t*3.14);D.x=x+D.dx*46*k*q;D.y=y+D.dy*13*k*q;sfx.spark(D.x,GY+D.y,'#cdbff5',7,-15)},E.out)}));
+ await tw(240,t=>{A.arm=mix(.5,REST.k,t);A.lean=.24*(1-t)},E.io);A.to('IDLE')}
+/** ts queen: 빙글빙글 돌다가 빛 속에서 2번째 킹으로 */
+async function tsStage(A,p){const y0=A.y;let g=0,sw=false;camTo(200,225,1.2,500);
+ await tw(1300,t=>{A.sx=Math.cos(t*t*34)*(t<.97?1:0)+(t>=.97?1:0);A.y=y0-34*Math.sin(t*3.14);if(now-g>70){g=now;sfx.ring(200,A.cy,70+90*t,Math.random()<.5?GOLD:'#ff8fc7',1,420);const a=Math.random()*6.283;sfx.spark(200+Math.cos(a)*80,A.cy+Math.sin(a)*80,'#ff8fc7',8,-60)}
+  if(t>.62&&!sw){sw=true;A.p.k='k';A.p.v=1;A.arm=REST.k;const r=A.hp/A.max;A.max=stat(A.p).hp;A.hp=A.show=Math.max(1,Math.round(A.max*r));stage.white=1.4;stage.shake=12;SFX.star()}});
+ A.sx=1;A.y=y0;SFX.win();sfx.burst(200,A.cy,60,[GOLD,'#ff8fc7','#fff',PAL[p.s].a],1.2);sfx.ring(200,A.cy,170,GOLD);sfx.text(290,140,'2번째 킹!',GOLD,36);await tw(850)}
+async function dashStage(U,A,p){const dir=A.dir,off=A.home-dir*190;stage.lines=true;let g=0;const run=(x,ms,e)=>{const x0=A.x;return tw(ms,t=>{A.x=mix(x0,x,t);A.walk=now/45;A.arm=0;A.lean=.16;if(now-g>30){g=now;A.ghost()}sfx.spark(A.x-dir*24,GY-4,'#cdbff5',8,-25)},e)};
  let n=0;for(const h of U.hits){const D=new Actor(S.b[h.t]);D.x=D.home+dir*180;stage.B=D;stage.roll=`명중 ${h.s.acc} / ${h.s.needAcc} 이하`+(h.s.eva?`   회피 ${h.s.eva} / ${h.s.needEva} 이하`:'');
   await tw(170,t=>D.x=mix(D.home+dir*180,D.home,t),E.out);A.to('DASH');SFX.dash();await run(D.x-dir*(h.s.out=='miss'?96:72),230,E.in);A.to('ATTACK');A.walk=0;const hit=h.s.out=='dodge'?react(A,D,h.s):null,x=A.x;await tw(75,t=>{A.thrust=mix(-10,34,t);A.x=x+dir*10*t},E.in);sfx.ring(D.cx,D.cy,95,'#fff');await(hit||react(A,D,h.s));A.thrust=0;
   if(!h.dhp){n++;if(n>1)sfx.text(200,150,n+' COMBO!',GOLD,38);A.to('IDLE');SFX.dash();await run(D.home+dir*190,200,E.in);if(h!=U.hits.at(-1)||U.reached){A.x=off;await run(A.home,190,E.out)}}
   else{stage.lines=false;A.to('MOVE');const x1=A.x;await tw(200,t=>A.x=mix(x1,A.home,t),E.io);A.reset();A.to('IDLE');if(h.c)await strike(D,A,h.c)}}
- if(!U.hits.length||U.reached){stage.B=null;A.to('DASH');SFX.dash();await run(A.home+dir*110,420,E.io);if(U.reached){sfx.text(A.cx,A.cy-60,'도착!',GOLD,40);sfx.ring(A.cx,A.cy,140,GOLD);sfx.burst(A.cx,A.cy,40,[GOLD,'#fff',PAL[p.s].a],1);stage.white=.7;SFX.star();await tw(420)}}
- await tw(160)}
-function endStage(){fast=false;stopMs=0;stage.on=false;sfx.clear();stage.lines=false;stage.cut=null;$('stage').classList.remove('on');$('cam').style.transform=''}
+ if(!U.hits.length||U.reached){stage.B=null;A.to('DASH');SFX.dash();await run(A.home+dir*110,420,E.io);if(U.reached){sfx.text(A.cx,A.cy-60,'도착!',GOLD,40);sfx.ring(A.cx,A.cy,140,GOLD);sfx.burst(A.cx,A.cy,40,[GOLD,'#fff',PAL[p.s].a],1);stage.white=.7;SFX.star();await tw(420)}}}
+function endStage(){fast=false;stopMs=0;stage.on=false;sfx.clear();stage.lines=false;stage.cut=null;stage.X=[];$('stage').classList.remove('on');$('cam').style.transform=''}
 
 /* ═════════ 10. 판 그리기 ═════════ */
-let U=80,sel=-1,opts=[],cur=-1,arrow=null,mover=null,hop=null;
+let U=80,sel=-1,opts=[],cur=-1,arrow=null,mover=null,hop=null,slides=null;
 const flip=()=>S&&S.me==1&&S.mode!='duo';
 const pos=i=>flip()?{x:7-X(i),y:7-Y(i)}:{x:X(i),y:Y(i)},sq=(x,y)=>flip()?63-(x+y*8):x+y*8;
 function fit(c){const r=Math.min(2.5,devicePixelRatio||1),w=Math.max(8,Math.round(c.clientWidth*r));if(c.width!=w)c.width=c.height=w;return c.getContext('2d')}
@@ -413,60 +446,70 @@ function drawBoard(){const c=fit($('cBoard'));U=c.canvas.width/8;const R=(i,f)=>
  if(cur>=0&&document.activeElement==$('wrap')){const q=pos(cur);c.strokeStyle='#2450e0';c.lineWidth=U*.07;c.strokeRect(q.x*U+U*.04,q.y*U+U*.04,U*.92,U*.92)}}
 function drawUnits(){const c=fit($('cUnit')),px=Math.round(U*1.06);c.clearRect(0,0,c.canvas.width,c.canvas.width);
  const L=S.b.map((p,i)=>({p,i,...pos(i)})).filter(q=>q.p).sort((a,b)=>(mover?.id==a.p.id)-(mover?.id==b.p.id)||a.y-b.y);
- for(let{p,i,x,y}of L){let lift=0;const mv=mover?.id==p.id?mover:hop?.id==p.id?hop:null;if(mv){x=mv.x;y=mv.y;lift=mv.lift||0}else if(i==sel)lift=.07+.03*Math.sin(now/160);
+ for(let{p,i,x,y}of L){let lift=0;const mv=mover?.id==p.id?mover:hop?.id==p.id?hop:slides?.[p.id]||null;if(mv){x=mv.x;y=mv.y;lift=mv.lift||0}else if(i==sel)lift=.07+.03*Math.sin(now/160);
   const lv=LV(p.xp),mx=(x+.5)*U,by=(y+.87)*U;if(lv){c.lineWidth=U*.05;for(let k=0;k<lv;k++){c.strokeStyle=k%2?'#fff':GOLD;const r=U*(.33+.055*k)+Math.sin(now/200+k)*U*.015;c.beginPath();c.ellipse(mx,by,r,r*.36,0,now/400+k,now/400+k+4.6);c.stroke()}}
-  c.drawImage(sprite(p.k,p.s,px),x*U-(px-U)/2,(y-lift)*U-(px-U)*.7);
+  c.drawImage(sprite(p.k,p.s,px,p.v),x*U-(px-U)/2,(y-lift)*U-(px-U)*.7);
   const w=U*.72,h=U*.085,f=Math.max(0,p.hp/stat(p).hp);c.fillStyle=INK;c.fillRect(mx-w/2-1,(y+.885)*U,w+2,h+2);c.fillStyle=f<.3?'#ff3355':f<1?'#ffd23b':PAL[p.s].f;c.fillRect(mx-w/2,(y+.885)*U+1,w*f,h);for(let k=0;k<lv;k++)star5(c,(x+.87)*U-k*U*.17,(y+.13)*U,U*.1)}}
 function drawMarks(){const c=fit($('cFx')),k=c.canvas.width;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,k,k);
  for(const m of opts){const q=pos(m.t>=0?m.to:m.to),x=(q.x+.5)*U,y=(q.y+.5)*U;
   if(m.t<0){c.fillStyle='#2450e0';c.strokeStyle='#fff';c.lineWidth=U*.04;c.beginPath();c.arc(x,y,U*.15,0,7);c.fill();c.stroke()}
   else{const g=U*(.44+.02*Math.sin(now/130));c.strokeStyle='#e0203f';c.lineWidth=U*.085;for(const[a,b]of DIAG){c.beginPath();c.moveTo(x+a*g,y+b*g*.45);c.lineTo(x+a*g,y+b*g);c.lineTo(x+a*g*.45,y+b*g);c.stroke()}
    const h=Math.round(stat(S.b[m.f]).acc*(1-stat(S.b[m.t]).eva/100));c.fillStyle='#e0203f';c.beginPath();c.roundRect(x-U*.27,y-U*.5,U*.54,U*.24,U*.06);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font=`600 ${U*.2}px sans-serif`;c.fillText(h+'%',x,y-U*.31)}}
+ if(aim)for(const i of aim.L){const q=pos(i),r=U*(.42+.04*Math.sin(now/130));c.strokeStyle=INK;c.lineWidth=U*.13;for(const w of[INK,GOLD]){c.strokeStyle=w;c.beginPath();c.arc((q.x+.5)*U,(q.y+.5)*U,r,0,7);c.stroke();c.lineWidth=U*.07}}
  if(arrow){const a=pos(arrow.f),b=pos(arrow.t),x0=(a.x+.5)*U,y0=(a.y+.5)*U,x1=(b.x+.5)*U,y1=(b.y+.5)*U,an=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0)*arrow.p;c.save();c.translate(x0,y0);c.rotate(an);c.fillStyle=arrow.atk?'#e0203f':'#2450e0';c.strokeStyle='#fff';c.lineWidth=U*.05;c.beginPath();const w=U*.09,h=U*.24,e=Math.max(l,U*.4);c.moveTo(0,-w);c.lineTo(e-h*1.3,-w);c.lineTo(e-h*1.3,-h);c.lineTo(e,0);c.lineTo(e-h*1.3,h);c.lineTo(e-h*1.3,w);c.lineTo(0,w);c.closePath();c.globalAlpha=.9;c.stroke();c.fill();c.restore()}
  c.setTransform(k/800,0,0,k/800,0,0);bfx.draw(c)}
 
 /* ═════════ 11. 턴 진행 ═════════ phase: LOBBY INPUT AI BUSY PROMO OVER, 온라인은 WAIT(내 수 전송됨) NET(상대 차례). 입력은 INPUT에서만 받는다 */
 let phase='LOBBY',gen=0;
 const human=()=>S.mode=='duo'||S.turn==S.me,after=(ms,fn)=>{const g=gen;setTimeout(()=>g==gen&&fn(),ms)};
-function ui(){if(!S)return;const p=sel>=0?S.b[sel]:null,k=S.b.findIndex(q=>q&&q.k=='k'&&q.s==S.turn);
- $('msg').textContent=S.over!=null?'게임 끝':phase=='AI'?'봇이 수를 굴리는 중':S.mode=='net'?`${S.turn==S.me?'내 차례':NET.names[S.turn]+' 차례'} (${SIDE[S.turn]})${NET.on[1-S.me]?'':' · 상대 연결 끊김'}${k>=0&&attacked(S.b,k,1-S.turn)?' · 체크!':''}`:`${SIDE[S.turn]} 차례${S.mode=='bot'?human()?' (나)':' (봇)':''}${k>=0&&attacked(S.b,k,1-S.turn)?' · 체크! 킹이 위험해요':''}`;$('dots').hidden=phase!='AI'&&phase!='NET'&&phase!='WAIT';
- $('info').innerHTML=p?`<h3>${SIDE[p.s]} ${NAME[p.k]} ${'★'.repeat(LV(p.xp))}</h3>체력 ${p.hp}/${stat(p).hp} · 공격 ${Math.round(atkOf(p))}<br>명중 ${stat(p).acc}% · 회피 ${stat(p).eva}% · 크리 ${critOf(p)}%`:'<h3>기물을 골라 보세요</h3>파란 점은 이동, 빨간 표적은 공격이에요. 숫자는 맞을 확률입니다.'+(S.mode=='duo'?'':`<br>상대 궁극기: ${S.ult?.[1-S.me]?'사용함':'남아 있음'}`);
- $('cancel').disabled=sel<0;const us=S.mode=='duo'||S.turn==S.me?S.turn:S.me,used=S.ult?.[us];$('bUlt').disabled=!(phase=='INPUT'&&sel>=0&&canUlt(S,sel));$('bUlt').textContent=used?'궁극기 사용함':p&&p.s==us&&ULT[p.k]?`궁극기: ${ULT[p.k].name}`:p&&p.s==us?`${NAME[p.k]} 궁극기는 준비 중`:'궁극기 (폰을 고르세요)';const can=S.over==null&&(S.mode=='net'?phase!='PROMO':phase=='INPUT');$('bResign').disabled=!can;$('bDraw').disabled=!can||S.mode=='net'&&NET.offer===S.me;$('bDraw').textContent=S.mode=='net'&&NET.offer===S.me?'답 기다리는 중':'무승부 요청';$('log').innerHTML=S.log.map(l=>`<li>${l}</li>`).join('');$('bSnd').textContent=O.sound?'소리 켬':'소리 끔';$('bSpd').textContent=+O.speed?`연출 ${O.speed}x`:'연출 스킵'}
-function pick(i){sel=i;opts=i>=0&&S.b[i]&&S.b[i].s==S.turn&&human()&&phase=='INPUT'?moves(S.b,i,S.ep):[];ui()}
-function tap(i){if(phase!='INPUT')return;const m=opts.find(m=>m.to==i);if(m)return void(S.mode=='net'?netMove(m):perform(m));if(S.b[i]&&i!=sel){SFX.pick();pick(i)}else pick(-1)}
+function ui(){if(!S)return;const p=sel>=0?S.b[sel]:null,chk=S.b.some((q,i)=>q&&q.k=='k'&&q.s==S.turn&&attacked(S.b,i,1-S.turn));
+ $('msg').textContent=aim?ULT[aim.id].aim:S.over!=null?'게임 끝':phase=='AI'?'봇이 수를 굴리는 중':S.mode=='net'?`${S.turn==S.me?'내 차례':NET.names[S.turn]+' 차례'} (${SIDE[S.turn]})${NET.on[1-S.me]?'':' · 상대 연결 끊김'}${chk?' · 체크!':''}`:`${SIDE[S.turn]} 차례${S.mode=='bot'?human()?' (나)':' (봇)':''}${chk?' · 체크! 킹이 위험해요':''}`;$('dots').hidden=phase!='AI'&&phase!='NET'&&phase!='WAIT';
+ $('info').innerHTML=p?`<h3>${SIDE[p.s]} ${p.v?'2번째 킹':NAME[p.k]} ${'★'.repeat(LV(p.xp))}</h3>체력 ${p.hp}/${stat(p).hp} · 공격 ${Math.round(atkOf(p))}<br>명중 ${stat(p).acc}% · 회피 ${stat(p).eva}% · 크리 ${critOf(p)}%`:'<h3>기물을 골라 보세요</h3>파란 점은 이동, 빨간 표적은 공격이에요. 숫자는 맞을 확률입니다.'+(S.mode=='duo'?'':`<br>상대 궁극기: ${S.ult?.[1-S.me]?'사용함':'남아 있음'}`);
+ $('cancel').disabled=sel<0&&!aim;const us=S.mode=='duo'||S.turn==S.me?S.turn:S.me,used=S.ult?.[us];$('bUlt').disabled=phase!='INPUT'||!!used;$('bUlt').textContent=used?'궁극기 사용함':'궁극기 고르기';const can=S.over==null&&(S.mode=='net'?phase!='PROMO':phase=='INPUT');$('bResign').disabled=!can;$('bDraw').disabled=!can||S.mode=='net'&&NET.offer===S.me;$('bDraw').textContent=S.mode=='net'&&NET.offer===S.me?'답 기다리는 중':'무승부 요청';$('log').innerHTML=S.log.map(l=>`<li>${l}</li>`).join('');$('bSnd').textContent=O.sound?'소리 켬':'소리 끔';$('bSpd').textContent=+O.speed?`연출 ${O.speed}x`:'연출 스킵'}
+function pick(i){aim=null;sel=i;opts=i>=0&&S.b[i]&&S.b[i].s==S.turn&&human()&&phase=='INPUT'?moves(S.b,i,S.ep):[];ui()}
+function tap(i){if(phase!='INPUT')return;if(aim){const a=aim;aim=null;ui();if(a.L.includes(i))confirmUlt(a.id,i);return}const m=opts.find(m=>m.to==i);if(m)return void(S.mode=='net'?netMove(m):perform(m));if(S.b[i]&&i!=sel){SFX.pick();pick(i)}else pick(-1)}
 async function glide(p,m){const a=pos(m.f),b=pos(m.to),n=p.k=='n';mover={id:p.id,x:a.x,y:a.y};let h=null;if(m.cas){const r=S.b[m.cas[0]];h=[pos(m.cas[0]),pos(m.cas[1])];hop={id:r.id,...h[0]}}
  await tw(n?300:200+30*cheb(m.f,m.to),t=>{mover.x=mix(a.x,b.x,t);mover.y=mix(a.y,b.y,t);mover.lift=(n?.55:.12)*Math.sin(t*3.14);if(h)hop={id:hop.id,x:mix(h[0].x,h[1].x,t),y:h[0].y,lift:.4*Math.sin(t*3.14)}},E.io);SFX.move()}
 /** 스킵 모드: 판 위에서 숫자만 보여 준다 */
 async function quick(m,R){for(const r of R.list){const at=pos(r.counter?m.f:m.t),x=(at.x+.5)*100,y=(at.y+.4)*100;if(r.out=='miss')SFX.miss(),bfx.text(x,y,'MISS','#fff',38);else if(r.out=='dodge')SFX.dodge(),bfx.text(x,y,'회피!','#7dffea',38);else{r.crit?SFX.crit():SFX.hit();bfx.burst(x,y,r.crit?26:12,[GOLD,'#fff','#e0203f'],1);bfx.text(x,y,(r.crit?'CRIT! ':r.counter?'반격 ':'')+'-'+r.dmg,r.crit?GOLD:'#fff',42)}await tw(330)}}
 /** 한 수 실행. net이 있으면 서버가 확정한 결과(R, promo, S)를 연출만 한다 */
 async function perform(m,net){if(!net&&phase!='INPUT'&&phase!='AI')return;const g=gen;phase='BUSY';pick(-1);const p=S.b[m.f],foe=m.t>=0?S.b[m.t]:null,lv=[p,foe].map(q=>q?LV(q.xp):0);
- const R=net?net.R:foe?resolve(S.b,m):null;
+ const R=net?net.R:foe?resolve(S.b,m):null,last=foe?.k=='k'&&!S.b.some((q,i)=>q&&q.k=='k'&&q.s==foe.s&&i!=m.t);
  if(net&&p.s!=S.me){arrow={f:m.f,t:m.to,p:0,atk:!!foe};await tw(300,t=>arrow&&(arrow.p=t),E.out);await tw(260);if(g!=gen)return;arrow=null}
  try{if(R){if(+O.speed)await battle(m,R);else await quick(m,R)}}catch(e){console.error('연출 오류, 결과만 적용',e)}
  if(g!=gen)return;endStage();const go=!R||R.dhp<=0;let promo=null;
  if(go){const hold=foe;if(hold)S.b[m.t]=null;try{await glide(p,m)}catch(e){console.error(e)}if(g!=gen)return;
-  if(p.k=='p'&&Y(m.to)==(p.s?7:0)&&foe?.k!='k'){if(net)promo=net.promo;else if(human()){phase='PROMO';promo=await askPromo();if(g!=gen)return;phase='BUSY'}else promo='q'}if(hold)S.b[m.t]=hold}
+  if(p.k=='p'&&Y(m.to)==(p.s?7:0)&&!last){if(net)promo=net.promo;else if(human()){phase='PROMO';promo=await askPromo();if(g!=gen)return;phase='BUSY'}else promo='q'}if(hold)S.b[m.t]=hold}
  commit(m,R,promo);if(net)S={...net.S,me:S.me,mode:'net'};mover=hop=null;
  [p,foe].forEach((q,j)=>{const i=q?S.b.indexOf(q):-1;if(i>=0&&LV(q.xp)>lv[j]){const a=pos(i);SFX.star();bfx.text((a.x+.5)*100,(a.y+.3)*100,'★ 성급 상승','#ffd23b',32);bfx.ring((a.x+.5)*100,(a.y+.6)*100,90,GOLD)}});
  if(promo)SFX.star();save();next()}
 /** 궁극기 실행. net이 있으면 서버가 확정한 결과를 연출만 한다 */
-async function performUlt(f,promo,net){if(!net&&phase!='INPUT'&&phase!='AI'||!net&&!canUlt(S,f))return;const g=gen;phase='BUSY';pick(-1);const p=S.b[f],U=net?net.ult:resolveUlt(S,f),lv0=LV(p.xp),gone=[];
- const walk=async to=>{const a=mover?{...mover}:{id:p.id,...pos(f)},b=pos(to);mover={id:p.id,x:a.x,y:a.y};await tw(70+45*Math.abs(b.y-a.y),t=>{mover.y=mix(a.y,b.y,t);bfx.spark((b.x+.5)*100,(mover.y+.8)*100,GOLD,9)},E.in)};
- try{if(net&&p.s!=S.me){arrow={f,t:U.hits.at(-1)?.t??U.end,p:0,atk:true};await tw(300,t=>arrow&&(arrow.p=t),E.out);await tw(260)}if(g!=gen)return;arrow=null;
-  if(+O.speed){await ultStage(f,U);endStage();for(const h of U.hits)if(!h.dhp){gone.push([h.t,S.b[h.t]]);S.b[h.t]=null}await walk(U.end)}
-  else{SFX.ring();const q=pos(f);bfx.text((q.x+.5)*100,(q.y+.2)*100,'Phone DASH','#ffd23b',44);await tw(450);for(const h of U.hits){await walk(h.from);await quick({f:h.from,t:h.t},{list:h.c?[h.s,h.c]:[h.s]});if(!h.dhp){gone.push([h.t,S.b[h.t]]);S.b[h.t]=null}}await walk(U.end)}
+async function performUlt(f,id,promo,net){if(!net&&(phase!='INPUT'&&phase!='AI'||!canUlt(S,f,id)))return;const g=gen;phase='BUSY';pick(-1);const p=S.b[f],U=net?net.ult:resolveUlt(S,f,id),lv0=LV(p.xp),gone=[],c0=pos(f),label=(i,t,c,s=36)=>{const q=pos(i);bfx.text((q.x+.5)*100,(q.y+.3)*100,t,c,s)};
+ const drop=h=>{gone.push([h.t,S.b[h.t]]);S.b[h.t]=null};
+ const walk=async to=>{const a=mover?{...mover}:{id:p.id,...c0},b=pos(to);mover={id:p.id,x:a.x,y:a.y};await tw(70+45*Math.abs(b.y-a.y),t=>{mover.y=mix(a.y,b.y,t);bfx.spark((b.x+.5)*100,(mover.y+.8)*100,GOLD,9)},E.in)};
+ try{if(net&&p.s!=S.me){arrow={f,t:id=='dash'?U.hits.at(-1)?.t??U.end:f,p:0,atk:true};if(id!='dash'){arrow=null;label(f,'궁극기!',GOLD,40)}await tw(300,t=>arrow&&(arrow.p=t),E.out);await tw(260)}if(g!=gen)return;arrow=null;
+  if(+O.speed){await ultStage(f,U);endStage();if(id=='dash'){U.hits.forEach(h=>h.dhp||drop(h));await walk(U.end)}}
+  else{id=='dash'?SFX.ring():SFX.charge();label(f,ULT[id].name,GOLD,44);await tw(450);if(id=='dash'){for(const h of U.hits){await walk(h.from);await quick({f:h.from,t:h.t},{list:h.c?[h.s,h.c]:[h.s]});if(!h.dhp)drop(h)}await walk(U.end)}
+   if(id=='smash'){SFX.heavy();for(const h of U.hits)label(h.t,h.s.out=='miss'?'MISS':h.s.out=='dodge'?'회피!':(h.s.crit?'CRIT! ':'')+'-'+h.s.dmg,h.s.crit?GOLD:'#fff',38);await tw(420)}}
+  if(id=='smash'){bfx.ring((c0.x+.5)*100,(c0.y+.5)*100,190,GOLD);SFX.move();U.hits.forEach(h=>h.dhp||drop(h));const L=U.hits.filter(h=>h.dhp&&h.to!=h.t).map(h=>[S.b[h.t].id,pos(h.t),pos(h.to)]);await tw(280,t=>{slides=Object.fromEntries(L.map(([k,a,b])=>[k,{x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),lift:.2*Math.sin(t*3.14)}]))},E.out)}
  }catch(e){console.error('연출 오류, 결과만 적용',e)}
- if(g!=gen)return;endStage();for(const[j,q]of gone)S.b[j]=q;commitUlt(f,U,promo);if(net)S={...net.S,me:S.me,mode:'net'};mover=null;const e=pos(U.end);
- if(U.reached||U.ahp>0&&LV(U.xp)>lv0){SFX.star();bfx.text((e.x+.5)*100,(e.y+.3)*100,U.reached?'변신!':'★ 성급 상승','#ffd23b',36);bfx.ring((e.x+.5)*100,(e.y+.6)*100,110,GOLD)}save();next()}
-/** 궁극기 확인창. 끝에 닿았을 때 될 기물을 여기서 미리 고른다 */
-function askUlt(){const f=sel;if(phase!='INPUT'||!human()||!canUlt(S,f))return;const ply=S.ply,g=gen;
- dialog(`<h2>Phone DASH</h2><p style="margin:0">${ULT.p.desc} 피해는 평소의 ${ULT.p.pow}배, 한 판에 한 번만 쓸 수 있어요.</p><b>끝까지 가면 변신할 기물을 고르면 바로 돌진해요</b><div class="seg">${['q','n','r','b'].map(k=>`<button class="go" data-k="${k}">${NAME[k]}</button>`).join('')}</div><button id="uNo">취소</button>`);
+ if(g!=gen)return;endStage();for(const[j,q]of gone)S.b[j]=q;commitUlt(f,U,promo);if(net)S={...net.S,me:S.me,mode:'net'};mover=slides=null;const e=pos(U.end);
+ if(U.reached||id=='ts'||U.ahp>0&&LV(U.xp)>lv0){SFX.star();label(U.end,U.reached?'변신!':id=='ts'?'2번째 킹!':'★ 성급 상승',GOLD);bfx.ring((e.x+.5)*100,(e.y+.6)*100,110,GOLD)}save();next()}
+/* 궁극기 고르기: 목록 → (쓸 기물이 여럿이면 판에서 선택) → 확인 */
+let aim=null;
+const spots=id=>S.b.map((_,i)=>i).filter(i=>canUlt(S,i,id));
+function askUlt(){if(!S||phase!='INPUT'||!human()||S.ult?.[S.turn])return;const g=gen,ply=S.ply,had=sel;
+ dialog(`<h2>궁극기 선택</h2><p style="margin:0">한 판에 하나만, 한 번 쓸 수 있어요.</p>${Object.entries(ULT).map(([id,u])=>`<button class="ul" data-u="${id}" ${spots(id).length?'':'disabled'}><b>${u.name}</b> ${NAME[u.k]}<small>${u.desc}${spots(id).length?'':' (지금은 쓸 수 없어요)'}</small></button>`).join('')}<button id="uNo">취소</button>`);
+ $('uNo').onclick=()=>$('dlg').hidden=true;$('dlg').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;if(g!=gen||phase!='INPUT'||S.ply!=ply)return;const id=b.dataset.u,L=spots(id);
+  if(L.includes(had))confirmUlt(id,had);else if(L.length==1)confirmUlt(id,L[0]);else{pick(-1);aim={id,L};ui()}})}
+function confirmUlt(id,f){const g=gen,ply=S.ply,u=ULT[id],n=id=='smash'?around(f).filter(({j})=>S.b[j]&&S.b[j].s!=S.turn).length:0;pick(f);
+ dialog(`<h2>${u.name}</h2><p style="margin:0">${u.desc}</p>${id=='dash'?`<b>끝까지 가면 변신할 기물을 고르면 바로 돌진해요</b><div class="seg">${['q','n','r','b'].map(k=>`<button class="go" data-k="${k}">${NAME[k]}</button>`).join('')}</div>`:`<button class="go" data-k="q">${id=='smash'?`적 ${n}명 내려치기`:'변신하기'}</button>`}<button id="uNo">취소</button>`);
  $('uNo').onclick=()=>$('dlg').hidden=true;$('dlg').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;if(g!=gen||phase!='INPUT'||S.ply!=ply)return;
-  if(S.mode=='net'){pick(-1);phase='WAIT';ui();if(!send({t:'ult',f,promo:b.dataset.k,ply})){phase='INPUT';ui();bar('연결이 끊겨 보내지 못했어요.')}}else performUlt(f,b.dataset.k)})}
+  if(S.mode=='net'){pick(-1);phase='WAIT';ui();if(!send({t:'ult',f,id,promo:b.dataset.k,ply})){phase='INPUT';ui();bar('연결이 끊겨 보내지 못했어요.')}}else performUlt(f,id,b.dataset.k)})}
 $('bUlt').onclick=askUlt;
 function next(){if(S.mode=='net')return netNext();if(S.over!=null){phase='OVER';ui();return after(500,finish)}
  if(human()){phase='INPUT';return ui()}
- phase='AI';ui();after(320,async()=>{const g=gen,m=think();if(!m)return;if(m.ult)return performUlt(m.f,'q');arrow={f:m.f,t:m.to,p:0,atk:m.t>=0};await tw(330,t=>arrow&&(arrow.p=t),E.out);await tw(330);if(g!=gen)return;arrow=null;perform(m)})}
+ phase='AI';ui();after(320,async()=>{const g=gen,m=think();if(!m)return;if(m.ult)return performUlt(m.f,m.ult,'q');arrow={f:m.f,t:m.to,p:0,atk:m.t>=0};await tw(330,t=>arrow&&(arrow.p=t),E.out);await tw(330);if(g!=gen)return;arrow=null;perform(m)})}
 function dialog(h){$('dlg').innerHTML=`<div>${h}</div>`;$('dlg').hidden=false;$('dlg').querySelector('button').focus()}
 const askPromo=()=>new Promise(res=>{dialog(`<h2>승진!</h2><div class="seg">${['q','r','b','n'].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div>`);$('dlg').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;res(b.dataset.k)})});
 /* ── 기권과 무승부 요청 ── */
@@ -489,13 +532,13 @@ function showOffer(by){NET.offer=by??null;if(by!=null&&by!==S?.me)bar(`${NET.nam
 $('bResign').onclick=askResign;$('bDraw').onclick=askDraw;
 function finish(){if(S.mode=='net')return netFinish();const w=S.over,mine=S.mode=='duo'||w==S.me;w==2||mine?SFX.win():SFX.lose();dialog(`<h2>${w==2?'무승부':S.mode=='duo'?SIDE[w]+' 승리!':mine?'운빨 대승리!':'망겜이네…'}</h2><p style="margin:0">${w==2?S.why=='agree'?`합의로 비겼어요. 총 ${S.ply}수.`:'50수 동안 아무 일도 없었거나 둘 수가 없어요.':S.why=='resign'?`${SIDE[1-w]}이 기권했어요. 총 ${S.ply}수.`:`${SIDE[1-w]} 킹이 쓰러졌어요. 총 ${S.ply}수.`}</p><button class="go" id="again">다시 하기</button><button id="toLobby">스탯 바꾸기</button>`);$('again').onclick=begin;$('toLobby').onclick=()=>{$('dlg').hidden=true;openLobby()}}
 /** 진행 중이던 연출을 모두 버리고 깨끗한 상태로 시작 */
-function reset(){gen++;tweens=[];mover=hop=arrow=null;sel=-1;opts=[];cur=-1;bfx.clear();endStage();bar();$('dlg').hidden=true}
+function reset(){gen++;tweens=[];mover=hop=arrow=slides=aim=null;sel=-1;opts=[];cur=-1;bfx.clear();endStage();bar();$('dlg').hidden=true}
 function begin(){if(O.mode=='net')return;reset();CFG=makeCfg();S=newGame();S.me=+O.side;S.mode=O.mode;$('lobby').hidden=true;save();next()}
 
 /* ═════════ 12. 입력 ═════════ 탭-탭과 끌어 놓기를 모두 지원 */
 let down=-1,was=-1;const hitSq=e=>{const r=$('cam').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);return IN(x,y)?sq(x,y):-1};
-$('cam').addEventListener('pointerdown',e=>{audio();cur=-1;if(phase!='INPUT'||e.button)return;down=hitSq(e);was=sel;const p=S.b[down];if(p&&p.s==S.turn&&down!=sel&&!opts.some(m=>m.to==down)){SFX.pick();pick(down)}try{$('cam').setPointerCapture(e.pointerId)}catch{}});
-$('cam').addEventListener('pointerup',e=>{if(down<0)return;const i=hitSq(e),d=down;down=-1;if(i<0||phase!='INPUT')return;if(i!=d){if(sel==d&&opts.some(m=>m.to==i))tap(i);return}if(i==sel&&was!=i)return;tap(i)});
+$('cam').addEventListener('pointerdown',e=>{audio();cur=-1;if(phase!='INPUT'||e.button)return;down=hitSq(e);if(aim)return;was=sel;const p=S.b[down];if(p&&p.s==S.turn&&down!=sel&&!opts.some(m=>m.to==down)){SFX.pick();pick(down)}try{$('cam').setPointerCapture(e.pointerId)}catch{}});
+$('cam').addEventListener('pointerup',e=>{if(down<0)return;const i=hitSq(e),d=down;down=-1;if(i<0||phase!='INPUT')return;if(aim)return tap(i);if(i!=d){if(sel==d&&opts.some(m=>m.to==i))tap(i);return}if(i==sel&&was!=i)return;tap(i)});
 $('cam').addEventListener('pointercancel',()=>down=-1);
 $('wrap').addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();const p=pos(cur<0?52:cur);cur=sq(Math.max(0,Math.min(7,p.x+d[0])),Math.max(0,Math.min(7,p.y+d[1])))}else if((e.key=='Enter'||e.key==' ')&&e.target==$('wrap')){e.preventDefault();if(stage.on)fast=true;else if(cur>=0)tap(cur)}});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&S&&phase=='INPUT')pick(-1)});
@@ -591,7 +634,7 @@ function recv(d){
  if(d.t=='play'){if((d.offer??null)!==(NET.offer??null))showOffer(d.offer);NET.end=performance.now()+d.left;NET.q.push(d);if(phase=='PROMO'){$('dlg').hidden=true;phase='NET'}if(phase=='NET'||phase=='WAIT'||phase=='INPUT')netNext();return}
  if(d.t=='end'){NET.offer=null;NET.why=d.why;NET.q=[];reset();S.over=d.over;return netNext()}}
 /** 대기열에 밀린 수가 여럿이면(탭을 떠났다 온 경우) 마지막 수만 연출한다 */
-function netNext(){const d=NET.q.shift();if(d){NET.pend=false;if(NET.q.length){S={...d.S,me:S.me,mode:'net'};sel=-1;opts=[];return netNext()}return void(d.ult?performUlt(d.m.f,d.promo,d):perform(d.m,d))}
+function netNext(){const d=NET.q.shift();if(d){NET.pend=false;if(NET.q.length){S={...d.S,me:S.me,mode:'net'};sel=-1;opts=[];return netNext()}return void(d.ult?performUlt(d.m.f,d.ult.id,d.promo,d):perform(d.m,d))}
  if(S.over!=null){phase='OVER';ui();return after(500,finish)}phase=S.turn==S.me?'INPUT':'NET';ui()}
 async function netMove(m){let promo=null;const p=S.b[m.f],ply=S.ply;if(p.k=='p'&&Y(m.to)==(p.s?7:0)){phase='PROMO';promo=await askPromo();if(phase!='PROMO'||S.ply!=ply)return}
  pick(-1);phase='WAIT';ui();if(!send({t:'move',f:m.f,to:m.to,promo,ply})){phase='INPUT';ui()}}
@@ -611,7 +654,7 @@ setInterval(()=>{const on=S&&S.mode=='net'&&S.over==null&&phase!='BUSY';$('clk')
 function frame(ts){requestAnimationFrame(frame);const dt=Math.min(50,ts-lastTs||16);lastTs=ts;const d=clock(dt);
  if(!$('lobby').hidden){if(!calm||!frame.hero){drawHero();frame.hero=1}}
  if(!S)return;bfx.step(d);
- if(stage.on){sfx.step(d);stage.shake*=.88;stage.white=Math.max(0,stage.white-dt/160);for(const a of[stage.A,stage.B].filter(Boolean)){a.show=mix(a.show,a.hp,.09);a.flash=Math.max(0,a.flash-dt/130);a.ghosts.forEach(g=>g.l+=d);a.ghosts=a.ghosts.filter(g=>g.l<260)}
+ if(stage.on){sfx.step(d);stage.shake*=.88;stage.white=Math.max(0,stage.white-dt/160);for(const a of[stage.A,stage.B,...stage.X].filter(Boolean)){a.show=mix(a.show,a.hp,.09);a.flash=Math.max(0,a.flash-dt/130);a.ghosts.forEach(g=>g.l+=d);a.ghosts=a.ghosts.filter(g=>g.l<260)}
   drawStage(fit($('sUnit')),fit($('sFx')))}
  if($('lobby').hidden&&(!stage.on||now%2<1)){drawBoard();drawUnits();drawMarks()}}
 netBoot();openLobby();meBoot();ui();requestAnimationFrame(frame);

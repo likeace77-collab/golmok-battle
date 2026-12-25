@@ -46,15 +46,15 @@ class Room {
   }
   play(m, want) {
     const { R, S } = this, a = S.b[m.f], foe = m.t >= 0 ? S.b[m.t] : null, res = foe ? R.resolve(S.b, m) : null;
-    const promo = a.k === 'p' && R.Y(m.to) === (a.s ? 7 : 0) && (!res || res.dhp <= 0) && foe?.k !== 'k' ? want : null;
+    const promo = a.k === 'p' && R.Y(m.to) === (a.s ? 7 : 0) && (!res || res.dhp <= 0) && !(foe?.k === 'k' && S.b.filter(q => q && q.k === 'k' && q.s === foe.s).length === 1) ? want : null;
     if (this.offer === 1 - S.turn) this.offer = null; // 답하지 않고 수를 두면 거절로 본다
     R.commit(m, res, promo); if (S.over != null) this.record(); this.arm(res ? GRACE : 1500);
     for (const p of this.p) send(p, { t: 'play', m, R: res, promo, S, left: this.left(), offer: this.offer });
   }
   // 궁극기: 맞은 적 수만큼 연출이 길어지므로 다음 사람 시간을 더 준다
-  ult(f, promo) {
-    const { R, S } = this, U = R.resolveUlt(S, f); if (this.offer === 1 - S.turn) this.offer = null;
-    R.commitUlt(f, U, promo); if (S.over != null) this.record(); this.arm(6000 + U.hits.length * 3500 + (U.hits.some(h => h.c) ? 4000 : 0));
+  ult(f, id, promo) {
+    const { R, S } = this, U = R.resolveUlt(S, f, id); if (this.offer === 1 - S.turn) this.offer = null;
+    R.commitUlt(f, U, promo); if (S.over != null) this.record(); this.arm(id !== 'dash' ? 8000 : 6000 + U.hits.length * 3500 + (U.hits.some(h => h.c) ? 4000 : 0));
     for (const p of this.p) send(p, { t: 'play', m: { f, to: U.end, t: -1 }, ult: U, promo, S, left: this.left(), offer: this.offer });
   }
   end(over, why) { if (!this.S || this.S.over != null) return; clearTimeout(this.timer); this.S.over = over; this.why = why; this.record(); for (const p of this.p) send(p, { t: 'end', over, why }); }
@@ -109,8 +109,8 @@ function handle(ws, d) {
   }
   if (d.t === 'nodraw' && room.offer === 1 - me) { room.offer = null; for (const q of room.p) send(q, { t: 'draw', by: null, no: me }); return; }
   if (d.t === 'ult') {
-    if (S.turn !== me || d.ply !== S.ply || !Number.isInteger(d.f) || !room.R.canUlt(S, d.f)) return room.sync(p);
-    p.afk = 0; return room.ult(d.f, ['q', 'n', 'r', 'b'].includes(d.promo) ? d.promo : 'q');
+    if (S.turn !== me || d.ply !== S.ply || !Number.isInteger(d.f) || !room.R.canUlt(S, d.f, d.id)) return room.sync(p);
+    p.afk = 0; return room.ult(d.f, d.id, ['q', 'n', 'r', 'b'].includes(d.promo) ? d.promo : 'q');
   }
   if (d.t === 'move') {
     if (S.over != null || S.turn !== me || d.ply !== S.ply) return room.sync(p);
