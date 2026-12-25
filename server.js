@@ -3,6 +3,10 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const { WebSocketServer } = require('ws');
 const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
 
+// 앱 설치에 필요한 파일
+const files = Object.fromEntries(Object.entries({ 'manifest.webmanifest': 'application/manifest+json', 'sw.js': 'text/javascript', 'icon-192.png': 'image/png', 'icon-512.png': 'image/png', 'icon-mask.png': 'image/png', 'icon-180.png': 'image/png' })
+  .map(([n, type]) => ['/' + n, { type, body: fs.readFileSync(path.join(__dirname, 'public', n)) }]));
+
 // 규칙은 index.html의 RULES 구간을 그대로 쓴다. 클라이언트와 서버 규칙이 어긋날 일이 없다.
 const code = [...html.matchAll(/\/\*RULES-BEGIN[\s\S]*?\*\/([\s\S]*?)\/\*RULES-END\*\//g)].map(m => m[1]).join('\n');
 const rules = new Function(code + `
@@ -144,8 +148,9 @@ const server = http.createServer((q, s) => {
   const u = q.url.split('?')[0];
   if (u.startsWith('/api/')) return api(q, s, u.slice(5));
   if (u === '/healthz') return s.end('ok');
+  if (Object.hasOwn(files, u)) { s.writeHead(200, { 'content-type': files[u].type, 'cache-control': u.endsWith('.png') ? 'public, max-age=86400' : 'no-cache' }); return s.end(files[u].body); }
   if (u !== '/' && u !== '/index.html') { s.statusCode = 404; return s.end('not found'); }
-  s.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); s.end(html);
+  s.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'x-app': 'chess', 'cache-control': 'no-cache' }); s.end(html);
 });
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4096 });
 wss.on('connection', ws => {
