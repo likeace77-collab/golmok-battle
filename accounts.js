@@ -46,8 +46,8 @@ module.exports = function accounts(validBuild, validUlt) {
   const key = n => 'u:' + n.normalize('NFC').toLowerCase();
   const cleanPresets = a => Array.from({ length: SLOTS }, (_, i) => { const p = Array.isArray(a) ? a[i] : null; return p && validBuild(p.build) ? { name: String(p.name || '').replace(/[\p{C}<>&"']/gu, '').trim().slice(0, 12) || `프리셋 ${i + 1}`, build: p.build, ...(validUlt(p.ult) ? { ult: p.ult } : {}) } : null; });
   // 전적은 모드별로 따로. RPG 체스는 처음부터 쓰던 자리(u.w, u.l, u.d)를 그대로 쓴다
-  const record = (u, rule) => rule === 'std' ? u.std || { w: 0, l: 0, d: 0 } : u;
-  const view = u => ({ name: u.name, w: u.w, l: u.l, d: u.d, std: record(u, 'std'), build: u.build, ult: u.ult, presets: u.presets });
+  const record = (u, rule) => rule === 'rpg' ? u : u[rule] || { w: 0, l: 0, d: 0 };
+  const view = u => ({ name: u.name, w: u.w, l: u.l, d: u.d, std: record(u, 'std'), aug: record(u, 'aug'), build: u.build, ult: u.ult, presets: u.presets });
   const fails = new Map(); setInterval(() => fails.clear(), 600000).unref();
   const bump = k => { const n = (fails.get(k) || 0) + 1; fails.set(k, n); return n; };
   const bad = (code, m) => Object.assign(new Error(m), { code });
@@ -87,7 +87,7 @@ module.exports = function accounts(validBuild, validUlt) {
   return {
     api, user, view, flush,
     get ready() { return ready; },
-    record, result(u, r, rule) { if (rule === 'std') u.std ||= { w: 0, l: 0, d: 0 }; record(u, rule)[r]++; touch(3000); },
+    record, result(u, r, rule) { if (rule !== 'rpg') u[rule] ||= { w: 0, l: 0, d: 0 }; record(u, rule)[r]++; touch(3000); },
     health: () => ({ ok: ready && !error, store: gist ? 'gist' : 'file (재시작하면 지워짐)', users: Object.keys(db.users).length, error: error || undefined })
   };
 };

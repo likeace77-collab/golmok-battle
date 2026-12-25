@@ -10,12 +10,12 @@ const files = Object.fromEntries(Object.entries({ 'manifest.webmanifest': 'appli
 // 규칙은 index.html의 RULES 구간을 그대로 쓴다. 클라이언트와 서버 규칙이 어긋날 일이 없다.
 const code = [...html.matchAll(/\/\*RULES-BEGIN[\s\S]*?\*\/([\s\S]*?)\/\*RULES-END\*\//g)].map(m => m[1]).join('\n');
 const rules = new Function(code + `
-return {newGame,moves,allMoves,resolve,commit,legal,legalAll,RULES,canUlt,resolveUlt,commitUlt,validBuild,validUlt,PRESET,spent,TOTAL,toStats,Y,
+return {newGame,moves,allMoves,resolve,commit,legal,legalAll,RULES,flat,canUlt,resolveUlt,commitUlt,validBuild,validUlt,PRESET,spent,TOTAL,toStats,Y,
   set(s,c){S=s;CFG=c}}`);
 
 const TURN = +process.env.TURN_MS || 60000, GRACE = 12000, GONE = +process.env.GONE_MS || 60000;
 const rooms = new Map();
-const quick = { rpg: null, std: null }; // 빠른 대전 대기 방, 모드별로 따로
+const quick = { rpg: null, std: null, aug: null }; // 빠른 대전 대기 방, 모드별로 따로
 const id = n => crypto.randomBytes(n).toString('hex');
 function newCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c; do c = Array.from({ length: 4 }, () => A[crypto.randomInt(A.length)]).join(''); while (rooms.has(c)); return c; }
 const send = (p, o) => p?.ws?.readyState === 1 && p.ws.send(JSON.stringify(o));
@@ -49,7 +49,7 @@ class Room {
     }, TURN + extra);
   }
   play(m, want) {
-    const { R, S } = this, a = S.b[m.f], foe = m.t >= 0 ? S.b[m.t] : null, res = foe && this.rule !== 'std' ? R.resolve(S.b, m) : null;
+    const { R, S } = this, a = S.b[m.f], foe = m.t >= 0 ? S.b[m.t] : null, res = foe && !R.flat(this.rule) ? R.resolve(S.b, m) : null;
     const promo = a.k === 'p' && R.Y(m.to) === (a.s ? 7 : 0) && (!res || res.dhp <= 0) && !(foe?.k === 'k' && S.b.filter(q => q && q.k === 'k' && q.s === foe.s).length === 1) ? want : null;
     if (this.offer === 1 - S.turn) this.offer = null; // 답하지 않고 수를 두면 거절로 본다
     R.commit(m, res, promo); if (S.over != null) this.record(); this.arm(res ? GRACE : 1500);
@@ -87,7 +87,7 @@ function handle(ws, d) {
     const guest = d.guest ? { guest: true, name: /^게스트\d{4}$/.test(d.guest) ? d.guest : '게스트' + crypto.randomInt(1000, 10000) } : null;
     if (!guest && !acc.ready) return err(ws, '계정 저장소에 연결하는 중이에요. 잠시 뒤 다시 해 주세요.');
     const u = guest || acc.user(d.auth); if (!u) return err(ws, '로그인이 풀렸어요. 다시 로그인하거나 게스트로 들어와 주세요.');
-    const rule = Object.hasOwn(RULE.RULES, d.rule ?? 'rpg') ? d.rule ?? 'rpg' : 'rpg', bad = r => r !== 'std' && !full(d.build);
+    const rule = Object.hasOwn(RULE.RULES, d.rule ?? 'rpg') ? d.rule ?? 'rpg' : 'rpg', bad = r => !RULE.flat(r) && !full(d.build);
     if (d.t !== 'join' && bad(rule)) return err(ws, SUM);
     if (rooms.size > 2000) return err(ws, '방이 가득 찼어요. 잠시 뒤 다시 해 주세요.');
     let r;
@@ -124,7 +124,7 @@ function handle(ws, d) {
     p.afk = 0; return room.play(m, 'qrbn'.includes(d.promo || '-') ? d.promo : 'q');
   }
   if (d.t === 'again' && S.over != null) {
-    if (room.rule !== 'std') { if (!full(d.build)) return err(ws, SUM); p.build = d.build; }
+    if (!RULE.flat(room.rule)) { if (!full(d.build)) return err(ws, SUM); p.build = d.build; }
     p.ult = ultOf(d); p.vote = true; if (room.p.every(q => q.vote)) room.start(); else room.info();
   }
 }
