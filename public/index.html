@@ -82,7 +82,7 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
 <section id="lobby"><canvas id="hero" aria-hidden="true"></canvas><div id="pane">
 <h1>chess</h1>
 <div id="acc" hidden><form id="accForm"><h2>로그인</h2><label for="nick">닉네임</label><input id="nick" name="username" maxlength="10" autocomplete="username" autocapitalize="none"><label for="pw">비밀번호 (6자 이상)</label><input id="pw" name="password" type="password" maxlength="100" autocomplete="current-password">
-<div class="seg"><button class="go" id="logIn">로그인</button><button type="button" id="signUp">회원가입</button></div></form>
+<div class="seg"><button class="go" id="logIn">로그인</button><button type="button" id="signUp">회원가입</button></div><button type="button" id="guest">로그인 없이 게스트로 하기</button></form>
 <div id="accMe" hidden><div><h2 id="meName"></h2><span id="meRec"></span></div><button id="logOut">로그아웃</button></div><p id="accMsg" role="status"></p></div>
 <div id="two">
 <div class="row" data-in="bot"><b>내 진영 (새 게임부터)</b><div class="seg" data-opt="side"><button data-v="0">백</button><button data-v="1">흑</button></div></div>
@@ -105,7 +105,7 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
 <label class="ck" data-in="bot duo"><input type="checkbox" id="qb">퀸이 바로 옆 칸의 적을 때리면 피해 2배</label>
 <label class="ck"><input type="checkbox" id="sn">효과음 켜기</label></div>
 <details><summary>규칙 보기</summary>
-<p>한 군대는 220포인트를 나눠 씁니다. 한 능력에는 25점까지만 넣을 수 있고, 같은 1점이라도 폰(8개)은 조금, 하나뿐인 퀸은 많이 올라요. 온라인은 로그인이 필요하고, 두 사람 모두 220점을 남김없이 써야 해요. 온라인에서는 크리 배율 1.8, 퀸 근접 2배로 고정이고, 60초 안에 두지 않으면 아무 수나 자동으로 둡니다.</p>
+<p>한 군대는 220포인트를 나눠 씁니다. 한 능력에는 25점까지만 넣을 수 있고, 같은 1점이라도 폰(8개)은 조금, 하나뿐인 퀸은 많이 올라요. 온라인은 로그인하거나 게스트로 할 수 있어요. 게스트가 낀 판은 전적에 안 들어가요. 두 사람 모두 220점을 남김없이 써야 해요. 온라인에서는 크리 배율 1.8, 퀸 근접 2배로 고정이고, 60초 안에 두지 않으면 아무 수나 자동으로 둡니다.</p>
 <p>이동, 캐슬링, 앙파상, 승진은 체스와 같아요. 공격하면 명중, 회피, 크리티컬 순서로 주사위를 굴립니다. 적이 KO되면 그 칸을 차지하고, 살아남으면 제자리에 남아요.</p>
 <p>살아남은 적은 공격자가 자기 공격 범위 안에 있으면 반격해요. 그래서 비숍은 멀리서 쏘면 반격을 잘 안 받습니다.</p>
 <p>체크는 경고만 뜹니다. 체크를 무시해도 되고, <b>킹의 체력이 0이 되면 패배</b>예요. 싸울수록 별이 붙고, 별 하나마다 공격력 6%와 크리 3%p가 올라요. 양쪽이 50수씩 공격도 폰 이동도 없으면 무승부입니다. 무승부는 요청할 수도 있고, 상대가 답하지 않고 수를 두면 거절로 봅니다.</p></details>
@@ -491,21 +491,25 @@ function connect(first){if(!base()){say('이 파일을 서버에 올린 주소�
  const ws=NET.ws=new WebSocket(base().replace(/^http/,'ws')+'/ws');ws.onopen=()=>{NET.try=0;ws.send(JSON.stringify(NET.want))};
  ws.onmessage=e=>{if(ws==NET.ws)recv(JSON.parse(e.data))};
  ws.onclose=()=>{if(ws!=NET.ws)return;NET.ws=null;const s=seat();if((s||NET.want)&&NET.try++<20){say('연결이 끊겨 다시 잇는 중');setTimeout(()=>{if(!NET.ws)connect(s?{t:'rejoin',...s}:NET.want)},Math.min(8000,900*NET.try))}else say('서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}}
-const hello=t=>({t,auth:TOKEN,build:O.builds[0]});
+const hello=t=>({t,...(ME?{auth:TOKEN}:{guest:GUEST}),build:O.builds[0]});
 /** 온라인 입장 전 확인: 로그인, 총점 딱 맞추기 */
-function enter(m){if(!base())return connect(m);if(!ME){say('');$('accMsg').textContent='온라인은 로그인하면 할 수 있어요.';$('acc').scrollIntoView({block:'center'});return}
+function enter(m){if(!base())return connect(m);if(!ME&&!GUEST){say('');$('accMsg').textContent='로그인하거나 게스트를 누르면 온라인을 할 수 있어요.';$('acc').scrollIntoView({block:'center'});return}
  const left=TOTAL-spent(O.builds[0]);if(left)return say(`포인트 ${left}점이 남았어요. ${TOTAL}점을 다 나눠 주세요.`);connect(m)}
 
 /* ── 계정과 프리셋 ── 로그인하면 계정에, 아니면 이 기기에 저장 */
 let ME=null,TOKEN=null,slot=0,upT=0;try{TOKEN=localStorage.getItem('luck-token')}catch{}
+/** 게스트 이름. 이 기기에만 기억하고, 로그인하면 지운다 */
+let GUEST=null;try{GUEST=localStorage.getItem('luck-guest')}catch{}
+const setGuest=n=>{GUEST=n;try{n?localStorage.setItem('luck-guest',n):localStorage.removeItem('luck-guest')}catch{}};
 const keepTok=t=>{TOKEN=t;try{t?localStorage.setItem('luck-token',t):localStorage.removeItem('luck-token')}catch{}};
 async function api(r,d={}){let q;try{q=await fetch(base()+'/api/'+r,{method:'POST',headers:{'content-type':'application/json',...(TOKEN?{authorization:'Bearer '+TOKEN}:{})},body:JSON.stringify(d)})}catch{throw Error('서버에 연결하지 못했어요. 잠든 서버는 깨는 데 1분쯤 걸려요.')}
  const j=await q.json().catch(()=>({error:'서버가 깨는 중이에요. 잠시 뒤 다시 해 주세요.'}));if(!q.ok||j.error)throw Object.assign(Error(j.error||'오류가 났어요.'),{status:q.status});return j}
 function setMe(m,useBuild){ME=m;if(m&&useBuild&&validBuild(m.build)){O.builds[0]=copy(m.build);live()}panel()}
 async function auth(r){const b=[$('logIn'),$('signUp')];b.forEach(x=>x.disabled=true);$('accMsg').textContent='확인하는 중';
- try{const j=await api(r,{name:$('nick').value,pw:$('pw').value,...(r=='signup'?{build:O.builds[0],presets:O.presets}:{})});keepTok(j.token);$('pw').value='';$('accMsg').textContent='';setMe(j.me,true)}catch(e){$('accMsg').textContent=e.message}b.forEach(x=>x.disabled=false)}
+ try{const j=await api(r,{name:$('nick').value,pw:$('pw').value,...(r=='signup'?{build:O.builds[0],presets:O.presets}:{})});keepTok(j.token);setGuest(null);$('pw').value='';$('accMsg').textContent='';setMe(j.me,true)}catch(e){$('accMsg').textContent=e.message}b.forEach(x=>x.disabled=false)}
 $('accForm').onsubmit=e=>{e.preventDefault();auth('login')};$('signUp').onclick=()=>auth('signup');
-$('logOut').onclick=async()=>{clearTimeout(upT);if(NET.code)leave();try{await api('save',{build:O.builds[0]});await api('logout')}catch{}keepTok(null);setMe(null)};
+$('guest').onclick=()=>{setGuest('게스트'+(1000+Math.floor(Math.random()*9000)));$('accMsg').textContent='';panel()};
+$('logOut').onclick=async()=>{clearTimeout(upT);if(NET.code)leave();if(!ME){setGuest(null);return panel()}try{await api('save',{build:O.builds[0]});await api('logout')}catch{}keepTok(null);setMe(null)};
 async function meBoot(){if(!base()||!TOKEN)return;$('accMsg').textContent='로그인 확인 중';try{const j=await api('me');$('accMsg').textContent='';setMe(j.me,true)}catch(e){if(e.status==401)keepTok(null);else setTimeout(()=>!ME&&TOKEN&&meBoot(),8000);$('accMsg').textContent=e.message}}
 /** 스탯을 바꾸면 잠시 뒤 계정에도 저장 */
 function upload(){if(!ME)return;clearTimeout(upT);upT=setTimeout(()=>api('save',{build:O.builds[0]}).catch(()=>{}),1500)}
@@ -517,15 +521,16 @@ $('slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;slot=+b.d
 $('pSave').onclick=()=>putSlot({name:$('pn').value.replace(/[<>&"']/g,'').trim()||`프리셋 ${slot+1}`,build:copy(build())},`${slot+1}번 칸에 저장했어요.`);
 $('pLoad').onclick=()=>{const p=presets()[slot];if(!p)return;O.builds[mine()]=copy(p.build);live();$('pMsg').textContent=`${p.name}을(를) 불러왔어요.`;panel()};
 $('pDel').onclick=()=>{$('pn').value='';putSlot(null,`${slot+1}번 칸을 비웠어요.`)};
-function accPanel(){$('acc').hidden=!base();$('accForm').hidden=!!ME;$('accMe').hidden=!ME;if(ME){$('meName').textContent=ME.name;$('meRec').textContent=`${ME.w}승 ${ME.l}패${ME.d?` ${ME.d}무`:''}`}
+function accPanel(){$('acc').hidden=!base();$('accForm').hidden=!!(ME||GUEST);$('accMe').hidden=!(ME||GUEST);$('logOut').textContent=ME?'로그아웃':'로그인하기';if(!ME&&GUEST){$('meName').textContent=GUEST;$('meRec').textContent='전적은 안 쌓이고, 프리셋은 이 기기에만 저장돼요.'}if(ME){$('meName').textContent=ME.name;$('meRec').textContent=`${ME.w}승 ${ME.l}패${ME.d?` ${ME.d}무`:''}`}
  const L=presets();[...$('slots').children].forEach((b,i)=>{b.textContent=L[i]?.name||'빈 칸';b.className=L[i]?'':'no';b.ariaLabel=`${i+1}번 프리셋, ${L[i]?.name||'빈 칸'}`;b.setAttribute('aria-pressed',i==slot)});$('pLoad').disabled=$('pDel').disabled=!L[slot];$('pSave').textContent=L[slot]?'덮어쓰기':'저장'}
 function leave(){send({t:'leave'});seat(null);NET.code=NET.want=null;NET.q=[];if(S?.mode=='net'){reset();S=null;phase='LOBBY'}say('');panel()}
 function recv(d){
  if(d.t=='me'){if(ME){ME.w=d.me.w;ME.l=d.me.l;ME.d=d.me.d;accPanel()}return}
  if(d.t=='err'){NET.want=null;if(d.gone){seat(null);NET.code=null;if(S?.mode=='net'){reset();S=null;phase='LOBBY'}openLobby()}say(d.m);NET.pend=false;if(phase=='WAIT'){phase='INPUT';ui()}return}
- if(d.t=='room'){const turned=NET.on.join();NET.want=null;NET.code=d.code;NET.token=d.token;NET.names=d.names;NET.on=d.on;NET.votes=d.votes;NET.recs=d.recs;seat({code:d.code,token:d.token});if(O.mode!='net'){O.mode='net';save()}panel();if(turned!=d.on.join()||S)ui();return}
+ if(d.t=='room'){const turned=NET.on.join();NET.want=null;NET.code=d.code;NET.token=d.token;NET.names=d.names;NET.on=d.on;NET.votes=d.votes;NET.recs=d.recs;NET.guest=d.guest;seat({code:d.code,token:d.token});if(O.mode!='net'){O.mode='net';save()}panel();if(turned!=d.on.join()||S)ui();return}
  if(d.t=='sync'){reset();NET.q=[];NET.pend=false;NET.why=d.why;CFG=d.cfg;S={...d.S,me:d.me,mode:'net'};NET.end=performance.now()+d.left;$('lobby').hidden=true;next();return showOffer(d.offer)}
  if(d.t=='note')return bar(d.m);
+ if('draw play end'.includes(d.t)&&S?.mode!='net')return; // 방을 나간 뒤 늦게 온 소식은 무시
  if(d.t=='draw'){showOffer(d.by);if(d.no!=null&&d.no!==S.me)bar('상대가 무승부를 거절했어요.');else if(d.by===S.me)bar('무승부를 요청했어요. 상대가 답할 때까지 계속 둘 수 있어요.');return}
  if(d.t=='play'){if((d.offer??null)!==(NET.offer??null))showOffer(d.offer);NET.end=performance.now()+d.left;NET.q.push(d);if(phase=='PROMO'){$('dlg').hidden=true;phase='NET'}if(phase=='NET'||phase=='WAIT'||phase=='INPUT')netNext();return}
  if(d.t=='end'){NET.offer=null;NET.why=d.why;NET.q=[];reset();S.over=d.over;return netNext()}}
@@ -536,7 +541,7 @@ async function netMove(m){let promo=null;const p=S.b[m.f],ply=S.ply;if(p.k=='p'&
  pick(-1);phase='WAIT';ui();if(!send({t:'move',f:m.f,to:m.to,promo,ply})){phase='INPUT';ui()}}
 function again(){const left=TOTAL-spent(O.builds[0]);if(left){$('dlg').hidden=true;openLobby();$('pt').scrollIntoView();$('pMsg').textContent=`포인트 ${left}점이 남았어요. 다 나눠야 다음 판을 할 수 있어요.`;return}send({t:'again',build:O.builds[0]});$('dlg').hidden=true;$('lobby').hidden=true;$('msg').textContent='상대가 준비하기를 기다리는 중'}
 function netFinish(){const win=S.over==S.me;S.over==2||win?SFX.win():SFX.lose();const w={agree:'합의 무승부',resign:'기권',left:'접속 끊김',afk:'시간 초과 3번'}[NET.why];
- dialog(`<h2>${S.over==2?'무승부':win?'운빨 대승리!':'망겜이네…'}</h2><p style="margin:0">${[S.me,1-S.me].map(i=>esc(NET.names[i])+(NET.recs?.[i]?` (${NET.recs[i][0]}승 ${NET.recs[i][1]}패)`:'')).join(' vs ')}${w?` · ${w}`:''} · 총 ${S.ply}수</p><button class="go" id="again">한 판 더</button><button id="toLobby">스탯 바꾸기</button><button id="out">방 나가기</button>`);
+ dialog(`<h2>${S.over==2?'무승부':win?'운빨 대승리!':'망겜이네…'}</h2><p style="margin:0">${[S.me,1-S.me].map(i=>esc(NET.names[i])+(NET.recs?.[i]?` (${NET.recs[i][0]}승 ${NET.recs[i][1]}패)`:'')).join(' vs ')}${w?` · ${w}`:''} · 총 ${S.ply}수${NET.guest?'<br>게스트가 있는 판이라 전적에는 안 들어가요.':''}</p><button class="go" id="again">한 판 더</button><button id="toLobby">스탯 바꾸기</button><button id="out">방 나가기</button>`);
  $('again').onclick=again;$('toLobby').onclick=()=>{$('dlg').hidden=true;openLobby()};$('out').onclick=()=>{$('dlg').hidden=true;leave();openLobby()}}
 function netPanel(){$('netForm').hidden=!!NET.code;$('netRoom').hidden=!NET.code;$('rc').textContent=NET.code||'';if(NET.code)say(!S||S.mode!='net'?'친구를 기다리는 중. 들어오면 바로 시작해요. 스탯은 방을 만들 때 것으로 확정됐어요.':S.over!=null?(NET.votes?.[1-S.me]?'상대는 준비됐어요.':'다음 판 스탯을 고르세요.'):'대전 중. 지금 바꾼 스탯은 다음 판부터 적용돼요.')}
 function netBoot(){const q=new URLSearchParams(location.search).get('room'),s=seat();if(s){O.mode='net';connect({t:'rejoin',...s})}else if(q){O.mode='net';$('code').value=q.slice(0,4).toUpperCase();setTimeout(()=>say('초대받은 방이에요. 스탯을 나눈 뒤 입장을 누르세요.'))}}

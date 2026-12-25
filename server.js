@@ -25,7 +25,7 @@ class Room {
   bind(ws, p) { ws.room = this; ws.p = p; p.ws = ws; clearTimeout(p.bye); }
   info() {
     const by = f => [0, 1].map(s => f(this.seat(s)));
-    for (const p of this.p) send(p, { t: 'room', code: this.code, token: p.token, names: by(q => q?.name || '대기 중'), on: by(q => !!q && q.ws?.readyState === 1), votes: by(q => !!q?.vote), recs: by(q => q && [q.u.w, q.u.l]) });
+    for (const p of this.p) send(p, { t: 'room', code: this.code, token: p.token, names: by(q => q?.name || '대기 중'), on: by(q => !!q && q.ws?.readyState === 1), votes: by(q => !!q?.vote), recs: by(q => q && !q.u.guest ? [q.u.w, q.u.l] : null), guest: this.p.some(q => q.u.guest) });
   }
   start() {
     this.first ^= 1; this.why = null; this.offer = null; this.asked = [-99, -99];
@@ -52,9 +52,9 @@ class Room {
     for (const p of this.p) send(p, { t: 'play', m, R: res, promo, S, left: this.left(), offer: this.offer });
   }
   end(over, why) { if (!this.S || this.S.over != null) return; clearTimeout(this.timer); this.S.over = over; this.why = why; this.record(); for (const p of this.p) send(p, { t: 'end', over, why }); }
-  // 전적. 두 수도 안 두고 끝난 판은 세지 않는다
+  // 전적. 네 수도 두기 전에 끝난 판과 게스트가 낀 판은 세지 않는다
   record() {
-    if (this.S.ply < 4) return;
+    if (this.S.ply < 4 || this.p.some(p => p.u.guest)) return;
     this.p.forEach((p, i) => { acc.result(p.u, this.S.over === 2 ? 'd' : this.S.over === this.side(i) ? 'w' : 'l'); send(p, { t: 'me', me: acc.view(p.u) }); }); this.info();
   }
   // 연결이 끊기면 잠시 자리를 남겨 두고, 돌아오지 않으면 상대 승리
@@ -73,8 +73,10 @@ function handle(ws, d) {
   const room = ws.room, p = ws.p;
   if (d.t === 'create' || d.t === 'join' || d.t === 'quick') {
     if (room) return;
-    if (!acc.ready) return err(ws, '계정 저장소에 연결하는 중이에요. 잠시 뒤 다시 해 주세요.');
-    const u = acc.user(d.auth); if (!u) return err(ws, '온라인은 로그인이 필요해요. 다시 로그인해 주세요.');
+    // 게스트는 계정 저장소와 상관없이 들어온다. 이름은 '게스트0000' 꼴만 허용해 다른 사람 닉네임을 흉내 낼 수 없다
+    const guest = d.guest ? { guest: true, name: /^게스트\d{4}$/.test(d.guest) ? d.guest : '게스트' + crypto.randomInt(1000, 10000) } : null;
+    if (!guest && !acc.ready) return err(ws, '계정 저장소에 연결하는 중이에요. 잠시 뒤 다시 해 주세요.');
+    const u = guest || acc.user(d.auth); if (!u) return err(ws, '로그인이 풀렸어요. 다시 로그인하거나 게스트로 들어와 주세요.');
     if (!full(d.build)) return err(ws, SUM);
     if (rooms.size > 2000) return err(ws, '방이 가득 찼어요. 잠시 뒤 다시 해 주세요.');
     let r;
