@@ -52,7 +52,10 @@ header button{font-size:14px;padding:4px 10px}
 #kinds button[aria-pressed=true]{background:#ffc61a;color:var(--ink)}
 .sl button{padding:0;font-size:20px}#pt{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:var(--card);padding:6px 0;z-index:1}#left{font-weight:600}
 #net{background:var(--blue);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:14px;display:grid;gap:10px}#net p{margin:0}#net :focus-visible{outline-color:#ffc61a}#netForm{display:grid;gap:8px}#jn{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px}
-#net input{font:600 17px/1 inherit;font-family:inherit;min-height:46px;width:100%;border:2.5px solid var(--ink);border-radius:10px;padding:0 12px;background:#fff;color:var(--ink)}#code{text-transform:uppercase}#rc{font:44px/1.2 "Black Han Sans",sans-serif;display:block}
+#acc{border:3px solid var(--ink);border-radius:14px;padding:14px;background:var(--card)}#acc form{display:grid;gap:8px}#acc h2,#net h2{font-size:24px}#accMe{display:flex;justify-content:space-between;align-items:center;gap:10px}#acc p,#mine p{margin:0;font-size:14px;color:#b0122e}#acc p:not(:empty){margin-top:8px}
+#mine{display:grid;gap:7px;border-block:2px solid var(--line);padding-block:12px}#slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#slots button{padding:4px 2px;font-size:13px;overflow:hidden;overflow-wrap:anywhere}#slots .no{border-style:dashed;background:none;font-weight:400}#slots .no[aria-pressed=true]{background:var(--ink)}
+#slotDo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#slotDo input{grid-column:1/-1}
+#net input,#acc input,#mine input{font:600 17px/1 inherit;font-family:inherit;min-height:46px;width:100%;border:2.5px solid var(--ink);border-radius:10px;padding:0 12px;background:#fff;color:var(--ink)}#code{text-transform:uppercase}#rc{font:44px/1.2 "Black Han Sans",sans-serif;display:block}
 .cm.sl{grid-template-columns:62px minmax(0,1fr) 56px}.sl{display:grid;grid-template-columns:62px 44px minmax(0,1fr) 44px 56px;gap:7px;align-items:center;min-height:44px}.sl output{text-align:right;font-weight:600}
 input[type=range]{width:100%;height:32px;accent-color:var(--red);margin:0}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:24px;height:24px;accent-color:var(--red);flex:none}
@@ -77,6 +80,9 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
 
 <section id="lobby"><canvas id="hero" aria-hidden="true"></canvas><div id="pane">
 <h1>운빨 망겜 RPG 체스</h1>
+<div id="acc" hidden><form id="accForm"><h2>로그인</h2><label for="nick">닉네임</label><input id="nick" name="username" maxlength="10" autocomplete="username" autocapitalize="none"><label for="pw">비밀번호 (6자 이상)</label><input id="pw" name="password" type="password" maxlength="100" autocomplete="current-password">
+<div class="seg"><button class="go" id="logIn">로그인</button><button type="button" id="signUp">회원가입</button></div></form>
+<div id="accMe" hidden><div><h2 id="meName"></h2><span id="meRec"></span></div><button id="logOut">로그아웃</button></div><p id="accMsg" role="status"></p></div>
 <div id="two">
 <div class="row" data-in="bot"><b>내 진영 (새 게임부터)</b><div class="seg" data-opt="side"><button data-v="0">백</button><button data-v="1">흑</button></div></div>
 <div class="row"><b>상대</b><div class="seg" data-opt="mode"><button data-v="bot">봇</button><button data-v="duo">한 기기 둘이서</button><button data-v="net">온라인</button></div></div>
@@ -85,19 +91,20 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
 <div class="row"><b>전투 연출</b><div class="seg" data-opt="speed"><button data-v="1">1x</button><button data-v="1.5">1.5x</button><button data-v="0">스킵</button></div></div>
 </div>
 <div id="net" data-in="net"><h2>온라인 대전</h2><p id="netMsg"></p>
-<div id="netForm"><label for="nick">닉네임</label><input id="nick" maxlength="10" autocomplete="off" placeholder="닉네임">
+<div id="netForm">
 <div class="seg"><button id="mk" class="go">방 만들기</button><button id="qk">빠른 대전</button></div>
 <label for="code">친구가 준 방 코드</label><div id="jn"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"><button id="join">입장</button></div></div>
 <div id="netRoom" hidden><b id="rc"></b><div class="seg"><button id="cp">초대 링크 복사</button><button id="lv">방 나가기</button></div></div></div>
 <div id="stats"><div id="pt"><h2>스탯 분배</h2><output id="left"></output></div>
 <div class="seg" data-opt="who" data-in="duo"><button data-v="0">백 스탯</button><button data-v="1">흑 스탯</button></div>
 <div class="seg" id="presets"><button data-p="bal">균형</button><button data-p="half">50% 명중 난장판</button><button data-p="boss">보스 킹</button><button data-p="glass">유리 대포</button><button data-p="rand">랜덤</button><button data-p="zero">모두 비우기</button></div>
+<div id="mine"><b>내 프리셋</b><div id="slots"></div><div id="slotDo"><input id="pn" maxlength="12" aria-label="프리셋 이름" placeholder="프리셋 이름"><button id="pSave">저장</button><button id="pLoad">불러오기</button><button id="pDel">지우기</button></div><p id="pMsg" role="status"></p></div>
 <div id="kinds"></div><div id="sliders"></div>
 <div class="sl cm" data-in="bot duo"><label for="cm">크리 배율</label><input id="cm" type="range" min="1.2" max="4" step="0.1"><output id="cmo"></output></div>
 <label class="ck" data-in="bot duo"><input type="checkbox" id="qb">퀸이 바로 옆 칸의 적을 때리면 피해 2배</label>
 <label class="ck"><input type="checkbox" id="sn">효과음 켜기</label></div>
 <details><summary>규칙 보기</summary>
-<p>한 군대는 220포인트를 나눠 씁니다. 한 능력에는 25점까지만 넣을 수 있고, 같은 1점이라도 폰(8개)은 조금, 하나뿐인 퀸은 많이 올라요. 온라인에서는 크리 배율 1.8, 퀸 근접 2배로 고정이고, 60초 안에 두지 않으면 아무 수나 자동으로 둡니다.</p>
+<p>한 군대는 220포인트를 나눠 씁니다. 한 능력에는 25점까지만 넣을 수 있고, 같은 1점이라도 폰(8개)은 조금, 하나뿐인 퀸은 많이 올라요. 온라인은 로그인이 필요하고, 두 사람 모두 220점을 남김없이 써야 해요. 온라인에서는 크리 배율 1.8, 퀸 근접 2배로 고정이고, 60초 안에 두지 않으면 아무 수나 자동으로 둡니다.</p>
 <p>이동, 캐슬링, 앙파상, 승진은 체스와 같아요. 공격하면 명중, 회피, 크리티컬 순서로 주사위를 굴립니다. 적이 KO되면 그 칸을 차지하고, 살아남으면 제자리에 남아요.</p>
 <p>살아남은 적은 공격자가 자기 공격 범위 안에 있으면 반격해요. 그래서 비숍은 멀리서 쏘면 반격을 잘 안 받습니다.</p>
 <p>체크는 경고만 뜹니다. 체크를 무시해도 되고, <b>킹의 체력이 0이 되면 패배</b>예요. 싸울수록 별이 붙고, 별 하나마다 공격력 6%와 크리 3%p가 올라요. 양쪽이 50수씩 공격도 폰 이동도 없으면 무승부입니다.</p></details>
@@ -128,7 +135,7 @@ function randomBuild(){const b=Object.fromEntries(KINDS.map(k=>[k,[0,0,0,0,0]]))
 /** 이번 판에 적용된 설정 */
 let CFG={stats:[toStats(PRESET.bal),toStats(PRESET.bal)],crit:1.8,queen:true},S=null;
 /*RULES-END*/
-const defaults=()=>({side:0,mode:'bot',diff:2,bot:'bal',speed:1,who:0,crit:1.8,queen:true,sound:true,name:'',builds:[copy(PRESET.bal),copy(PRESET.bal)]});
+const defaults=()=>({side:0,mode:'bot',diff:2,bot:'bal',speed:1,who:0,crit:1.8,queen:true,sound:true,presets:[null,null,null,null,null],builds:[copy(PRESET.bal),copy(PRESET.bal)]});
 let O=defaults();
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d){O={...O,...d.O};S=d.S;if(S&&d.CFG)CFG=d.CFG;if(!O.builds.every(validBuild))O.builds=defaults().builds}}catch{}
 const save=()=>{try{const keep=S&&S.over==null&&S.mode!='net';localStorage.setItem(KEY,JSON.stringify({O,S:keep?S:null,CFG}))}catch{}};
@@ -429,7 +436,7 @@ function makeCfg(){const a=toStats(O.builds[0]);if(O.mode=='duo')return{crit:+O.
  const b=toStats(O.bot=='same'?O.builds[0]:O.bot=='rand'?randomBuild():PRESET[O.bot]);return{crit:+O.crit,queen:O.queen,stats:+O.side?[b,a]:[a,b]}}
 /** 오프라인 진행 중에 바꾸면 바로 반영. 최대 체력이 바뀌면 현재 체력도 같은 비율로 맞춘다. 온라인 판에는 다음 판부터 적용 */
 function live(){if(S&&S.over==null&&S.mode!='net'&&S.mode==O.mode){const old=copy(CFG.stats);CFG.crit=+O.crit;CFG.queen=O.queen;if(S.mode=='duo')CFG.stats=O.builds.map(toStats);else CFG.stats[S.me]=toStats(O.builds[0]);
-  for(const p of S.b)if(p){const a=old[p.s][p.k].hp,b=stat(p).hp;if(a!=b)p.hp=Math.max(1,Math.min(b,Math.round(p.hp/a*b)))}}save();ui()}
+  for(const p of S.b)if(p){const a=old[p.s][p.k].hp,b=stat(p).hp;if(a!=b)p.hp=Math.max(1,Math.min(b,Math.round(p.hp/a*b)))}}save();ui();upload()}
 /** 남은 포인트 안에서만 올라간다 */
 function setPt(i,v){const b=build(),room=TOTAL-spent(b)+b[kind][i];b[kind][i]=Math.max(0,Math.min(v,room,capOf(kind,i)));live();panel()}
 function panel(){document.querySelectorAll('[data-opt]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(O[g.dataset.opt])==b.dataset.v)));
@@ -438,7 +445,7 @@ function panel(){document.querySelectorAll('[data-opt]').forEach(g=>g.querySelec
  FIELD.forEach(([f],i)=>{const s=$('s_'+f);s.max=capOf(kind,i);s.value=b[kind][i];$('o_'+f).value=st[f];$('d_'+f).disabled=!b[kind][i];$('u_'+f).disabled=!left||b[kind][i]>=capOf(kind,i)});
  $('cm').value=O.crit;$('cmo').value='x'+(+O.crit).toFixed(1);$('qb').checked=O.queen;$('sn').checked=O.sound;const on=S&&S.over==null,net=NET.code&&S?.mode=='net';$('resume').hidden=!on||(S.mode=='net')!=!!net;$('quit').hidden=!(net&&on);
  $('new').hidden=O.mode=='net'&&!(net&&!on);$('new').textContent=net?'이 스탯으로 한 판 더':on?'새 게임':'게임 시작';$('start').hidden=$('resume').hidden&&$('new').hidden;
- document.querySelectorAll('[data-opt=mode] button').forEach(b=>b.disabled=!!NET.code);netPanel()}
+ document.querySelectorAll('[data-opt=mode] button').forEach(b=>b.disabled=!!NET.code);netPanel();accPanel()}
 $('kinds').innerHTML=KINDS.map(k=>`<button data-k="${k}"><canvas width="132" height="144"></canvas>${NAME[k]}</button>`).join('');
 $('kinds').querySelectorAll('button').forEach(b=>{const g=b.firstChild.getContext('2d');g.scale(1.14,1.14);g.translate(54,116);art(g,b.dataset.k,0);b.onclick=()=>{kind=b.dataset.k;panel()}});
 $('sliders').innerHTML=FIELD.map(([f,n])=>`<div class="sl"><label for="s_${f}">${n}</label><button id="d_${f}" aria-label="${n} 1점 빼기">−</button><input type="range" id="s_${f}" min="0" max="25"><button id="u_${f}" aria-label="${n} 1점 넣기">+</button><output id="o_${f}"></output></div>`).join('');
@@ -464,11 +471,39 @@ function connect(first){if(!base()){say('이 파일을 서버에 올린 주소�
  const ws=NET.ws=new WebSocket(base().replace(/^http/,'ws')+'/ws');ws.onopen=()=>{NET.try=0;ws.send(JSON.stringify(NET.want))};
  ws.onmessage=e=>{if(ws==NET.ws)recv(JSON.parse(e.data))};
  ws.onclose=()=>{if(ws!=NET.ws)return;NET.ws=null;const s=seat();if((s||NET.want)&&NET.try++<20){say('연결이 끊겨 다시 잇는 중');setTimeout(()=>{if(!NET.ws)connect(s?{t:'rejoin',...s}:NET.want)},Math.min(8000,900*NET.try))}else say('서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}}
-const hello=t=>({t,name:O.name||'익명',build:O.builds[0]});
+const hello=t=>({t,auth:TOKEN,build:O.builds[0]});
+/** 온라인 입장 전 확인: 로그인, 총점 딱 맞추기 */
+function enter(m){if(!base())return connect(m);if(!ME){say('');$('accMsg').textContent='온라인은 로그인하면 할 수 있어요.';$('acc').scrollIntoView({block:'center'});return}
+ const left=TOTAL-spent(O.builds[0]);if(left)return say(`포인트 ${left}점이 남았어요. ${TOTAL}점을 다 나눠 주세요.`);connect(m)}
+
+/* ── 계정과 프리셋 ── 로그인하면 계정에, 아니면 이 기기에 저장 */
+let ME=null,TOKEN=null,slot=0,upT=0;try{TOKEN=localStorage.getItem('luck-token')}catch{}
+const keepTok=t=>{TOKEN=t;try{t?localStorage.setItem('luck-token',t):localStorage.removeItem('luck-token')}catch{}};
+async function api(r,d={}){let q;try{q=await fetch(base()+'/api/'+r,{method:'POST',headers:{'content-type':'application/json',...(TOKEN?{authorization:'Bearer '+TOKEN}:{})},body:JSON.stringify(d)})}catch{throw Error('서버에 연결하지 못했어요. 잠든 서버는 깨는 데 1분쯤 걸려요.')}
+ const j=await q.json().catch(()=>({error:'서버가 깨는 중이에요. 잠시 뒤 다시 해 주세요.'}));if(!q.ok||j.error)throw Object.assign(Error(j.error||'오류가 났어요.'),{status:q.status});return j}
+function setMe(m,useBuild){ME=m;if(m&&useBuild&&validBuild(m.build)){O.builds[0]=copy(m.build);live()}panel()}
+async function auth(r){const b=[$('logIn'),$('signUp')];b.forEach(x=>x.disabled=true);$('accMsg').textContent='확인하는 중';
+ try{const j=await api(r,{name:$('nick').value,pw:$('pw').value,...(r=='signup'?{build:O.builds[0],presets:O.presets}:{})});keepTok(j.token);$('pw').value='';$('accMsg').textContent='';setMe(j.me,true)}catch(e){$('accMsg').textContent=e.message}b.forEach(x=>x.disabled=false)}
+$('accForm').onsubmit=e=>{e.preventDefault();auth('login')};$('signUp').onclick=()=>auth('signup');
+$('logOut').onclick=async()=>{clearTimeout(upT);if(NET.code)leave();try{await api('save',{build:O.builds[0]});await api('logout')}catch{}keepTok(null);setMe(null)};
+async function meBoot(){if(!base()||!TOKEN)return;$('accMsg').textContent='로그인 확인 중';try{const j=await api('me');$('accMsg').textContent='';setMe(j.me,true)}catch(e){if(e.status==401)keepTok(null);else setTimeout(()=>!ME&&TOKEN&&meBoot(),8000);$('accMsg').textContent=e.message}}
+/** 스탯을 바꾸면 잠시 뒤 계정에도 저장 */
+function upload(){if(!ME)return;clearTimeout(upT);upT=setTimeout(()=>api('save',{build:O.builds[0]}).catch(()=>{}),1500)}
+const presets=()=>ME?ME.presets:O.presets;
+async function putSlot(v,done){const L=presets().slice();L[slot]=v;if(!ME){O.presets=L;save();$('pMsg').textContent=done+(base()?' 이 기기에만 저장돼요. 로그인하면 계정에 저장됩니다.':'');return panel()}
+ $('pMsg').textContent='저장하는 중';try{const j=await api('save',{presets:L});if(!ME)return;ME.presets=j.me.presets;$('pMsg').textContent=done}catch(e){$('pMsg').textContent=e.message}panel()}
+$('slots').innerHTML=[0,1,2,3,4].map(i=>`<button data-i="${i}"></button>`).join('');
+$('slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;slot=+b.dataset.i;$('pn').value=presets()[slot]?.name||'';$('pMsg').textContent='';panel()};
+$('pSave').onclick=()=>putSlot({name:$('pn').value.replace(/[<>&"']/g,'').trim()||`프리셋 ${slot+1}`,build:copy(build())},`${slot+1}번 칸에 저장했어요.`);
+$('pLoad').onclick=()=>{const p=presets()[slot];if(!p)return;O.builds[mine()]=copy(p.build);live();$('pMsg').textContent=`${p.name}을(를) 불러왔어요.`;panel()};
+$('pDel').onclick=()=>{$('pn').value='';putSlot(null,`${slot+1}번 칸을 비웠어요.`)};
+function accPanel(){$('acc').hidden=!base();$('accForm').hidden=!!ME;$('accMe').hidden=!ME;if(ME){$('meName').textContent=ME.name;$('meRec').textContent=`${ME.w}승 ${ME.l}패${ME.d?` ${ME.d}무`:''}`}
+ const L=presets();[...$('slots').children].forEach((b,i)=>{b.textContent=L[i]?.name||'빈 칸';b.className=L[i]?'':'no';b.ariaLabel=`${i+1}번 프리셋, ${L[i]?.name||'빈 칸'}`;b.setAttribute('aria-pressed',i==slot)});$('pLoad').disabled=$('pDel').disabled=!L[slot];$('pSave').textContent=L[slot]?'덮어쓰기':'저장'}
 function leave(){send({t:'leave'});seat(null);NET.code=NET.want=null;NET.q=[];if(S?.mode=='net'){reset();S=null;phase='LOBBY'}say('');panel()}
 function recv(d){
+ if(d.t=='me'){if(ME){ME.w=d.me.w;ME.l=d.me.l;ME.d=d.me.d;accPanel()}return}
  if(d.t=='err'){NET.want=null;if(d.gone){seat(null);NET.code=null;if(S?.mode=='net'){reset();S=null;phase='LOBBY'}openLobby()}say(d.m);NET.pend=false;if(phase=='WAIT'){phase='INPUT';ui()}return}
- if(d.t=='room'){const turned=NET.on.join();NET.want=null;NET.code=d.code;NET.token=d.token;NET.names=d.names;NET.on=d.on;NET.votes=d.votes;seat({code:d.code,token:d.token});if(O.mode!='net'){O.mode='net';save()}panel();if(turned!=d.on.join()||S)ui();return}
+ if(d.t=='room'){const turned=NET.on.join();NET.want=null;NET.code=d.code;NET.token=d.token;NET.names=d.names;NET.on=d.on;NET.votes=d.votes;NET.recs=d.recs;seat({code:d.code,token:d.token});if(O.mode!='net'){O.mode='net';save()}panel();if(turned!=d.on.join()||S)ui();return}
  if(d.t=='sync'){reset();NET.q=[];NET.pend=false;NET.why=d.why;CFG=d.cfg;S={...d.S,me:d.me,mode:'net'};NET.end=performance.now()+d.left;$('lobby').hidden=true;return next()}
  if(d.t=='play'){NET.end=performance.now()+d.left;NET.q.push(d);if(phase=='PROMO'){$('dlg').hidden=true;phase='NET'}if(phase=='NET'||phase=='WAIT'||phase=='INPUT')netNext();return}
  if(d.t=='end'){NET.why=d.why;NET.q=[];reset();S.over=d.over;return netNext()}}
@@ -477,15 +512,14 @@ function netNext(){const d=NET.q.shift();if(d){NET.pend=false;if(NET.q.length){S
  if(S.over!=null){phase='OVER';ui();return after(500,finish)}phase=S.turn==S.me?'INPUT':'NET';ui()}
 async function netMove(m){let promo=null;const p=S.b[m.f],ply=S.ply;if(p.k=='p'&&Y(m.to)==(p.s?7:0)){phase='PROMO';promo=await askPromo();if(phase!='PROMO'||S.ply!=ply)return}
  pick(-1);phase='WAIT';ui();if(!send({t:'move',f:m.f,to:m.to,promo,ply})){phase='INPUT';ui()}}
-function again(){send({t:'again',build:O.builds[0]});$('dlg').hidden=true;$('lobby').hidden=true;$('msg').textContent='상대가 준비하기를 기다리는 중'}
+function again(){const left=TOTAL-spent(O.builds[0]);if(left){$('dlg').hidden=true;openLobby();$('pt').scrollIntoView();$('pMsg').textContent=`포인트 ${left}점이 남았어요. 다 나눠야 다음 판을 할 수 있어요.`;return}send({t:'again',build:O.builds[0]});$('dlg').hidden=true;$('lobby').hidden=true;$('msg').textContent='상대가 준비하기를 기다리는 중'}
 function netFinish(){const win=S.over==S.me;S.over==2||win?SFX.win():SFX.lose();const w={resign:'기권',left:'접속 끊김',afk:'시간 초과 3번'}[NET.why];
- dialog(`<h2>${S.over==2?'무승부':win?'운빨 대승리!':'망겜이네…'}</h2><p style="margin:0">${esc(NET.names[S.me])} vs ${esc(NET.names[1-S.me])}${w?` · ${w}`:''} · 총 ${S.ply}수</p><button class="go" id="again">한 판 더</button><button id="toLobby">스탯 바꾸기</button><button id="out">방 나가기</button>`);
+ dialog(`<h2>${S.over==2?'무승부':win?'운빨 대승리!':'망겜이네…'}</h2><p style="margin:0">${[S.me,1-S.me].map(i=>esc(NET.names[i])+(NET.recs?.[i]?` (${NET.recs[i][0]}승 ${NET.recs[i][1]}패)`:'')).join(' vs ')}${w?` · ${w}`:''} · 총 ${S.ply}수</p><button class="go" id="again">한 판 더</button><button id="toLobby">스탯 바꾸기</button><button id="out">방 나가기</button>`);
  $('again').onclick=again;$('toLobby').onclick=()=>{$('dlg').hidden=true;openLobby()};$('out').onclick=()=>{$('dlg').hidden=true;leave();openLobby()}}
-function netPanel(){$('netForm').hidden=!!NET.code;$('netRoom').hidden=!NET.code;$('nick').value=O.name;$('rc').textContent=NET.code||'';if(NET.code)say(!S||S.mode!='net'?'친구를 기다리는 중. 들어오면 바로 시작해요. 스탯은 방을 만들 때 것으로 확정됐어요.':S.over!=null?(NET.votes?.[1-S.me]?'상대는 준비됐어요.':'다음 판 스탯을 고르세요.'):'대전 중. 지금 바꾼 스탯은 다음 판부터 적용돼요.')}
+function netPanel(){$('netForm').hidden=!!NET.code;$('netRoom').hidden=!NET.code;$('rc').textContent=NET.code||'';if(NET.code)say(!S||S.mode!='net'?'친구를 기다리는 중. 들어오면 바로 시작해요. 스탯은 방을 만들 때 것으로 확정됐어요.':S.over!=null?(NET.votes?.[1-S.me]?'상대는 준비됐어요.':'다음 판 스탯을 고르세요.'):'대전 중. 지금 바꾼 스탯은 다음 판부터 적용돼요.')}
 function netBoot(){const q=new URLSearchParams(location.search).get('room'),s=seat();if(s){O.mode='net';connect({t:'rejoin',...s})}else if(q){O.mode='net';$('code').value=q.slice(0,4).toUpperCase();setTimeout(()=>say('초대받은 방이에요. 스탯을 나눈 뒤 입장을 누르세요.'))}}
-$('nick').oninput=e=>{O.name=e.target.value.trim().slice(0,10);save()};
-$('mk').onclick=()=>{audio();connect(hello('create'))};$('qk').onclick=()=>{audio();connect(hello('quick'))};
-$('join').onclick=()=>{audio();const c=$('code').value.trim().toUpperCase();c.length==4?connect({...hello('join'),code:c}):say('방 코드는 네 글자예요.')};
+$('mk').onclick=()=>{audio();enter(hello('create'))};$('qk').onclick=()=>{audio();enter(hello('quick'))};
+$('join').onclick=()=>{audio();const c=$('code').value.trim().toUpperCase();c.length==4?enter({...hello('join'),code:c}):say('방 코드는 네 글자예요.')};
 $('lv').onclick=leave;$('cp').onclick=async()=>{const u=base()+'/?room='+NET.code;try{await navigator.clipboard.writeText(u);say('링크를 복사했어요. 친구에게 보내세요.')}catch{say(u)}};
 $('quit').onclick=()=>{send({t:'resign'});$('lobby').hidden=true};
 setInterval(()=>{const on=S&&S.mode=='net'&&S.over==null&&phase!='BUSY';$('clk').textContent=on?Math.max(0,Math.min(60,Math.ceil((NET.end-performance.now())/1000)))+'초':''},250);
@@ -497,6 +531,6 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(50,ts-lastTs||
  if(stage.on){sfx.step(d);stage.shake*=.88;stage.white=Math.max(0,stage.white-dt/160);for(const a of[stage.A,stage.B]){a.show=mix(a.show,a.hp,.09);a.flash=Math.max(0,a.flash-dt/130);a.ghosts.forEach(g=>g.l+=d);a.ghosts=a.ghosts.filter(g=>g.l<260)}
   drawStage(fit($('sUnit')),fit($('sFx')))}
  if($('lobby').hidden&&(!stage.on||now%2<1)){drawBoard();drawUnits();drawMarks()}}
-netBoot();openLobby();ui();requestAnimationFrame(frame);
+netBoot();openLobby();meBoot();ui();requestAnimationFrame(frame);
 /* 새 버전으로 바뀌어도 이어서 하도록 저장은 매 수마다 localStorage에 한다 */
 </script></body></html>

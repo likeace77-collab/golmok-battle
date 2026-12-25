@@ -6,7 +6,7 @@ const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8
 // 규칙은 index.html의 RULES 구간을 그대로 쓴다. 클라이언트와 서버 규칙이 어긋날 일이 없다.
 const code = [...html.matchAll(/\/\*RULES-BEGIN[\s\S]*?\*\/([\s\S]*?)\/\*RULES-END\*\//g)].map(m => m[1]).join('\n');
 const rules = new Function(code + `
-return {newGame,moves,allMoves,resolve,commit,validBuild,toStats,Y,
+return {newGame,moves,allMoves,resolve,commit,validBuild,spent,TOTAL,toStats,Y,
   set(s,c){S=s;CFG=c}}`);
 
 const TURN = +process.env.TURN_MS || 60000, GRACE = 12000, GONE = +process.env.GONE_MS || 60000;
@@ -21,11 +21,11 @@ class Room {
   // p[i]의 진영. 판마다 흑백을 바꾼다
   side(i) { return i ^ this.first; }
   seat(s) { return this.p[s ^ this.first]; }
-  add(ws, name, build) { const p = { ws, name, build, token: id(12), vote: false, afk: 0 }; this.p.push(p); this.bind(ws, p); if (this.p.length === 2) this.start(); else this.info(); }
+  add(ws, u, build) { const p = { ws, u, name: u.name, build, token: id(12), vote: false, afk: 0 }; this.p.push(p); this.bind(ws, p); if (this.p.length === 2) this.start(); else this.info(); }
   bind(ws, p) { ws.room = this; ws.p = p; p.ws = ws; clearTimeout(p.bye); }
   info() {
     const by = f => [0, 1].map(s => f(this.seat(s)));
-    for (const p of this.p) send(p, { t: 'room', code: this.code, token: p.token, names: by(q => q?.name || '대기 중'), on: by(q => !!q && q.ws?.readyState === 1), votes: by(q => !!q?.vote) });
+    for (const p of this.p) send(p, { t: 'room', code: this.code, token: p.token, names: by(q => q?.name || '대기 중'), on: by(q => !!q && q.ws?.readyState === 1), votes: by(q => !!q?.vote), recs: by(q => q && [q.u.w, q.u.l]) });
   }
   start() {
     this.first ^= 1; this.why = null;
@@ -47,10 +47,15 @@ class Room {
   play(m, want) {
     const { R, S } = this, a = S.b[m.f], foe = m.t >= 0 ? S.b[m.t] : null, res = foe ? R.resolve(S.b, m) : null;
     const promo = a.k === 'p' && R.Y(m.to) === (a.s ? 7 : 0) && (!res || res.dhp <= 0) && foe?.k !== 'k' ? want : null;
-    R.commit(m, res, promo); this.arm(res ? GRACE : 1500);
+    R.commit(m, res, promo); if (S.over != null) this.record(); this.arm(res ? GRACE : 1500);
     for (const p of this.p) send(p, { t: 'play', m, R: res, promo, S, left: this.left() });
   }
-  end(over, why) { if (!this.S || this.S.over != null) return; clearTimeout(this.timer); this.S.over = over; this.why = why; for (const p of this.p) send(p, { t: 'end', over, why }); }
+  end(over, why) { if (!this.S || this.S.over != null) return; clearTimeout(this.timer); this.S.over = over; this.why = why; this.record(); for (const p of this.p) send(p, { t: 'end', over, why }); }
+  // 전적. 두 수도 안 두고 끝난 판은 세지 않는다
+  record() {
+    if (this.S.ply < 4) return;
+    this.p.forEach((p, i) => { acc.result(p.u, this.S.over === 2 ? 'd' : this.S.over === this.side(i) ? 'w' : 'l'); send(p, { t: 'me', me: acc.view(p.u) }); }); this.info();
+  }
   // 연결이 끊기면 잠시 자리를 남겨 두고, 돌아오지 않으면 상대 승리
   drop(p) { this.info(); clearTimeout(p.bye); p.bye = setTimeout(() => this.quit(p), GONE); }
   quit(p) {
@@ -67,14 +72,15 @@ function handle(ws, d) {
   const room = ws.room, p = ws.p;
   if (d.t === 'create' || d.t === 'join' || d.t === 'quick') {
     if (room) return;
-    const name = String(d.name || '익명').replace(/[\u0000-\u001f\u202a-\u202e]/g, '').trim().slice(0, 10) || '익명';
-    if (!RULE.validBuild(d.build)) return err(ws, '스탯 합계가 맞지 않아요. 다시 나눠 주세요.');
+    if (!acc.ready) return err(ws, '계정 저장소에 연결하는 중이에요. 잠시 뒤 다시 해 주세요.');
+    const u = acc.user(d.auth); if (!u) return err(ws, '온라인은 로그인이 필요해요. 다시 로그인해 주세요.');
+    if (!full(d.build)) return err(ws, SUM);
     if (rooms.size > 2000) return err(ws, '방이 가득 찼어요. 잠시 뒤 다시 해 주세요.');
     let r;
-    if (d.t === 'join') { r = rooms.get(String(d.code).toUpperCase()); if (!r) return err(ws, '그런 방이 없어요. 코드를 확인해 주세요.'); if (r.p.length !== 1) return err(ws, '이미 두 명이 있는 방이에요.'); if (quick === r) quick = null; }
-    else if (d.t === 'quick' && quick && quick.p[0]?.ws.readyState === 1) { r = quick; quick = null; }
+    if (d.t === 'join') { r = rooms.get(String(d.code).toUpperCase()); if (!r) return err(ws, '그런 방이 없어요. 코드를 확인해 주세요.'); if (r.p.length !== 1) return err(ws, '이미 두 명이 있는 방이에요.'); if (r.p[0].u === u) return err(ws, '내가 만든 방에는 들어갈 수 없어요. 친구 계정으로 들어와야 해요.'); if (quick === r) quick = null; }
+    else if (d.t === 'quick' && quick && quick.p[0]?.ws.readyState === 1 && quick.p[0].u !== u) { r = quick; quick = null; }
     else { r = new Room(); if (d.t === 'quick') quick = r; }
-    return r.add(ws, name, d.build);
+    return r.add(ws, u, d.build);
   }
   if (d.t === 'rejoin') {
     const r = rooms.get(d.code), q = r?.p.find(q => q.token === d.token); if (!q) return err(ws, '이전 방이 사라졌어요.', true);
@@ -93,14 +99,29 @@ function handle(ws, d) {
     p.afk = 0; return room.play(m, 'qrbn'.includes(d.promo || '-') ? d.promo : 'q');
   }
   if (d.t === 'again' && S.over != null) {
-    if (!room.R.validBuild(d.build)) return err(ws, '스탯 합계가 맞지 않아요.');
+    if (!full(d.build)) return err(ws, SUM);
     p.build = d.build; p.vote = true; if (room.p.every(q => q.vote)) room.start(); else room.info();
   }
 }
-const RULE = rules();
+const RULE = rules(), acc = require('./accounts')(RULE.validBuild);
+// 온라인은 두 사람 모두 총점을 남김없이 써야 한다
+const full = b => RULE.validBuild(b) && RULE.spent(b) === RULE.TOTAL, SUM = `스탯 합계를 ${RULE.TOTAL}점에 딱 맞춰 주세요.`;
 
+async function api(q, s, route) {
+  const out = (c, o) => { s.writeHead(c, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization' }); s.end(JSON.stringify(o)); };
+  if (q.method === 'OPTIONS') return out(200, {});
+  if (route === 'health') return out(200, acc.health());
+  if (q.method !== 'POST') return out(405, { error: 'POST only' });
+  try {
+    let b = ''; q.setEncoding('utf8'); for await (const c of q) { b += c; if (b.length > 16000) { out(413, { error: '너무 큰 요청이에요.' }); return q.destroy(); } }
+    let d; try { d = JSON.parse(b || '{}'); } catch { d = null; } if (!d || typeof d !== 'object') return out(400, { error: '잘못된 요청이에요.' });
+    const ip = String(q.headers['x-forwarded-for'] || q.socket.remoteAddress).split(',')[0].trim();
+    out(200, await acc.api(route, d, (q.headers.authorization || '').replace(/^Bearer /, ''), ip));
+  } catch (e) { if (!e.code || typeof e.code !== 'number') console.error(e); if (!s.headersSent) out(typeof e.code === 'number' ? e.code : 500, { error: typeof e.code === 'number' ? e.message : '서버 오류가 났어요.' }); }
+}
 const server = http.createServer((q, s) => {
   const u = q.url.split('?')[0];
+  if (u.startsWith('/api/')) return api(q, s, u.slice(5));
   if (u === '/healthz') return s.end('ok');
   if (u !== '/' && u !== '/index.html') { s.statusCode = 404; return s.end('not found'); }
   s.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); s.end(html);
@@ -113,5 +134,7 @@ wss.on('connection', ws => {
   ws.on('close', () => { clearInterval(tick); if (ws.room && ws.p?.ws === ws) ws.room.drop(ws.p); });
 });
 setInterval(() => wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; w.ping(); }), 25000);
+// 서버가 잠들거나 다시 배포될 때 남은 변경을 저장하고 끈다
+for (const g of ['SIGTERM', 'SIGINT']) process.once(g, async () => { await acc.flush(); await acc.flush(); process.exit(0); });
 const port = process.env.PORT || 3000;
 server.listen(port, () => console.log('http://localhost:' + port));
