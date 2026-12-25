@@ -1,4 +1,4 @@
-// 운빨 망겜 RPG 체스 서버: 방, 턴, 주사위를 모두 여기서 결정한다. 방은 메모리에만 있다.
+// chess 서버: 방, 턴, 주사위를 모두 여기서 결정한다. 방은 메모리에만 있다.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');

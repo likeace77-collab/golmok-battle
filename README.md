@@ -1,4 +1,4 @@
-# 운빨 망겜 RPG 체스
+# chess
 
 - 실행: `npm install && npm start` 후 http://localhost:3000
 - Render: 저장소를 New > Blueprint로 연결하면 `render.yaml` 설정대로 배포된다.

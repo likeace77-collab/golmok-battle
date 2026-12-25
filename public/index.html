@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>운빨 망겜 RPG 체스</title>
-<meta name="claude:search" content="운빨 망겜 RPG 체스는 기물마다 체력, 공격력, 명중률, 회피율, 치명타 확률이 있는 턴제 배틀 체스 웹게임이다. 공격하면 전투 무대로 확대되어 돌진, 파이어볼, 회피, 반격 연출이 나온다. 봇과 겨루거나 한 기기에서 둘이 둘 수 있고 스탯을 마음대로 조절한다. 노란 바탕에 굵은 만화풍 벡터 그림.">
+<title>chess</title>
+<meta name="claude:search" content="chess는 기물마다 체력, 공격력, 명중률, 회피율, 치명타 확률이 있는 턴제 배틀 체스 웹게임이다. 공격하면 전투 무대로 확대되어 돌진, 파이어볼, 회피, 반격 연출이 나온다. 봇과 겨루거나 한 기기에서 둘이 둘 수 있고 스탯을 마음대로 조절한다. 노란 바탕에 굵은 만화풍 벡터 그림.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
@@ -68,7 +68,7 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
 </style></head><body>
 
 <main id="game">
-<header><h2>운빨 망겜 RPG 체스</h2><button id="bSnd"></button><button id="bSpd"></button><button id="bSet">설정</button></header>
+<header><h2>chess</h2><button id="bSnd"></button><button id="bSpd"></button><button id="bSet">설정</button></header>
 <div id="status" role="status"><span id="msg"></span><span id="clk"></span><span id="dots" hidden><i></i><i></i><i></i></span></div>
 <div id="wrap" tabindex="0" aria-label="체스판. 방향키로 칸을 옮기고 엔터로 선택, ESC로 취소">
   <!-- 레이어: 판 → 기물 → 이펙트 → 전투 무대 → 전투 이펙트 -->
@@ -79,7 +79,7 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
 </main>
 
 <section id="lobby"><canvas id="hero" aria-hidden="true"></canvas><div id="pane">
-<h1>운빨 망겜 RPG 체스</h1>
+<h1>chess</h1>
 <div id="acc" hidden><form id="accForm"><h2>로그인</h2><label for="nick">닉네임</label><input id="nick" name="username" maxlength="10" autocomplete="username" autocapitalize="none"><label for="pw">비밀번호 (6자 이상)</label><input id="pw" name="password" type="password" maxlength="100" autocomplete="current-password">
 <div class="seg"><button class="go" id="logIn">로그인</button><button type="button" id="signUp">회원가입</button></div></form>
 <div id="accMe" hidden><div><h2 id="meName"></h2><span id="meRec"></span></div><button id="logOut">로그아웃</button></div><p id="accMsg" role="status"></p></div>
