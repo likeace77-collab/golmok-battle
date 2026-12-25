@@ -1,0 +1,117 @@
+// 운빨 망겜 RPG 체스 서버: 방, 턴, 주사위를 모두 여기서 결정한다. 방은 메모리에만 있다.
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { WebSocketServer } = require('ws');
+const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+
+// 규칙은 index.html의 RULES 구간을 그대로 쓴다. 클라이언트와 서버 규칙이 어긋날 일이 없다.
+const code = [...html.matchAll(/\/\*RULES-BEGIN[\s\S]*?\*\/([\s\S]*?)\/\*RULES-END\*\//g)].map(m => m[1]).join('\n');
+const rules = new Function(code + `
+return {newGame,moves,allMoves,resolve,commit,validBuild,toStats,Y,
+  set(s,c){S=s;CFG=c}}`);
+
+const TURN = +process.env.TURN_MS || 60000, GRACE = 12000, GONE = +process.env.GONE_MS || 60000;
+const rooms = new Map();
+let quick = null;
+const id = n => crypto.randomBytes(n).toString('hex');
+function newCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c; do c = Array.from({ length: 4 }, () => A[crypto.randomInt(A.length)]).join(''); while (rooms.has(c)); return c; }
+const send = (p, o) => p?.ws?.readyState === 1 && p.ws.send(JSON.stringify(o));
+
+class Room {
+  constructor() { this.code = newCode(); this.p = []; this.R = rules(); this.S = null; this.first = crypto.randomInt(2); rooms.set(this.code, this); }
+  // p[i]의 진영. 판마다 흑백을 바꾼다
+  side(i) { return i ^ this.first; }
+  seat(s) { return this.p[s ^ this.first]; }
+  add(ws, name, build) { const p = { ws, name, build, token: id(12), vote: false, afk: 0 }; this.p.push(p); this.bind(ws, p); if (this.p.length === 2) this.start(); else this.info(); }
+  bind(ws, p) { ws.room = this; ws.p = p; p.ws = ws; clearTimeout(p.bye); }
+  info() {
+    const by = f => [0, 1].map(s => f(this.seat(s)));
+    for (const p of this.p) send(p, { t: 'room', code: this.code, token: p.token, names: by(q => q?.name || '대기 중'), on: by(q => !!q && q.ws?.readyState === 1), votes: by(q => !!q?.vote) });
+  }
+  start() {
+    this.first ^= 1; this.why = null;
+    this.cfg = { crit: 1.8, queen: true, stats: [0, 1].map(s => this.R.toStats(this.seat(s).build)) };
+    this.R.set(null, this.cfg); this.S = this.R.newGame(); this.R.set(this.S, this.cfg);
+    for (const p of this.p) { p.vote = false; p.afk = 0; }
+    this.arm(0); this.info(); this.p.forEach(p => this.sync(p));
+  }
+  left() { return Math.max(0, this.deadline - Date.now()); }
+  sync(p) { send(p, { t: 'sync', S: this.S, cfg: this.cfg, me: this.side(this.p.indexOf(p)), left: this.left(), why: this.why }); }
+  arm(extra) {
+    clearTimeout(this.timer); if (this.S.over != null) return;
+    this.deadline = Date.now() + TURN + extra;
+    this.timer = setTimeout(() => {
+      const p = this.seat(this.S.turn); if (++p.afk >= 3) return this.end(1 - this.S.turn, 'afk');
+      const L = this.R.allMoves(this.S.b, this.S.turn, this.S.ep); this.play(L[crypto.randomInt(L.length)], 'q');
+    }, TURN + extra);
+  }
+  play(m, want) {
+    const { R, S } = this, a = S.b[m.f], foe = m.t >= 0 ? S.b[m.t] : null, res = foe ? R.resolve(S.b, m) : null;
+    const promo = a.k === 'p' && R.Y(m.to) === (a.s ? 7 : 0) && (!res || res.dhp <= 0) && foe?.k !== 'k' ? want : null;
+    R.commit(m, res, promo); this.arm(res ? GRACE : 1500);
+    for (const p of this.p) send(p, { t: 'play', m, R: res, promo, S, left: this.left() });
+  }
+  end(over, why) { if (!this.S || this.S.over != null) return; clearTimeout(this.timer); this.S.over = over; this.why = why; for (const p of this.p) send(p, { t: 'end', over, why }); }
+  // 연결이 끊기면 잠시 자리를 남겨 두고, 돌아오지 않으면 상대 승리
+  drop(p) { this.info(); clearTimeout(p.bye); p.bye = setTimeout(() => this.quit(p), GONE); }
+  quit(p) {
+    const i = this.p.indexOf(p); if (i < 0) return; clearTimeout(p.bye);
+    this.end(1 - this.side(i), 'left');
+    const other = this.p[1 - i]; clearTimeout(this.timer); rooms.delete(this.code); if (quick === this) quick = null; this.p = [];
+    if (p.ws) p.ws.room = null;
+    if (other) { clearTimeout(other.bye); other.ws.room = null; send(other, { t: 'err', gone: true, m: '상대가 방을 나갔어요. 새 방을 만들어 주세요.' }); }
+  }
+}
+
+const err = (ws, m, gone) => ws.send(JSON.stringify({ t: 'err', m, gone }));
+function handle(ws, d) {
+  const room = ws.room, p = ws.p;
+  if (d.t === 'create' || d.t === 'join' || d.t === 'quick') {
+    if (room) return;
+    const name = String(d.name || '익명').replace(/[\u0000-\u001f\u202a-\u202e]/g, '').trim().slice(0, 10) || '익명';
+    if (!RULE.validBuild(d.build)) return err(ws, '스탯 합계가 맞지 않아요. 다시 나눠 주세요.');
+    if (rooms.size > 2000) return err(ws, '방이 가득 찼어요. 잠시 뒤 다시 해 주세요.');
+    let r;
+    if (d.t === 'join') { r = rooms.get(String(d.code).toUpperCase()); if (!r) return err(ws, '그런 방이 없어요. 코드를 확인해 주세요.'); if (r.p.length !== 1) return err(ws, '이미 두 명이 있는 방이에요.'); if (quick === r) quick = null; }
+    else if (d.t === 'quick' && quick && quick.p[0]?.ws.readyState === 1) { r = quick; quick = null; }
+    else { r = new Room(); if (d.t === 'quick') quick = r; }
+    return r.add(ws, name, d.build);
+  }
+  if (d.t === 'rejoin') {
+    const r = rooms.get(d.code), q = r?.p.find(q => q.token === d.token); if (!q) return err(ws, '이전 방이 사라졌어요.', true);
+    if (q.ws && q.ws !== ws) { q.ws.room = null; q.ws.close(); }
+    r.bind(ws, q); r.info(); if (r.S) r.sync(q); return;
+  }
+  if (!room) return;
+  const S = room.S, me = room.side(room.p.indexOf(p));
+  if (d.t === 'leave') return room.quit(p);
+  if (!S) return;
+  if (d.t === 'resign') return room.end(1 - me, 'resign');
+  if (d.t === 'move') {
+    if (S.over != null || S.turn !== me || d.ply !== S.ply) return room.sync(p);
+    const m = Number.isInteger(d.f) && S.b[d.f]?.s === me && room.R.moves(S.b, d.f, S.ep).find(m => m.to === d.to);
+    if (!m) return room.sync(p);
+    p.afk = 0; return room.play(m, 'qrbn'.includes(d.promo || '-') ? d.promo : 'q');
+  }
+  if (d.t === 'again' && S.over != null) {
+    if (!room.R.validBuild(d.build)) return err(ws, '스탯 합계가 맞지 않아요.');
+    p.build = d.build; p.vote = true; if (room.p.every(q => q.vote)) room.start(); else room.info();
+  }
+}
+const RULE = rules();
+
+const server = http.createServer((q, s) => {
+  const u = q.url.split('?')[0];
+  if (u === '/healthz') return s.end('ok');
+  if (u !== '/' && u !== '/index.html') { s.statusCode = 404; return s.end('not found'); }
+  s.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); s.end(html);
+});
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4096 });
+wss.on('connection', ws => {
+  let n = 0; const tick = setInterval(() => { n = 0; }, 1000); ws.alive = true;
+  ws.on('pong', () => { ws.alive = true; }); ws.on('error', () => {});
+  ws.on('message', b => { if (++n > 15) return ws.close(); let d; try { d = JSON.parse(b); } catch { return; } if (d && typeof d === 'object') try { handle(ws, d); } catch (e) { console.error(e); } });
+  ws.on('close', () => { clearInterval(tick); if (ws.room && ws.p?.ws === ws) ws.room.drop(ws.p); });
+});
+setInterval(() => wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; w.ping(); }), 25000);
+const port = process.env.PORT || 3000;
+server.listen(port, () => console.log('http://localhost:' + port));
