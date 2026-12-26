@@ -10,7 +10,7 @@ const files = Object.fromEntries(Object.entries({ 'manifest.webmanifest': 'appli
 // 규칙은 index.html의 RULES 구간을 그대로 쓴다. 클라이언트와 서버 규칙이 어긋날 일이 없다.
 const code = [...html.matchAll(/\/\*RULES-BEGIN[\s\S]*?\*\/([\s\S]*?)\/\*RULES-END\*\//g)].map(m => m[1]).join('\n');
 const rules = new Function(code + `
-return {newGame,moves,allMoves,resolve,commit,legal,legalAll,RULES,flat,AMODE,promoAt,draftPick,draftAuto,hideFor,canUlt,resolveUlt,commitUlt,validBuild,validUlt,PRESET,spent,TOTAL,toStats,Y,
+return {newGame,moves,allMoves,resolve,commit,legal,legalAll,RULES,flat,AMODE,promoAt,draftPick,draftAuto,useCard,hideFor,canUlt,resolveUlt,commitUlt,validBuild,validUlt,PRESET,spent,TOTAL,toStats,Y,
   set(s,c){S=s;CFG=c}}`);
 
 const TURN = +process.env.TURN_MS || 60000, GRACE = 12000, GONE = +process.env.GONE_MS || 60000;
@@ -54,6 +54,11 @@ class Room {
     }, ms);
   }
   // 한 사람이 증강을 고른 뒤. 동시에 고르는 방식에서는 한 명만 골랐을 때 시계를 다시 돌리지 않는다
+  card(s, i, to) {
+    const ply = this.S.ply; if (!this.R.useCard(this.S, s, i, to)) return false;
+    if (this.S.over != null) this.record(); if (this.S.ply !== ply || this.S.over != null) this.arm(1500);
+    for (const p of this.p) send(p, { t: 'card', s, i, to, S: this.view(p), left: this.left() }); return true;
+  }
   picked(rearm) {
     if (this.S.over != null) this.record(); if (rearm || !this.S.draft || this.S.draft.kind === 'pool') this.arm(this.S.draft ? 300 : 3500);
     for (const p of this.p) send(p, { t: 'draft', S: this.view(p), left: this.left() });
@@ -128,6 +133,7 @@ function handle(ws, d) {
     p.afk = 0; return room.ult(d.f, d.id, ['q', 'n', 'r', 'b'].includes(d.promo) ? d.promo : 'q');
   }
   if (d.t === 'pick') { if (!room.R.draftPick(S, me, d.i)) return room.sync(p); return room.picked(); }
+  if (d.t === 'card') { if (S.turn !== me || d.ply !== S.ply || !Number.isInteger(d.i) || !room.card(me, d.i, d.to ?? null)) return room.sync(p); p.afk = 0; return; }
   if (S.draft && (d.t === 'move' || d.t === 'ult')) return room.sync(p);
   if (d.t === 'move') {
     if (S.over != null || S.turn !== me || d.ply !== S.ply) return room.sync(p);
