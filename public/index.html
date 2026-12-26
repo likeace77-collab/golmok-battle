@@ -121,7 +121,7 @@ details{font-size:15px}summary{font-weight:600;min-height:44px;display:flex;alig
 <div class="sl cm" data-in="bot duo"><label for="cm">크리 배율</label><input id="cm" type="range" min="1.2" max="4" step="0.1"><output id="cmo"></output></div>
 <label class="ck" data-in="bot duo"><input type="checkbox" id="qb">퀸이 바로 옆 칸의 적을 때리면 피해 2배</label></div>
 <div class="row" data-rule="aug"><b>증강 받는 방식</b><div class="seg" id="ams" data-opt="amode"><button data-v="normal">일반모드<small>드래프트 3번, 매번 셋 중 하나</small></button><button data-v="chaos">카오스모드<small>드래프트 3번, 두 장 묶음 셋 중 하나</small></button><button data-v="grand">그랜드모드<small>시작 전 28장에서 번갈아 6장씩</small></button></div></div>
-<details data-rule="aug"><summary>증강 규칙 보기</summary><p>기본은 체스 규칙이고, 증강이 기물의 움직임과 성질을 바꿔요. 한 수는 백과 흑이 한 번씩 둔 것이고, 증강을 고르는 걸 드래프트라고 해요.</p><p>일반모드와 카오스모드는 시작 직후가 첫 번째, 10수 뒤가 두 번째, 20수 뒤가 세 번째 드래프트이고 그 뒤로는 없어요. 각자 다른 선택지를 받고, 둘 다 고르면 동시에 공개돼요. 그랜드모드는 흑부터 한 장씩 번갈아 고르고, 그 뒤로는 증강을 얻을 수 없어요.</p><p>새 증강 때문에 갑자기 킹이 공격받게 돼도 바로 잡히지는 않아요. 자기 차례에 피하면 됩니다.</p><details><summary>증강 목록</summary><div id="augAll"></div></details></details>
+<details data-rule="aug"><summary>증강 규칙 보기</summary><p>기본은 체스 규칙이고, 증강이 기물의 움직임과 성질을 바꿔요. 한 수는 백과 흑이 한 번씩 둔 것이고, 증강을 고르는 걸 드래프트라고 해요.</p><p>일반모드와 카오스모드는 시작 직후가 첫 번째, 10수 뒤가 두 번째, 20수 뒤가 세 번째 드래프트이고 그 뒤로는 없어요. 각자 다른 선택지를 받고, 둘 다 고르면 동시에 공개돼요. 그랜드모드는 흑부터 한 장씩 번갈아 고르고, 그 뒤로는 증강을 얻을 수 없어요.</p><p>새 증강 때문에 갑자기 킹이 공격받게 돼도 바로 잡히지는 않아요. 자기 차례에 피하면 됩니다.</p><p id="augNone">지금은 등록된 증강이 없어서, 고르는 화면 없이 바로 체스 규칙으로 시작해요.</p><details><summary>증강 목록</summary><div id="augAll"></div></details></details>
 <details data-rule="std aug"><summary>규칙 보기</summary><p>원래 체스 규칙이에요. 체크를 당하면 반드시 피해야 하고, 피할 수 없으면 체크메이트로 져요. 캐슬링, 앙파상, 승진이 모두 됩니다. 선공은 언제나 동전 던지기로 정하고, 선공이 백, 후공이 흑이에요.</p><p>둘 수 있는 수가 없거나(스테일메이트), 같은 모양이 세 번 나오거나, 양쪽이 50수씩 폰 이동도 잡기도 없거나, 체크메이트할 기물이 모자라면 무승부예요.</p><p>온라인은 한 수에 60초이고, 넘기면 아무 수나 자동으로 둡니다. 세 번 연속 넘기면 져요.</p></details>
 <details data-rule="rpg"><summary>규칙 보기</summary>
 <p>한 군대는 220포인트를 나눠 씁니다. 한 능력에는 25점까지만 넣을 수 있고, 같은 1점이라도 폰(8개)은 조금, 하나뿐인 퀸은 많이 올라요. 온라인은 로그인하거나 게스트로 할 수 있어요. 게스트가 낀 판은 전적에 안 들어가요. 두 사람 모두 220점을 남김없이 써야 해요. 선공은 언제나 동전 던지기로 정하고, 선공이 백, 후공이 흑이에요. 온라인에서는 크리 배율 1.8, 퀸 근접 2배로 고정이고, 60초 안에 두지 않으면 아무 수나 자동으로 둡니다.</p>
@@ -249,41 +249,7 @@ function commitStd(m,promo){const a=S.b[m.f],d=m.t>=0?S.b[m.t]:null,up=promoAt(S
    x: 이동 추가 {k 기물, d [옆,앞] 목록, m 빈칸 이동, c 잡기, via 두 칸 갈 때 가운데가 비어야 함}
    imm: {기물: 못 잡는 상대 기물들}   thorn: 잡히면 같이 사라지는 기물   grow: {기물: 적을 잡으면 될 기물}
    early: 한 줄 일찍 승진   now(st,s): 얻는 즉시 효과   v: 봇이 고를 때 점수 */
-const SIDE1=[[1,0],[-1,0]],JUMP=DIRS.n,LONG=[[1,3],[3,1],[-1,3],[-3,1],[1,-3],[3,-1],[-1,-3],[-3,-1]];
-const AUG={
- back:{n:'뒷걸음질',k:'p',t:'폰이 뒤로 한 칸 물러날 수 있다.',v:2,x:[{k:'p',d:[[0,-1]],m:1}]},
- crab:{n:'게걸음',k:'p',t:'폰이 옆으로 한 칸 움직일 수 있다.',v:3,x:[{k:'p',d:SIDE1,m:1}]},
- stab:{n:'정면 돌파',k:'p',t:'폰이 바로 앞의 적도 잡을 수 있다.',v:5,x:[{k:'p',d:[[0,1]],c:1}]},
- stride:{n:'큰 보폭',k:'p',t:'폰이 어디서든 두 칸 전진할 수 있다.',v:4,x:[{k:'p',d:[[0,2]],m:1,via:1}]},
- slip:{n:'빗겨 걷기',k:'p',t:'폰이 대각선 앞 빈칸으로 움직일 수 있다.',v:4,x:[{k:'p',d:[[1,1],[-1,1]],m:1}]},
- trot:{n:'종종걸음',k:'n',t:'나이트가 주위 한 칸으로 움직일 수 있다.',v:3,x:[{k:'n',d:DIRS.k,m:1}]},
- leap:{n:'멀리뛰기',k:'n',t:'나이트가 세 칸, 한 칸짜리 큰 L자로도 움직이고 잡는다.',v:5,x:[{k:'n',d:LONG,m:1,c:1}]},
- stomp:{n:'말발굽',k:'n',t:'나이트가 상하좌우로 붙은 적을 잡을 수 있다.',v:4,x:[{k:'n',d:LINE,c:1}]},
- path:{n:'샛길',k:'b',t:'비숍이 상하좌우 한 칸 움직일 수 있다. 칸 색을 바꿀 수 있다.',v:3,x:[{k:'b',d:LINE,m:1}]},
- staff:{n:'지팡이 찌르기',k:'b',t:'비숍이 상하좌우로 붙은 적을 잡을 수 있다.',v:4,x:[{k:'b',d:LINE,c:1}]},
- corner:{n:'모서리 돌기',k:'r',t:'룩이 대각선으로 한 칸 움직일 수 있다.',v:3,x:[{k:'r',d:DIAG,m:1}]},
- flank:{n:'측면 포격',k:'r',t:'룩이 대각선으로 붙은 적을 잡을 수 있다.',v:4,x:[{k:'r',d:DIAG,c:1}]},
- dance:{n:'여왕의 도약',k:'q',t:'퀸이 나이트처럼 빈칸으로 뛸 수 있다.',v:3,x:[{k:'q',d:JUMP,m:1}]},
- hunt:{n:'사냥하는 여왕',k:'q',t:'퀸이 나이트처럼 적을 잡을 수 있다.',v:6,x:[{k:'q',d:JUMP,c:1}]},
- sprint:{n:'왕의 질주',k:'k',t:'킹이 상하좌우로 두 칸 갈 수 있다. 가운데 칸이 비어 있어야 한다.',v:3,x:[{k:'k',d:LINE.map(([x,y])=>[2*x,2*y]),m:1,via:1}]},
- vault:{n:'담 넘는 왕',k:'k',t:'킹이 나이트처럼 빈칸으로 뛸 수 있다.',v:4,x:[{k:'k',d:JUMP,m:1}]},
- plate:{n:'철갑 룩',k:'r',t:'내 룩은 폰에게 잡히지 않는다.',v:3,imm:{r:'p'}},
- helm:{n:'단단한 투구',k:'n',t:'내 나이트는 비숍에게 잡히지 않는다.',v:4,imm:{n:'b'}},
- bless:{n:'축복받은 비숍',k:'b',t:'내 비숍은 나이트에게 잡히지 않는다.',v:4,imm:{b:'n'}},
- veil:{n:'여왕의 장막',k:'q',t:'내 퀸은 폰과 나이트에게 잡히지 않는다.',v:4,imm:{q:'pn'}},
- drill:{n:'단련된 폰',k:'p',t:'내 폰은 퀸에게 잡히지 않는다.',v:4,imm:{p:'q'}},
- revenge:{n:'나이트의 복수',k:'n',t:'내 나이트를 잡은 기물도 함께 사라진다. 킹은 제외.',v:5,thorn:'n'},
- curse:{n:'비숍의 저주',k:'b',t:'내 비숍을 잡은 기물도 함께 사라진다. 킹은 제외.',v:5,thorn:'b'},
- collapse:{n:'무너지는 탑',k:'r',t:'내 룩을 잡은 기물도 함께 사라진다. 킹은 제외.',v:4,thorn:'r'},
- hero:{n:'공 세운 병사',k:'p',t:'폰이 적을 잡으면 나이트가 된다.',v:5,grow:{p:'n'}},
- fame:{n:'기사의 출세',k:'n',t:'나이트가 적을 잡으면 룩이 된다.',v:4,grow:{n:'r'}},
- ambition:{n:'주교의 야망',k:'b',t:'비숍이 적을 잡으면 룩이 된다.',v:4,grow:{b:'r'}},
- early:{n:'빠른 승진',k:'p',t:'폰이 한 줄 일찍 승진한다.',v:4,early:1},
- recruit:{n:'폰 증원',k:'p',t:'즉시 내 앞마당 빈칸 두 곳에 폰이 나타난다.',v:5,now:(st,s)=>{spawn(st,s,'p',[2]);spawn(st,s,'p',[2])}},
- rider:{n:'떠돌이 기사',k:'n',t:'즉시 내 진영 빈칸에 나이트가 나타난다.',v:6,now:(st,s)=>spawn(st,s,'n',[0,1],[2])},
- pilgrim:{n:'떠돌이 비숍',k:'b',t:'즉시 내 진영 빈칸에 비숍이 나타난다.',v:6,now:(st,s)=>spawn(st,s,'b',[0,1],[2])},
- knighted:{n:'깜짝 서임',k:'p',t:'즉시 내 폰 하나가 무작위로 나이트가 된다.',v:5,now:(st,s)=>{const L=own(st,s,'p');if(L.length){const i=any(L);st.b[i]={...st.b[i],k:'n',mv:true}}}},
- scout:{n:'선발대',k:'p',t:'즉시 내 폰 둘이 앞으로 두 칸 나간다. 길이 비어 있어야 한다.',v:2,now:(st,s)=>{const f=s?8:-8;for(let n=0;n<2;n++){const L=own(st,s,'p').filter(i=>Y(i)==(s?1:6)&&!st.b[i+f]&&!st.b[i+2*f]);if(!L.length)return;const i=any(L);st.b[i+2*f]={...st.b[i],mv:true};st.b[i]=null}}}};
+const AUG={};
 const any=L=>L[Math.floor(Math.random()*L.length)],own=(st,s,k)=>st.b.map((p,i)=>p&&p.s==s&&p.k==k?i:-1).filter(i=>i>=0),mixUp=L=>{L=L.slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L};
 /** 내 쪽에서 센 줄(0이 맨 뒤)의 빈칸에 기물을 놓는다. 앞 후보 줄이 꽉 찼으면 다음 후보 줄 */
 function spawn(st,s,k,...rows){for(const R of rows){const L=st.b.map((p,i)=>!p&&R.includes(s?Y(i):7-Y(i))?i:-1).filter(i=>i>=0);if(!L.length)continue;st.b[any(L)]={id:1+Math.max(...st.b.map(p=>p?p.id:0),st.nid||0),k,s,hp:1,xp:0,mv:true};st.nid=Math.max(...st.b.map(p=>p?p.id:0));return}}
@@ -292,14 +258,15 @@ function bind(st){if(st?.aug)st.b.aug=st.aug.map(L=>{const o={x:{},imm:{},thorn:
 const AMODE={normal:'일반모드',chaos:'카오스모드',grand:'그랜드모드'},DRAFT=20,POOL=28,EACH=6; // 드래프트 = 증강을 고르는 일. 시작 직후, 10수 뒤, 20수 뒤 세 번뿐. DRAFT = 그 간격(10수 = 차례 20번)
 /** 지금이 증강을 고를 때면 st.draft를 만든다. 일반·카오스: 시작, 10수, 20수 뒤. 그랜드: 시작할 때 한 번 */
 function draftStart(st){if(st.rule!='aug'||st.over!=null)return;const ids=Object.keys(AUG),n=st.ply/DRAFT;
- if(st.amode=='grand'){if(!st.ply)st.draft={kind:'pool',pool:mixUp(ids).slice(0,POOL),by:{},turn:1};return}
+ if(st.amode=='grand'){const each=Math.min(EACH,ids.length>>1);if(!st.ply&&each)st.draft={kind:'pool',pool:mixUp(ids).slice(0,POOL),by:{},turn:1,each};return}
  if(![0,1,2].includes(n))return;const z=st.amode=='chaos'?2:1;
- st.draft={kind:'each',n:n+1,opt:[0,1].map(s=>{const L=mixUp(ids.filter(i=>!st.aug[s].includes(i)));return[0,1,2].map(i=>L.slice(i*z,i*z+z))}),got:[null,null]}}
+ const opt=[0,1].map(s=>{const L=mixUp(ids.filter(i=>!st.aug[s].includes(i)));return[0,1,2].map(i=>L.slice(i*z,i*z+z)).filter(o=>o.length==z)});
+ if(opt.every(o=>o.length))st.draft={kind:'each',n:n+1,opt,got:[null,null]}}
 function take(st,s,L){for(const id of L){st.aug[s].push(id);AUG[id].now?.(st,s)}}
 /** s가 i번째 선택지를 고른다. 규칙에 맞으면 true. 모두 고르면 효과를 적용하고 st.draft를 비운다 */
 function draftPick(st,s,i){const d=st.draft;if(!d||st.over!=null||!Number.isInteger(i))return false;
  if(d.kind=='each'){if(d.got[s]!=null||!d.opt[s]?.[i])return false;d.got[s]=i;if(d.got.includes(null))return true;const P=[0,1].map(q=>d.opt[q][d.got[q]]);P.forEach((L,q)=>take(st,q,L));st.fresh=P}
- else{if(d.turn!=s||!d.pool[i]||d.by[i]!=null)return false;d.by[i]=s;d.turn^=1;if(Object.keys(d.by).length<EACH*2)return true;const P=[[],[]];for(const k in d.by)P[d.by[k]].push(d.pool[k]);P.forEach((L,q)=>take(st,q,L));st.fresh=P}
+ else{if(d.turn!=s||!d.pool[i]||d.by[i]!=null)return false;d.by[i]=s;d.turn^=1;if(Object.keys(d.by).length<d.each*2)return true;const P=[[],[]];for(const k in d.by)P[d.by[k]].push(d.pool[k]);P.forEach((L,q)=>take(st,q,L));st.fresh=P}
  st.draft=null;bind(st);st.fresh.forEach((L,q)=>st.log.unshift(`${SIDE[q]} 증강: ${L.map(a=>AUG[a].n).join(', ')}`));st.ep=null;st.hist=[posKey(st)];
  if(!legalAll(st).length){st.over=safe(st.b,st.turn)?2:1-st.turn;st.why=st.over==2?'stale':'mate'}return true}
 /** 시간이 다 됐거나 봇일 때 대신 고른다. smart면 점수가 높은 쪽 */
@@ -655,7 +622,7 @@ function drawMarks(){const c=fit($('cFx')),k=c.canvas.width;c.setTransform(1,0,0
 let phase='LOBBY',gen=0;
 const human=()=>S.mode=='duo'||S.turn==S.me,after=(ms,fn)=>{const g=gen;setTimeout(()=>g==gen&&fn(),ms)};
 function ui(){if(!S)return;const p=sel>=0?S.b[sel]:null,chk=S.b.some((q,i)=>q&&q.k=='k'&&q.s==S.turn&&attacked(S.b,i,1-S.turn));
- $('augs').hidden=!S.aug;if(S.aug)$('augs').innerHTML=(S.mode=='duo'?[0,1]:[S.me,1-S.me]).map(s=>`<div><b>${SIDE[s]}</b>${S.aug[s].map(a=>AUG[a]?`<button data-a="${a}">${AUG[a].n}</button>`:'').join('')||'<span>아직 없음</span>'}</div>`).join('')+(S.amode!='grand'&&S.ply<DRAFT*2?`<small>다음 드래프트까지 ${Math.ceil((DRAFT-S.ply%DRAFT)/2)}수</small>`:'');
+ const hasAug=S.aug&&Object.keys(AUG).length;$('augs').hidden=!hasAug;if(hasAug)$('augs').innerHTML=(S.mode=='duo'?[0,1]:[S.me,1-S.me]).map(s=>`<div><b>${SIDE[s]}</b>${S.aug[s].map(a=>AUG[a]?`<button data-a="${a}">${AUG[a].n}</button>`:'').join('')||'<span>아직 없음</span>'}</div>`).join('')+(S.amode!='grand'&&S.ply<DRAFT*2?`<small>다음 드래프트까지 ${Math.ceil((DRAFT-S.ply%DRAFT)/2)}수</small>`:'');
  $('msg').textContent=phase=='DRAFT'?'증강 고르는 중':!$('coin').hidden?'동전으로 선공을 정하는 중':aim?ULT[aim.id].aim:S.over!=null?'게임 끝':phase=='AI'?'봇이 수를 굴리는 중':S.mode=='net'?`${S.turn==S.me?'내 차례':NET.names[S.turn]+' 차례'} (${SIDE[S.turn]})${NET.on[1-S.me]?'':' · 상대 연결 끊김'}${chk?' · 체크!':''}`:`${SIDE[S.turn]} 차례${S.mode=='bot'?human()?' (나)':' (봇)':S.turn==S.me?' (1P)':' (2P)'}${chk?' · 체크! 킹이 위험해요':''}`;$('dots').hidden=phase!='AI'&&phase!='NET'&&phase!='WAIT';
  const std=flat(S.rule);$('gName').textContent=S.amode?`증강 ${AMODE[S.amode]}`:RULES[S.rule||'rpg'];$('bUlt').hidden=$('bSpd').hidden=std;
  const pts=s=>S.b.reduce((t,q)=>t+(q&&q.s==s?{p:1,n:3,b:3,r:5,q:9,k:0}[q.k]:0),0),df=pts(0)-pts(1);
@@ -741,7 +708,7 @@ function draftStep(){const d=S.draft,el=$('draft');if(!d){el.hidden=true;pickI=-
  if(bot&&d.kind=='pool'&&who==foe)after(750,()=>{if(S.draft==d&&d.turn==foe){draftAuto(S,foe,true);SFX.pick();save();draftStep()}});
  drawDraft(d,who,can);el.hidden=false;ui()}
 function drawDraft(d,who,can){const card=(L,i,cls='')=>`<button data-i="${i}" class="ac ${cls}" ${cls||!can?'disabled':''} aria-pressed="${i==pickI}">${L.map(a=>`<span><b>${AUG[a].n}</b><i>${NAME[AUG[a].k]}</i><small>${AUG[a].t}</small></span>`).join('')}</button>`,pool=d.kind=='pool',me=S.mode=='duo'?who:S.me,cnt=pool?Object.keys(d.by).length:0;
- $('dTtl').textContent=`${AMODE[S.amode]} · ${pool?`${Math.min(cnt+1,EACH*2)}/${EACH*2}번째`:`드래프트 ${d.n}/3`}`;
+ $('dTtl').textContent=`${AMODE[S.amode]} · ${pool?`${Math.min(cnt+1,d.each*2)}/${d.each*2}번째`:`드래프트 ${d.n}/3`}`;
  $('dMsg').textContent=can?`${S.mode=='duo'?`${pName(who)}(${SIDE[who]}), `:''}${pool?'한 장을 고르세요':S.amode=='chaos'?'묶음 하나를 고르세요. 두 장을 모두 얻어요':'하나를 고르세요'}`:pool?`${pName(d.turn)}(${SIDE[d.turn]}) 고르는 중`:'골랐어요. 상대를 기다리는 중';
  $('dList').className=pool?'pool':'';$('dList').innerHTML=pool?d.pool.map((a,i)=>card([a],i,d.by[i]==null?'':'t'+d.by[i])).join(''):(d.opt[me]||[]).map((L,i)=>card(L,i,d.got[me]!=null?(d.got[me]==i?'got':'no'):'')).join('');
  $('dOk').disabled=!can||pickI<0;$('dOk').textContent=pickI<0?'카드를 눌러 고르세요':'이걸로 결정'}
@@ -896,6 +863,7 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(50,ts-lastTs||
  if(stage.on){sfx.step(d);stage.shake*=.88;stage.white=Math.max(0,stage.white-dt/160);for(const a of[stage.A,stage.B,...stage.X].filter(Boolean)){a.show=mix(a.show,a.hp,.09);a.flash=Math.max(0,a.flash-dt/130);a.ghosts.forEach(g=>g.l+=d);a.ghosts=a.ghosts.filter(g=>g.l<260)}
   drawStage(fit($('sUnit')),fit($('sFx')))}
  if($('lobby').hidden&&(!stage.on||now%2<1)){drawBoard();drawUnits();drawMarks()}}
-if(needBind)bind(S);$('augAll').innerHTML=Object.values(AUG).map(a=>`<p><b>${a.n}</b> (${NAME[a.k]}) ${a.t}</p>`).join('');netBoot();openLobby();meBoot();ui();requestAnimationFrame(frame);
+if(needBind){const L=S?.aug?[...S.aug.flat(),...(S.draft?.pool||S.draft?.opt?.flat(2)||[])]:[];L.some(a=>!AUG[a])?S=null:bind(S)} // 지금은 없는 증강이 든 옛 저장은 버린다
+ $('augNone').hidden=Object.keys(AUG).length>0;$('augAll').innerHTML=Object.values(AUG).map(a=>`<p><b>${a.n}</b> (${NAME[a.k]}) ${a.t}</p>`).join('');netBoot();openLobby();meBoot();ui();requestAnimationFrame(frame);
 /* 새 버전으로 바뀌어도 이어서 하도록 저장은 매 수마다 localStorage에 한다 */
 </script></body></html>
