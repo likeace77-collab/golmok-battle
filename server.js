@@ -10,7 +10,7 @@ const files = Object.fromEntries(Object.entries({ 'manifest.webmanifest': 'appli
 // 규칙은 index.html의 RULES 구간을 그대로 쓴다. 클라이언트와 서버 규칙이 어긋날 일이 없다.
 const code = [...html.matchAll(/\/\*RULES-BEGIN[\s\S]*?\*\/([\s\S]*?)\/\*RULES-END\*\//g)].map(m => m[1]).join('\n');
 const rules = new Function(code + `
-return {newGame,moves,allMoves,resolve,commit,legal,legalAll,RULES,flat,AMODE,promoAt,draftPick,draftAuto,useCard,hideFor,canUlt,resolveUlt,commitUlt,validBuild,validUlt,PRESET,spent,TOTAL,toStats,Y,
+return {newGame,moves,allMoves,resolve,commit,legal,legalAll,RULES,flat,AMODE,promoAt,draftPick,draftAuto,useCard,skipEx,hideFor,canUlt,resolveUlt,commitUlt,validBuild,validUlt,PRESET,spent,TOTAL,toStats,Y,
   set(s,c){S=s;CFG=c}}`);
 
 const TURN = +process.env.TURN_MS || 60000, GRACE = 12000, GONE = +process.env.GONE_MS || 60000;
@@ -59,13 +59,15 @@ class Room {
     if (this.S.over != null) this.record(); if (this.S.ply !== ply || this.S.over != null) this.arm(1500);
     for (const p of this.p) send(p, { t: 'card', s, i, to, S: this.view(p), left: this.left() }); return true;
   }
+  // 킹이 한 번 더 움직일 기회를 넘긴다
+  skip(s) { if (!this.R.skipEx(this.S, s)) return false; if (this.S.over != null) this.record(); this.arm(1500); for (const p of this.p) send(p, { t: 'draft', S: this.view(p), left: this.left() }); return true; }
   picked(rearm) {
     if (this.S.over != null) this.record(); if (rearm || !this.S.draft || this.S.draft.kind === 'pool') this.arm(this.S.draft ? 300 : 3500);
     for (const p of this.p) send(p, { t: 'draft', S: this.view(p), left: this.left() });
   }
   play(m, want) {
     const { R, S } = this, a = S.b[m.f], foe = m.t >= 0 ? S.b[m.t] : null, res = foe && !R.flat(this.rule) ? R.resolve(S.b, m) : null;
-    const promo = R.promoAt(S.b, a, m.to) && (!res || res.dhp <= 0) && !(foe?.k === 'k' && S.b.filter(q => q && q.k === 'k' && q.s === foe.s).length === 1) ? want : null;
+    const promo = R.promoAt(S.b, a, m) && (!res || res.dhp <= 0) && !(foe?.k === 'k' && S.b.filter(q => q && q.k === 'k' && q.s === foe.s).length === 1) ? want : null;
     if (this.offer === 1 - S.turn) this.offer = null; // 답하지 않고 수를 두면 거절로 본다
     R.commit(m, res, promo); if (S.over != null) this.record(); this.arm(res ? GRACE : 1500);
     for (const p of this.p) send(p, { t: 'play', m, R: res, promo, S: this.view(p), left: this.left(), offer: this.offer });
@@ -134,12 +136,13 @@ function handle(ws, d) {
   }
   if (d.t === 'pick') { if (!room.R.draftPick(S, me, d.i)) return room.sync(p); return room.picked(); }
   if (d.t === 'card') { if (S.turn !== me || d.ply !== S.ply || !Number.isInteger(d.i) || !room.card(me, d.i, d.to ?? null)) return room.sync(p); p.afk = 0; return; }
+  if (d.t === 'skip') { if (d.ply !== S.ply || !room.skip(me)) return room.sync(p); p.afk = 0; return; }
   if (S.draft && (d.t === 'move' || d.t === 'ult')) return room.sync(p);
   if (d.t === 'move') {
     if (S.over != null || S.turn !== me || d.ply !== S.ply) return room.sync(p);
     const m = Number.isInteger(d.f) && S.b[d.f]?.s === me && room.R.legal(S, d.f).find(m => m.to === d.to);
     if (!m) return room.sync(p);
-    p.afk = 0; return room.play(m, 'qrbn'.includes(d.promo || '-') ? d.promo : 'q');
+    p.afk = 0; return room.play(m, typeof d.promo === 'string' && d.promo.length === 1 && 'qrbn-'.includes(d.promo) ? d.promo : 'q');
   }
   if (d.t === 'again' && S.over != null) {
     if (!RULE.flat(room.rule)) { if (!full(d.build)) return err(ws, SUM); p.build = d.build; }
